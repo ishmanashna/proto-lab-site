@@ -58,5 +58,11 @@
     "title": "Bellwater",
     "genre": "Hex strategy",
     "pitch": "Lead the Salt Choir or the Greenwake Compact across a drowned kingdom. On the first coast a ship is sailing for the same harbour as your rider. Whoever holds its quay when the guilds assemble gets its vote."
+  },
+  {
+    "slug": "godfall",
+    "title": "Godfall",
+    "genre": "Real-time strategy",
+    "pitch": "Raise a faction, grow its economy, and wield divine powers in duels, free-for-alls, or wave survival."
   }
 ]
