@@ -189,6 +189,7 @@ a:focus-visible { outline: 3px solid #6035cc; outline-offset: 5px; }
 
 .shelf { padding-block: clamp(1.55rem, 3.6vw, 3rem) clamp(3rem, 6vw, 5rem); border-top: 1px solid var(--ink); }
 .shelf h2 { margin-bottom: 1.25rem; font-size: clamp(2.65rem, 5vw, 4.7rem); line-height: 1; }
+.shelf__note { max-width: 60ch; margin: -.5rem 0 1.5rem; font-size: 1.05rem; line-height: 1.45; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.9rem, 2vw, 1.65rem); }
 
 .footer {

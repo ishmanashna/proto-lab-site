@@ -52,12 +52,7 @@ PAGE = Template("""<!doctype html>
       </div>
 $feature
     </section>
-    <section class="shelf" id="games" aria-labelledby="games-title">
-      <h2 id="games-title">More games</h2>
-      <div class="grid">
-$cards
-      </div>
-    </section>
+$shelves
   </main>
   <footer class="footer wrap">
     <a class="jump" href="#top">Back to top</a>
@@ -107,11 +102,36 @@ def game_card(game, featured=False):
     return "\n".join(indent + line for line in markup.splitlines())
 
 
+def load_groups():
+    """Shelf headings and their one-line notes, in page order (groups.json). Games without a group go on the first."""
+    path = SITE / "groups.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else [{"name": "More games", "note": ""}]
+
+
+def render_shelves(games, groups):
+    shelves = []
+    for number, group in enumerate(groups):
+        name = group["name"]
+        members = [g for g in games[1:] if g.get("group", groups[0]["name"]) == name]
+        if not members:
+            continue
+        anchor = "games" if not shelves else f"games-{number}"
+        note = f'\n      <p class="shelf__note">{escape(group["note"])}</p>' if group.get("note") else ""
+        cards = "\n".join(game_card(game) for game in members)
+        shelves.append(f"""    <section class="shelf" id="{anchor}" aria-labelledby="{anchor}-title">
+      <h2 id="{anchor}-title">{escape(name)}</h2>{note}
+      <div class="grid">
+{cards}
+      </div>
+    </section>""")
+    return "\n".join(shelves)
+
+
 def render_index(games):
     page = PAGE.substitute(
         description="A collection of browser games, from a haunted municipal bath to a brass band of geese.",
         feature=game_card(games[0], featured=True),
-        cards="\n".join(game_card(game) for game in games[1:]),
+        shelves=render_shelves(games, load_groups()),
     )
     return page.encode("utf-8")
 
@@ -150,7 +170,7 @@ def capture_shots(staging, games):
     except ImportError as error:
         raise ValueError("--shots needs Pillow and Playwright. See PUBLISH.md for setup.") from error
 
-    (staging / "shots").mkdir()
+    (staging / "shots").mkdir(exist_ok=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="chromium", args=["--mute-audio"])
         try:
@@ -181,6 +201,18 @@ def capture_shots(staging, games):
             browser.close()
 
 
+def convert_shots(staging, games):
+    """Games that bring their own screenshot (games.json "shot", a path beside the site's folder)."""
+    try:
+        from PIL import Image
+    except ImportError as error:
+        raise ValueError("A game's own shot needs Pillow. See PUBLISH.md for setup.") from error
+    for game in games:
+        with Image.open(SITE.parent / game["shot"]) as image:
+            thumbnail = image.convert("RGB").resize((960, 540), Image.Resampling.LANCZOS)
+            thumbnail.save(staging / "shots" / f"{game['slug']}.webp", quality=80, method=4)
+
+
 def refresh(lab, take_shots):
     games = load_games()
     index = render_index(games)
@@ -196,10 +228,15 @@ def refresh(lab, take_shots):
         for game in games:
             slug = game["slug"]
             game_file = Path("games") / f"{slug}.html"
-            (staging / game_file).write_bytes(gallery_build(lab / "builds" / game_file.name))
+            source = SITE.parent / game["source"] if game.get("source") else lab / "builds" / game_file.name
+            if not game.get("source") and not source.is_file() and (SITE / game_file).is_file():
+                source = SITE / game_file  # published from elsewhere (publish.py gallery): keep the live copy
+            (staging / game_file).write_bytes(gallery_build(source))
             outputs.append(game_file)
             shot_file = Path("shots") / f"{slug}.webp"
-            if take_shots:
+            if game.get("shot"):
+                outputs.append(shot_file)
+            elif take_shots:
                 outputs.append(shot_file)
             elif not (SITE / shot_file).is_file():
                 raise ValueError(f"{shot_file} is missing. Run refresh.py --shots.")
@@ -208,8 +245,12 @@ def refresh(lab, take_shots):
         copyfile(lab / BARLOW_LICENSE, staging / license_file)
         outputs.extend((license_file, Path("index.html")))
         (staging / "index.html").write_bytes(index)
+        (staging / "shots").mkdir(exist_ok=True)
+        given = [game for game in games if game.get("shot")]
+        if given:
+            convert_shots(staging, given)
         if take_shots:
-            capture_shots(staging, games)
+            capture_shots(staging, [game for game in games if not game.get("shot")])
 
         for relative in outputs:
             target = SITE / relative

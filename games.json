@@ -64,5 +64,95 @@
     "title": "Godfall",
     "genre": "Real-time strategy",
     "pitch": "Raise a faction, grow its economy, and wield divine powers in duels, free-for-alls, or wave survival."
+  },
+  {
+    "slug": "formula-jrpg",
+    "title": "Lantern Vault",
+    "genre": "Role-playing",
+    "pitch": "A party of four fights its way down a dungeon on its own. Between rooms you pick their upgrade, and their levels carry over.",
+    "group": "Ten genres, one formula",
+    "source": "proto-formula/protos/jrpg/builds/jrpg.html",
+    "shot": "proto-formula/protos/jrpg/shots/01-vault-exploration.png"
+  },
+  {
+    "slug": "formula-fighting",
+    "title": "Corner Break",
+    "genre": "Fighting",
+    "pitch": "Two fighters go at it round after round up an arcade ladder. In the corner between rounds you choose one upgrade.",
+    "group": "Ten genres, one formula",
+    "source": "proto-formula/protos/fighting/builds/fighting.html",
+    "shot": "proto-formula/protos/fighting/shots/01-fight.png"
+  },
+  {
+    "slug": "formula-kart",
+    "title": "Neon Circuit Grand Prix",
+    "genre": "Kart racing",
+    "pitch": "Eight karts, four races. You fire the items, and after each race the pit crew offers one upgrade.",
+    "group": "Ten genres, one formula",
+    "source": "proto-formula/protos/kart/builds/kart.html",
+    "shot": "proto-formula/protos/kart/shots/race.png"
+  },
+  {
+    "slug": "formula-gta",
+    "title": "Harbor City",
+    "genre": "Crime sandbox",
+    "pitch": "One man, one life in the city: cars, jobs, fights and the police. You choose his upgrades, and the cash he banks buys the next life a better start.",
+    "group": "Ten genres, one formula",
+    "source": "proto-formula/protos/gta/builds/gta.html",
+    "shot": "proto-formula/protos/gta/shots/gameplay.png"
+  },
+  {
+    "slug": "formula-metroidvania",
+    "title": "Mosskeep",
+    "genre": "Metroidvania",
+    "pitch": "An explorer climbs a castle room by room. The upgrades you pick open new ways through it.",
+    "group": "Ten genres, one formula",
+    "source": "proto-formula/protos/metroidvania/builds/metroidvania.html",
+    "shot": "proto-formula/protos/metroidvania/shots/02-castle-run.png"
+  },
+  {
+    "slug": "formula-adventure3d",
+    "title": "Vault of the Ashen Moon",
+    "genre": "Action-adventure",
+    "pitch": "A hero fights through a six-room dungeon. Every chest holds three items, and you choose which one he takes.",
+    "group": "Ten genres, one formula",
+    "source": "proto-formula/protos/adventure3d/builds/adventure3d.html",
+    "shot": "proto-formula/protos/adventure3d/shots/02-run.png"
+  },
+  {
+    "slug": "formula-soccer",
+    "title": "Northstar Athletic",
+    "genre": "Football",
+    "pitch": "Eleven against eleven for ninety minutes. From the touchline you pick the tactics, and train players for good.",
+    "group": "Ten genres, one formula",
+    "source": "proto-formula/protos/soccer/builds/soccer.html",
+    "shot": "proto-formula/protos/soccer/shots/match.png"
+  },
+  {
+    "slug": "formula-survival",
+    "title": "Wildhold",
+    "genre": "Survival",
+    "pitch": "A survivor gathers, builds and lasts the nights alone. Each day you choose one survival skill, and the axe stays for the next life.",
+    "group": "Ten genres, one formula",
+    "source": "proto-formula/protos/survival/builds/survival.html",
+    "shot": "proto-formula/protos/survival/shots/field.png"
+  },
+  {
+    "slug": "formula-shooter",
+    "title": "Voidline",
+    "genre": "Shooter",
+    "pitch": "You aim and shoot through five rooms. After each room you choose one upgrade, and the guns you find stay in the armory.",
+    "group": "Ten genres, one formula",
+    "source": "proto-formula/protos/shooter/builds/shooter.html",
+    "shot": "proto-formula/protos/shooter/shots/01-combat.png"
+  },
+  {
+    "slug": "formula-chess",
+    "title": "The Long Game",
+    "genre": "Chess",
+    "pitch": "Two engines play a full game. Every few moves you change one rule for White.",
+    "group": "Ten genres, one formula",
+    "source": "proto-formula/protos/chess/builds/chess.html",
+    "shot": "proto-formula/protos/chess/shots/chess-in-play.png"
   }
 ]
