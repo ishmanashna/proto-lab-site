@@ -48,6 +48,54 @@
     "date": "2026-12-16"
   },
   {
+    "slug": "finball",
+    "title": "Finball",
+    "genre": "Frutiger Aero",
+    "pitch": "Jet a goldfish through six glass courts, refill your boost in the hoops, then bank a shot off the wall to crack the final sun.",
+    "group": "Aesthetics First",
+    "date": "2026-12-16"
+  },
+  {
+    "slug": "the-double-rose",
+    "title": "The Double Rose",
+    "genre": "William Morris",
+    "pitch": "Print on both sides of the seam, trap rival flowers, and spend your one overprint wisely. Export the finished pattern as wallpaper.",
+    "group": "Aesthetics First",
+    "date": "2026-12-16"
+  },
+  {
+    "slug": "saltwater-alibi",
+    "title": "Saltwater Alibi",
+    "genre": "Ligne Claire",
+    "pitch": "Smuggle a lobster through a seaside hotel. A bluff in one comic panel changes who’s waiting in the next.",
+    "group": "Aesthetics First",
+    "date": "2026-12-16"
+  },
+  {
+    "slug": "highwater",
+    "title": "Highwater: The Bell Ferry",
+    "genre": "Storm rescue",
+    "pitch": "As Mara Bell, a Native American ferry pilot, rescue stranded neighbors and steer your two-seat skiff through a rising river.",
+    "group": "Aesthetics First",
+    "date": "2026-12-16"
+  },
+  {
+    "slug": "vesper-wheel",
+    "title": "Vesper Wheel",
+    "genre": "Byzantine Icon",
+    "pitch": "Catch bells with a gilded halo. Split it for chords, turn it to answer, and engrave it through the final rite.",
+    "group": "Aesthetics First",
+    "date": "2026-12-16"
+  },
+  {
+    "slug": "the-sky-below",
+    "title": "The Sky Below",
+    "genre": "70s Prog-Rock Airbrush",
+    "pitch": "Reverse gravity and glide between the two sides of a playable prog album. Collect chords to swing whole islands into the route.",
+    "group": "Aesthetics First",
+    "date": "2026-12-16"
+  },
+  {
     "slug": "lol-simulator",
     "title": "36-LOLsimulator",
     "genre": "Ranked-life simulator · Español",

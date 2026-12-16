@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Saltwater Alibi</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1a2934;overscroll-behavior:none}body{display:grid;place-items:center}canvas{touch-action:none;user-select:none;outline:none;-webkit-tap-highlight-color:transparent}
+</style>
+<canvas id="book" tabindex="0" aria-label="Saltwater Alibi. A comic stealth game. Use arrows to walk to each green exit. Press C for controls."></canvas>
+<script>
+'use strict';
+const book=document.querySelector('#book'), g=book.getContext('2d',{alpha:false});
+let W=1260,H=746,single=false,side=false,dpr=1;
+function resize(){
+ side=innerWidth/innerHeight>=1.12&&(innerWidth<990||innerHeight<510);
+ single=side||innerWidth/innerHeight<1.12; W=side?850:single?440:1260;H=side?530:single?822:746;
+ let s=Math.min(innerWidth/W,innerHeight/H);dpr=Math.max(1,Math.min(2,s*(devicePixelRatio||1)));
+ book.width=Math.round(W*dpr); book.height=Math.round(H*dpr);
+ book.style.width=W*s+'px';book.style.height=H*s+'px'; paint();
+}
+const ink='#152133',cream='#fff6d8',white='#fffff6',red='#e43a2e',yellow='#ffda47',teal='#038c87',blue='#0877b8',sky='#78d9ec',navy='#243d6a',tan='#ffc78d',sea='#2cbbca',peach='#ef8c63';
+let time=0,hot=[],mx=-9,my=-9,touched=false,box=null,toast='',until=0,tween=null,spark=null,muted=false,audio;
+function sound(notes,span=.075,type='triangle'){
+ if(muted||!window.AudioContext)return;
+ if(!audio)audio=new AudioContext();
+ if(audio.state==='suspended')audio.resume();
+ notes.forEach((f,i)=>{let osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+i*span;
+ osc.type=type;osc.frequency.value=f;osc.connect(gain);gain.connect(audio.destination);
+ gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.075,t+.006);gain.gain.exponentialRampToValueAtTime(.0001,t+span*1.9);osc.start(t);osc.stop(t+span*2)});
+}
+const say=(t,n=2400)=>{toast=t;until=performance.now()+n};
+function draw(p,c,w=2,l=ink){if(c){g.fillStyle=c;g.fill(p)}if(w){g.lineWidth=w;g.strokeStyle=l;g.stroke(p)}}
+function rect(x,y,w,h,c,b=2,l){let p=new Path2D();p.rect(x,y,w,h);draw(p,c,b,l)}
+function oval(x,y,rx,ry,c,b=2,l){let p=new Path2D();p.ellipse(x,y,rx,ry,0,0,7);draw(p,c,b,l)}
+function path(d,c,b,l){draw(new Path2D(d),c,b,l)}
+function line(x,y,a,b,w=2,l=ink){g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.lineWidth=w;g.strokeStyle=l;g.stroke()}
+function at(x,y,f,s=1,a=0,flip=1){g.save();g.translate(x,y);g.rotate(a);g.scale(s*flip,s);f();g.restore()}
+function label(t,x,y,size,c=ink,align='center',style='bold',max=999,out=0,stroke=ink){
+ g.font=style+' '+size+'px Arial, sans-serif';g.textAlign=align;g.textBaseline='middle';if(out){g.lineWidth=out;g.strokeStyle=stroke;g.strokeText(t,x,y,max)}
+ g.fillStyle=c;g.fillText(t,x,y,max);
+}
+const ital='italic bold';
+function burst(x,y,r,c,n=13){at(x,y,()=>{let p=new Path2D();for(let i=0;i<2*n;i++){let a=Math.PI*i/n;p.lineTo(Math.cos(a)*r*(i%2?.77:1),Math.sin(a)*r*(i%2?.77:1))}p.closePath();draw(p,c,2.4)})}
+function bubble(x,y,w,h,str,tail=12,c=white,sz=17){
+ at(x,y,()=>{g.scale(w/180,h/52);path('M-16 24Q-90 25 -90 0Q-90 -26 0 -26Q90 -26 90 0Q90 25 14 24L'+tail+' 41L-16 24Z',c,2.4)});
+ label(str,x,y,sz,ink,'center',ital,w-23);
+}
+// A room is printed like a comic: speech, four facing frames (E,S,W,N),
+// a prop map, and an exit on the right-hand edge. Entries line up across gutters.
+const rooms=[
+ ['The daily special',0,2,2,'11',0,3,['.....p','....t.','......','.b....','...p..'],[3,1],'My soup has legs!'],
+ ['Lobby service',1,3,2,'2211',3,1,['.p..b.','......','..t...','..t.p.','......'],[1,4],'Nine o’clock checkout!'],
+ ['The fish stall',2,2,1,'1122',1,4,['...b..','......','p..b.p','......','.p....'],[4,0],'Fresh! Far too fresh!'],
+ ['A quiet café',3,3,2,'3300',2,0,['..p...','.t..p.','......','p.....','..t...'],[4,4],'I ordered a shrimp.'],
+ ['The bandstand',4,2,2,'221100',0,3,['.b....','...b..','....p.','.p....','...t..'],[4,1],'Not in my band!'],
+ ['Grand Hôtel',1,3,1,'112211',3,1,['.p...b','......','..t..p','....t.','.b....'],[2,0],'He’s not on the list!'],
+ ['Pier number nine',5,1,2,'001133',3,0,['...p..','..b.t.','...b..','.....p','.b....'],[4,3],'No ticket, no tide!'],
+ ['The customs shed',2,3,2,'223311',0,4,['....p.','.p..b.','......','b.t..p','......'],[2,1],'Live cargo?'],
+ ['The last ferry',5,3,3,'3300',4,2,['..t...','.b..p.','......','.....p','......'],[3,0],'Next stop: the sea!']
+].map(([name,who,x,y,dirs,entry,exit,props,tip,quip],id)=>({name,who,x,y,dirs,entry,exit,props,tip,quip,id}));
+// The hotel only releases the latch after staff spot every cardboard Lou.
+const decoys=[[[1,2]],[[4,2]],[[2,0]],[[1,2]],[[2,0],[2,4]],[[3,0],[4,1]],[[1,3],[0,2]],[[5,2],[3,0]],[[3,1],[1,3],[3,4]]];
+function note(s){
+ let f=s.seen;
+ decoys[s.i].forEach(([x,y],j)=>{if(danger(s,x,y))f|=1<<j});
+ s.seen=f;return s;
+}
+function free(s){return s.seen===(1<<decoys[s.i].length)-1}
+const D=[[1,0],[0,1],[-1,0],[0,-1],[0,0]], cards=['ROOM SERVICE','THE PROMENADE','ALL ABOARD'];
+const make=(i,flip=false,seal=0)=>note({seal,sent:0,seen:0,i,x:0,y:rooms[i].entry,t:0,turn:0,hold:0,flip,loud:false,soft:false,tip:false,steps:0});
+let state,done,score,fails,bonus,practice=false;
+function start(page=0,pr=false){
+ state=make(page*3);done=[];score=0;bonus=0;fails=0;box=null;practice=pr;tween=null;spark=null;toast='';until=0;
+}
+start();
+function blocked(r,x,y){return x<0||x>5||y<0||y>4||(x===r.x&&y===r.y)||r.props[y][x]!=='.'}
+function facing(s){let r=rooms[s.i];return s.hold?s.turn:(Number(r.dirs[s.t%r.dirs.length])+(s.flip?2:0))%4}
+function danger(s,x,y){
+ let r=rooms[s.i],cx=x-r.x,cy=y-r.y,[a,b]=D[facing(s)],len=cx*a+cy*b,side=cy*a-cx*b;
+ if(len<=0||Math.abs(side)>len*.76||blocked(r,x,y))return false;
+ for(let k=1;k<len;k++)if(blocked(r,Math.round(r.x+k*cx/len),Math.round(r.y+k*cy/len)))return false;
+ return true;
+}
+function advance(s,k){
+ let n={...s},r=rooms[s.i];
+ if(k>4){
+  const loud=k===6;if(loud?s.loud:s.soft)return null;
+  n.turn=(facing(s)+(loud?2:1))%4;n.hold=loud?5:3;n[loud?'loud':'soft']=true;if(loud)n.sent=sendSeal(s);
+  return note(n);
+ }
+ let [dx,dy]=D[k],x=s.x+dx,y=s.y+dy;
+ if(blocked(r,x,y)||x===5&&y===r.exit&&!free(s))return null;
+ n.x=x;n.y=y;n.steps++;n.tip=n.tip||(x===r.tip[0]&&y===r.tip[1]);
+ if(n.hold)n.hold--;else n.t=(n.t+1)%r.dirs.length;
+ return note(n);
+}
+function reach(s){return s.x===5&&((s.y===rooms[s.i].exit&&free(s))||s.i===8&&s.seal===2&&s.y===4)}
+function sendSeal(s){
+ let d=facing(s);
+ if(s.i===6&&d===0)return 1;
+ if(s.i===7&&s.seal===1&&d===3)return 2;
+ return 0
+}
+function reset(){
+ route=[];if(box==='clear'||box==='fin')return;
+ state=make(state.i,state.flip,state.seal);box=null;tween=null;spark=null;say('New take. Same panel.');sound([340,225]);
+}
+function act(k){
+ if(box)return;
+ let s=state,n=advance(s,k),r=rooms[s.i]; if(!n){say(k<4&&s.x+D[k][0]===5&&s.y+D[k][1]===r.exit?'Turn the red gaze toward the decoy first.':k>4?'Already used in this panel.':'That way is blocked.',1100);sound([98]);return}
+ until=0;state=n;
+ if(k>4){
+  sound(k===5?[740,990]:[494,659,784,1046]);spark={t:performance.now(),k};
+  say(n.sent===1?'“Empty crate!” Customs heard the code.':n.sent===2?'“Stamped!” The cargo ramp is open.':n.seen!==s.seen?(free(n)?'Fooled them! The gate is open.':'Good. Show them the other decoys.'):k===5?'Psst!  A quarter-turn for 3 steps.':s.i%3===2?'Thief!  They look back for 5 steps.':'Thief!  The next witness turns too.',2000);return;
+ }
+ if(danger(s,n.x,n.y)){box='caught';fails++;sound([313,277,233,165],.12);return}
+ if(k<4)tween={from:s,t:performance.now()};
+ if(n.tip&&!s.tip){sound([880,1175,1760]);say('A tip! One per panel.',1400)}
+ else sound(k===4?[280,242]:[s.steps%2?174:207],.043);
+ if(n.seen!==s.seen){sound([587,784,1175]);say(free(n)?'Fooled them! The gate is open.':'Good. Show them the other decoys.',1800)}
+ 
+ if(reach(n)){
+  done.push(n);score+=n.steps;bonus+=Number(n.tip);tween=null;spark=null;
+  if(s.i%3===2){route=[];box=s.i===8?'fin':'clear';sound([523,659,784,1047,1319],.115)}
+  else{route=[];state=make(n.i+1,n.loud,n.sent);say(n.sent===1?'Customs got your code. Look up!':n.sent===2?'Board by the gold cargo ramp.':n.loud?'Your shout reversed this patrol.':'Through! Both balloons refilled.',1800);sound([440,660,880])}
+ }
+}
+function next(){
+ if(box==='caught')reset();
+ else if(box==='clear'){state=make(state.i+1);box=null;until=0}
+ else if(box==='fin')start();
+ else box=null;
+}
+// Small ink drawings. Coordinates are local to the job each character does.
+function lobster(){
+ path('M7 1Q22 6 21 16Q17 22 9 16L4 22L2 15L7 12Q18 14 7 9Z','#1584c4');
+ path('M16 5L12 10M19 11L16 13M-7 5L-14 11L-12 15M-3 8L-5 15M6 6L10 15M-5-5Q-13-19-23-14M2-6Q6-20 21-19',null,1.7);
+ oval(0,1,12,9,'#20bfe8',2.2);oval(-6,-5,4,5,white,1.6);oval(3,-6,4,5,white,1.6);
+ oval(-7,-5,1.6,2,ink,0);oval(2,-6,1.6,2,ink,0);path('M-4 3Q0 6 4 2',null,1.5);
+ for(let d of [-1,1])at(d*9,2,()=>path('M0 1Q8 4 10-5Q6-13 12-17L15-9L20-17Q25-10 20-5Q17-3 14-3Q11 9 0 6','#15bce8',2),1,0,d);
+}
+function hero(walk=0){
+ oval(0,1,25,6,'#76534444',0);
+ for(let i of [-1,1])at(8*i,walk*i,()=>{path('M-4-20L-5-2L3-2L5-20',navy);path('M-5-5Q9-6 10-1L9 1L-5 1Z',ink)});
+ path('M-11-40Q-19-37-15-17L-18-10L17-10L12-39Z',red,2.4);
+ path('M-9-39L-1-30L4-37M-2-29L-2-11M-15-15L15-15',null,1.5,yellow);
+ for(let i=0;i<3;i++)oval(-8,-30+6*i,1.6,1.6,yellow,0);
+ path('M-11-39Q-19-51-13-60Q0-72 11-56Q12-52 16-49Q20-44 13-44Q11-33 2-35L-6-38Z',tan);
+ path('M8-41Q10-40 12-42M4-53L9-54',null,1.5);
+ oval(8,-49,1.5,2.3,ink,0);
+ path('M-16-50Q-22-47-21-38Q-31-34-27-28Q-18-22-15-33Q-9-36-11-42L-5-45L-4-52L6-57L-4-62Q-18-64-16-50Z','#593127');
+ oval(-7,-46,3.8,4,tan,1.4);
+ path('M-16-53L-18-65Q-13-73 7-68L10-57Z',red);path('M-16-58L8-62',null,3,yellow);path('M-5-55L14-58L6-54Z',ink);
+ at(15,-28,lobster,.69,-.27);
+ path('M-15-35Q-20-18-9-17L8-18L9-26L-8-27L-8-32',red);oval(10,-22,5,4,white,1.8);
+}
+function witness(kind,d,phase){
+ let coat=[white,'#458cb6',peach,'#e1a245',navy,'#23756e'][kind],skin=[tan,'#ad693d','#f69f76',tan,'#8e4e38',tan][kind];
+ oval(0,1,26,6,'#77504455',0);
+ at(0,0,()=>{
+ path('M-13-24L-12-2L-3-2L0-17L5-2L13-2L15-24Z',navy);
+ for(let i of [-10,9])oval(i+2,-2,8,3,ink);
+ path('M-10-44Q-25-38-19-15L20-15Q22-36 8-44Z',coat,2.4);
+ path('M-10-42L0-33L9-42M0-33L0-15',null,1.5);
+ for(let i=0;i<3;i++)oval(5,-31+i*6,1.5,1.5,yellow,1);
+ if(kind===2||kind===0)path('M-10-40L-9-30L10-30L9-40L13-39L15-14L-14-14L-13-39Z',white,1.6);
+ path('M-14-35Q-23-24-14-20Q-5-15 5-23L3-30L-10-28',coat);oval(7,-26,5,4,skin);
+ if(kind===3){path('M6-29L7-38M-3-38L21-38',null,2);oval(16,-44,5,6,white);oval(15,-49,6,2,cream,1.3)}
+ if(kind===4){path('M6-27L16-24L29-34L29-16L16-20L4-22Z',yellow);oval(28,-25,4,9,peach)}
+ at(0,Math.sin(phase)*.7,()=>{
+ path('M-13-60Q-19-48-10-42L-8-38Q2-31 13-38Q16-42 14-46Q25-47 20-52L13-54Q4-71-13-60Z',skin,2.3);
+ path('M-14-47Q-22-58-10-63L6-62L-5-55L-6-48Z',kind===5?white:'#39232b');
+ oval(-8,-49,4,4,skin,1.5);
+ if(d===3)path('M-14-60Q-20-37 5-40Q15-41 13-61Z',kind===5?white:'#39232b');
+ else{
+ oval(9,-52,1.6,2,ink,0);line(4,-57,10,-55,2);
+ if(kind%2===0)path('M14-47Q10-42 1-44Q7-48 12-49Q18-50 20-44L13-47Z',ink);
+ else line(10,-42,14,-41,1.5);
+ if(kind===5)path('M-6-45L9-40L16-43Q16-31 2-31Z',white);
+ }
+ if(kind===0)path('M-13-57L-14-66C-28-70-17-85-7-78C-3-90 11-84 10-78C23-82 24-66 14-66L13-57Z',white,2.3);
+ else if(kind===3)path('M-22-56Q-14-60-12-65Q-6-74 7-67L13-60L25-57Q12-54-22-56Z',yellow);
+ else{path('M-15-57Q-26-68-8-70Q8-73 15-65L13-58Z',kind===5?white:coat);
+ path('M-13-58L14-61L21-58L8-56Z',ink);oval(6,-64,2.5,3,yellow,1)}
+ if(kind===0)line(-13,-64,14,-64,1.5);
+ });
+ },1,0,d===2||d===3?-1:1)
+}
+function prop(k,alt){
+ oval(0,2,25,6,'#77504445',0);
+ if(k==='p'){
+ path('M-16-21L-12 0Q0 5 12 0L16-21',peach);
+ rect(-17,-23,34,6,'#ea6745');path('M0-23Q-32-24-23-42Q-8-39-5-29Q-19-53-4-56Q8-55 2-31Q9-52 19-44Q30-36 5-22Z','#139375');
+ path('M-19-37L-4-24M-3-49L0-25M17-40L4-23',null,1.4);
+ oval(-9,-42,4,4,alt?yellow:red,1.4);oval(12,-36,3.7,4,alt?yellow:red,1.4);
+ }else if(k==='b'){
+ rect(-23,-26,46,26,'#d58f42');path('M-23-26L-17-37L18-37L23-26Z',yellow);path('M-18-22L17-4M-17-4L17-22M-9-37L-12-26M10-37L13-26',null,2);
+ rect(-12,-19,24,12,cream,1.4);path('M-8-16L-3-13Q5-20 9-13Q4-7-3-13L-8-10Z',alt?red:teal,1.4)
+ }else if(k==='t'){
+ for(let i of [-14,14])line(i,-19,i,0,3);
+ path('M-24-30L-25-8Q-12-3-7-8Q10 0 25-8L24-30Z',alt?'#e57a75':'#65c5ad');
+ oval(0,-29,25,9,white);oval(-9,-28,9,4,cream,1.4);path('M4-36L14-36L12-28L7-28Z',white);oval(9,-36,5,2,'#674139',1.2);
+ }
+}
+function cloud(x,y,s){at(x,y,()=>path('M-54 0Q-54-11-33-10Q-27-32-5-21Q13-18 17-11Q31-18 37-6Q53-7 58 0Z',white,1.5),s)}
+function gull(x,y,s=1){at(x,y,()=>path('M-13-4Q-4-5 0 3Q4-6 14-5',null,2),s)}
+function windowPane(x,y,w,h){
+ rect(x-3,y-3,w+6,h+9,cream,1.6);rect(x,y,w,h,'#4e8daf',1.6);
+ line(x+w/2,y,x+w/2,y+h,1.5);line(x,y+h*.42,x+w,y+h*.42,1.5);
+ line(x+3,y+h*.32,x+w*.35,y+2,1.4,white);
+ rect(x-5,y+h,w+10,5,white,1.6)
+}
+function awning(x,y,w,p,c){
+ at(x,y,()=>{for(let i=0;i<p;i++){
+ let a=i*w/p,b=(i+1)*w/p,k=i%2?white:c;
+ path('M'+(7+a*.96)+' 0L'+(7+b*.96)+' 0L'+b+' 24L'+a+' 24Z',k,1.5);
+ path('M'+a+' 24v5q'+(b-a)/2+' 12 '+(b-a)+' 0v-5Z',k,1.5)
+ }})
+}
+function ship(x,y,s,c){
+ at(x,y,()=>{
+ path('M-92-31L92-39L68-6H-65Z',navy);path('M-73-14L74-14L68-6H-65Z',red);
+ path('M-59-33V-53H-33V-70H33V-56H61V-38Z',white);
+ for(let i=-5;i<6;i++)oval(i*10,-46,2.7,2.7,blue,1.2);
+ rect(-16,-92,23,22,c);rect(-16,-93,23,6,ink);line(40,-57,40,-96);path('M40-96L65-88L40-85Z',red);
+ path('M-107-5Q-97-15-86-8Q-73-15-60-6H37Q49-13 64-7Q80-16 94-5Z',white,1.3)
+ },s)
+}
+function backdrop(r){
+ let i=r.id, evening=i>=6;
+ rect(0,0,396,195,evening?'#ffbf90':sky,0);
+ oval(310,44,28,28,yellow,1.4);
+ cloud(74,62,.9);cloud(357,86,.74);cloud(233,38,.44);
+ path('M0 106L42 73L97 88L112 78L204 114L274 91L312 104L396 74V168H0Z','#69b49c',1.7);
+ rect(0,120,396,74,sea,1.6);
+ for(let k=0;k<14;k++)line((k*89)%362,130+k*4,(k*89)%362+18,130+k*4,1.6,white);
+ gull(276,58,.68);gull(251,70,.49);
+ if(i===0||i===3||i===2||i===7){
+ let x=i===0||i===3?-15:165,c=[red,red,teal,'#2273b6',teal,red,navy,'#e06742'][i];
+ ship(x<0?322:91,164,.54,red);
+ at(x,0,()=>{
+ rect(0,12,238,180,[cream,'',peach,'#ffc56b','','','','#ecefcd'][i]);
+ rect(-5,12,248,8,red);
+ for(let j=0;j<4;j++)windowPane(16+j*56,31,34,36);
+ for(let j=0;j<3;j++){rect(9+j*77,111,65,81,navy);rect(14+j*77,115,55,67,'#8edbdd');line(42+j*77,114,42+j*77,184)}
+ awning(-5,94,248,11,c);
+ rect(6,76,226,25,white,2.2);label(['LE HOMARD','','POISSONS','CAFÉ TILT','','','','DOUANE'][i],120,89,20,ink,'center',ital);
+ if(i===0)at(212,81,lobster,1.05,-.28);
+ })
+ }else if(i===1||i===5){
+ rect(-4,-10,408,204,i===1?'#f5ac83':'#aedfd2');
+ for(let j=0;j<6;j++)windowPane(18+j*66,25,33,49);
+ rect(-3,87,402,8,white);rect(128,97,140,96,'#3e5b76');
+ for(let j=0;j<2;j++){rect(134+j*64,113,62,81,'#7dc4df');oval(186+j*23,164,5,5,yellow)}
+ for(let j of [27,306])windowPane(j,115,61,64);
+ awning(101,86,194,9,i===5?red:'#139375');
+ rect(112,60,172,32,navy);label(i===5?'GRAND HÔTEL':'BELLE VUE',198,77,20,yellow,'center',ital);
+ for(let j of [87,296]){line(j,103,j+(j<100?-26:26),48,3);at(j+(j<100?-26:26),48,()=>path('M0 0L37 5L14 23Z',i===1?red:blue),1,0,j<100?-1:1)}
+ }else if(i===4){
+ path('M-8 177Q28 88 110 124Q120 97 184 121Q245 107 300 139Q364 100 405 147V195H-8Z','#469d75');
+ for(let j of [92,139,257,304])rect(j,99,7,92,white);
+ path('M65 107L197 39L336 107Z','#e86b51');path('M197 39L138 107M197 39L260 107',null,1.6);
+ rect(67,107,266,10,cream);line(197,40,197,13);path('M197 13L235 19L197 26Z',red);
+ }else{
+ ship(i===6?252:201,179,i===6?1:1.32,red);
+ if(i===6){rect(51,41,9,160,white);rect(9,53,102,39,navy);label('PIER 9',60,73,23,cream,'center',ital)}
+ else {cloud(85,65,.58);gull(353,48)}
+ }
+ rect(-3,186,402,10,'#ffc980');
+ for(let k=0;k<9;k++)line(10+48*k,186,10+48*k,196,1.3)
+}
+const px=i=>single?22:20+i*412,py=()=>side?22:single?114:88;
+const tx=x=>x*66+33,ty=y=>y*58+225;
+const arrow=(x,y,d,c=white,scale=1)=>at(x,y,()=>path('M-16-6H0V-13L17 0L0 13V6H-16Z',c,2.4),scale,d*Math.PI/2);
+function coin(x,y,k=1){at(x,y,()=>{oval(0,2,14,14,'#da7c20');oval(0,0,14,14,yellow);oval(0,0,10,10,null,1.2,'#b3600d');label('₣',0,1,16,ink,'center',ital);path('M7-11L10-18L13-12L19-10L13-8L10-2L7-8L2-10Z',white,1.4)},k)}
+const inside=(x,y,w,h)=>mx>=x&&mx<x+w&&my>=y&&my<y+h;
+function btn(x,y,w,h,text,fn,c=white,size=18){
+ hot.push({x,y,w,h,fn});
+ const hover=inside(x,y,w,h)&&!touched;
+ rect(x+3,y+3,w,h,ink,0);rect(x,y,w,h,hover?yellow:c,2.4);
+ label(text,x+w/2,y+h/2+1,size,ink,'center',ital,w-9);
+}
+function getPanel(id){
+ if(state.i===id)return state;
+ let found=done.find(s=>s.i===id);if(found)return found;
+ return make(id,id===state.i+1&&state.loud,id===state.i+1?state.sent:0);
+}
+let route=[],autoTime=0;
+function plan(s,x,y){
+ let r=rooms[s.i],seen=new Set(),a=[[s.x,s.y,[]]];
+ while(a.length){
+ let [cx,cy,m]=a.shift(),q=cy*6+cx;if(seen.has(q))continue;seen.add(q);
+ if(cx===x&&cy===y)return m;
+ if(cx===5&&(cy===r.exit||s.i===8&&s.seal===2&&cy===4))continue;
+ for(let k=0;k<4;k++){
+ let nx=cx+D[k][0],ny=cy+D[k][1];if(blocked(r,nx,ny))continue;
+ a.push([nx,ny,[...m,k]])
+ }
+ }return []
+}
+function tick(){
+ if(!route.length||box)return;
+ let n=advance(state,route[0]);
+ if(!n){route=[];say('Locked! Aim their red gaze at every decoy.');return}if(danger(state,n.x,n.y)){route=[];say('Red ahead. Wait, detour or distract!',2200);sound([175]);return}
+ act(route.shift());autoTime=performance.now()+165;
+}
+function tapWalk(x,y){
+ if(x===state.x&&y===state.y)return act(4);
+ let a=plan(state,x,y);if(!a.length)return say('Tap an empty paving stone.',1300);
+ route=a;tick();
+}
+function panel(s,index){
+ let r=rooms[s.i],d=facing(s),current=state.i===s.i,past=s.i<state.i,ox=px(index),oy=py();
+ g.save();g.translate(ox,oy);g.beginPath();g.rect(0,0,396,486);g.clip();
+ backdrop(r);
+ let paving=[['#ffdfae','#f6d69d'],['#e3f1e5','#d5e7db'],['#fbe5c2','#f8dbb0']][s.i%3];
+ let hx=Math.floor((mx-ox)/66),hy=Math.floor((my-oy-196)/58);
+ if(current&&!box)hot.push({x:ox,y:oy+196,w:396,h:290,fn:()=>tapWalk(hx,hy)});
+ let hint=current&&!touched&&!box&&hx>=0&&hx<6&&hy>=0&&hy<5?plan(s,hx,hy):[],tmp=s;
+ let ghost=null;if(!box&&current&&!touched){
+ let b=hot.find(e=>e.k&&inside(e.x,e.y,e.w,e.h));if(b)ghost=advance(s,b.k)
+ }
+ for(let y=0;y<5;y++)for(let x=0;x<6;x++){
+ let left=x*66,top=y*58+196,mid=left+33,vc=top+29,alarm=danger(s,x,y);
+ rect(left,top,66,58,alarm?'#ff8b76':paving[(x+y)%2],1.1,'#655943');
+ if(alarm){
+ for(let j=0;j<4;j++)line(left+9+j*14,top+54,left+16+j*14,top+47,1.5,'#c34533');
+ at(mid,vc,()=>{path('M-13 0Q0-13 13 0Q0 13-13 0Z',cream,1.8,'#a3362a');oval(0,0,3.8,4,'#a3362a',0)});
+ }else{
+ if(!blocked(r,x,y))oval(mid,vc,2.6,2.4,'#756b55',0);
+ if((x+y*3+s.i)%5===0)path('M'+(left+8)+' '+(top+10)+'l8 -3m4 0l6 -2',null,1.2,'#a39069');
+ }
+ if(ghost&&danger(ghost,x,y))rect(left+4,top+4,58,50,null,3,navy);
+ let j=decoys[r.id].findIndex(([xx,yy])=>x===xx&&y===yy);
+ if(j>=0){
+ let seen=s.seen&(1<<j);
+ at(mid,vc,()=>{
+ oval(0,0,24,24,seen?'#8dd9bc':yellow,2.4);
+ at(0,-1,lobster,.74,-.08);
+ if(seen){oval(16,12,10,10,teal,1.5);path('M10 12L15 17L22 7',null,2.7,white)}
+ else{path('M-25-16L-30-20M22-17L27-22M0-24V-28',null,2.5)}
+ },seen?.79:.94+.03*Math.sin(time*5));
+ }
+ if(x===5&&y===r.exit){
+ if(!free(s)){
+ rect(left+5,top+7,59,44,alarm?'#e6533e':'#586973',2);
+ at(mid,vc,()=>{path('M-8 0V-8A8 8 0 0 1 8-8V0',null,5.5,ink);path('M-8 0V-8A8 8 0 0 1 8-8V0',null,2.2,cream);rect(-12,-3,24,17,yellow);oval(0,4,2.9,3,ink,0);line(0,4,0,9,2)});
+ }else{
+ rect(left+5,top+7,59,44,alarm?'#de6a55':teal,2.2);
+ arrow(mid+1+Math.sin(time*5)*3,vc,0,white,1.15);
+ }
+ }
+ if(s.i===8&&x===5&&y===4){
+ if(s.seal===2){
+ rect(left+4,top+9,60,40,yellow,2.4);
+ arrow(mid+1,vc-3,0,white,.82);label('CARGO',mid+1,vc+13,9,ink);
+ }else{
+ rect(left+10,top+14,47,32,'#d7c3a3',1.8);
+ line(left+19,top+21,left+47,top+39,2.5,'#8e7c68');line(left+47,top+21,left+19,top+39,2.5,'#8e7c68')
+ }
+ }
+ if(x===0&&y===r.entry&&s.x!==0)arrow(12,vc,0,cream,.55);
+ if(!s.tip&&r.tip[0]===x&&r.tip[1]===y)coin(mid,vc+Math.sin(time*3+index)*2);
+ }
+ if(hint.length){for(let k of hint){let n=advance(tmp,k);if(!n)break;
+ if(danger(tmp,n.x,n.y)){label('×',tx(n.x),ty(n.y),29,red,'center','bold',50,3,white);break}
+ oval(tx(n.x),ty(n.y),6,6,teal,1.6);tmp=n;
+ }}
+ let xx=s.x,yy=s.y,step=0;
+ if(current&&tween&&tween.from.i===s.i){
+ let t=Math.min(1,(performance.now()-tween.t)/120);
+ step=Math.sin(t*Math.PI)*4;xx+=(1-t)*(tween.from.x-s.x);yy+=(1-t)*(tween.from.y-s.y);
+ }
+ for(let y=0;y<5;y++){
+ for(let x=0;x<6;x++)if(r.props[y][x]!=='.')at(tx(x),ty(y)+14,()=>prop(r.props[y][x],s.i%2));
+ if(r.y===y){
+ at(tx(r.x),ty(r.y)+19,()=>witness(r.who,d,time*4+index),.93);
+ let [a,b]=D[d];arrow(tx(r.x)+a*27,ty(y)+b*17-2,d,red,.69);
+ if(s.hold){oval(tx(r.x)-23,ty(y)-40,13,13,yellow,2);label(s.hold,tx(r.x)-23,ty(y)-39,16)}
+ }
+ if(current&&Math.round(yy)===y){
+ oval(tx(xx),ty(yy)+13,29,11,yellow,2.6);
+ at(tx(xx),ty(yy)+14-step,()=>hero(step),1.04);
+ }
+ }
+ let t=current&&spark&&(performance.now()-spark.t)<1300;
+ let speech=t?(spark.k===5?'Pssst…':s.sent===1?'EMPTY CRATE!':s.sent===2?'STAMP THAT!':'THIEF!!'):(past?(s.tip?'And my change?!':'Did you hear that?'):s.seal===2?'One empty crate…':s.seal===1?'The clerk said empty?':s.flip?'A thief?! Where?':r.quip);
+ let bx=Math.max(109,Math.min(287,tx(r.x)+(r.x>2?-54:54)));
+ bubble(bx,150,214,44,speech,(tx(r.x)-bx)*.85,t?yellow:white,17);
+ if(current&&s.flip){rect(263,36,133,22,yellow,1.9);label('ECHO: FLIPPED',329,48,14,ink,'center',ital)}
+ // Tiny strip of upcoming poses: turn planning, not a reaction test.
+ if(current&&s.i!==0){
+ let y=s.flip?76:48;
+ rect(263,y-12,133,24,white,1.8);label('NEXT',287,y+1,13,ink,'center',ital);
+ let ahead=s;
+ for(let j=0;j<3;j++){ahead=advance(ahead,4);arrow(321+j*28,y,facing(ahead),j===0?red:cream,.49)}
+ }
+ if(past){rect(0,0,396,486,'#fff5cd65',0);at(192,336,()=>{rect(-117,-26,234,52,cream,4,teal);label('SLIPPED BY!',0,2,29,teal,'center',ital)},1,-.18)}
+ let cap=(s.i+1)+'. '+r.name.toUpperCase();
+ rect(0,0,241,34,current?yellow:cream,2.4);label(cap,10,18,17,ink,'left',ital,224);
+ if(current){rect(312,0,84,34,red,2.4);label('HERE!',354,18,17,white,'center',ital)}
+ if(s.tip)coin(368,s.i<6?91:120,.82);
+ if(s.i>=6){
+ let tag=s.i===6?'CODE: THIEF! WHEN HE LOOKS →':s.i===7?(s.seal===1?'STAMP: THIEF! WHEN HE LOOKS ↑':'NO CARGO PASS • MAIN GATE'):(s.seal===2?'CARGO PASS • GOLD RAMP':'CARGO ONLY • PASS REQUIRED');
+ rect(7,38,245,24,s.seal||s.i===6?yellow:white,2.15);
+ label(tag,129,51,13,ink,'center',ital,236);
+ }
+ g.restore();
+ rect(ox,oy,396,486,null,current?4:3);
+ if(current)rect(ox-4,oy-4,404,494,null,3,red);
+ if(index<2&&!single){let cy=oy+ty(r.exit);arrow(ox+404,cy,0,s.loud?yellow:white,.72);
+}
+}
+function title(){
+ at(single?32:47,single?33:39,()=>{burst(0,0,33,yellow,15);at(0,-1,lobster,1.15,-.2)},single?.78:1);
+ at(single?65:92,single?34:42,()=>{
+ let w=single?361:472;
+ label('SALTWATER ALIBI',3,4,52,ink,'left','italic 1000',w,6);
+ label('SALTWATER ALIBI',0,0,52,red,'left','italic 1000',w,4.6);
+ label('SALTWATER ALIBI',0,0,52,red,'left','italic 1000',w,1,cream)
+ },1,-.024);
+ let page=Math.floor(state.i/3);
+ if(single){
+ label('GET LOU TO SEA!',20,83,17,ink,'left',ital);
+ label('PANEL '+(state.i+1)+'/9',192,83,16,navy,'left');
+ coin(302,83,.75);label(bonus+Number(state.tip&&!done.includes(state)),323,84,18);
+ btn(358,65,58,34,'?',()=>box='help',yellow,20);
+ }else{
+ label('SMUGGLE LOU BACK TO SEA!',602,31,20,ink,'left',ital,325);
+ label((practice?'PRACTICE':'PAGE')+' 0'+(page+1)+' / 03   •   '+cards[page],602,57,15,teal,'left','bold',331);
+ coin(956,44,.95);label((bonus+Number(state.tip&&!done.includes(state)))+' / 9',979,46,19,ink,'left');
+ btn(1045,24,128,38,'C   HOW TO',()=>box='help',yellow,17);
+ btn(1184,24,55,38,muted?'SFX ×':'SFX',toggle,white,14)
+ }
+}
+function toggle(){muted=!muted;if(!muted)sound([392,524])}
+function voice(x,y,w,k,word,description){
+ const spent=k===5?state.soft:state.loud,hover=!touched&&inside(x,y,w,74);
+ if(!spent)hot.push({x,y,w,h:83,k,fn:()=>act(k)});
+ at(x+w/2,y+26,()=>{
+ bubble(2,3,w-7,46,'',42,ink);
+ bubble(0,0,w-7,46,(single?'':(k-4)+'   ')+word,42,spent?'#ddd7c3':hover?yellow:white,23)
+ });
+ label(spent?'USED':description,x+w/2,y+76,single?14:16,spent?'#87735b':ink,'center','bold',w-6);
+ if(spent)line(x+19,y+40,x+w-20,y+11,3,red);
+}
+let hintFor=null,seenCaption=null;
+function canUnlock(s){
+ if(hintFor===s)return seenCaption;
+ hintFor=s;seenCaption=checkGazes(s);return seenCaption
+}
+function checkGazes(s){
+ // Scout the finite set of gazes reachable while holding the two lines.
+ if(free(s))return true;
+ let seen=new Set(),pending=[s];
+ while(pending.length){
+ let p=pending.pop(),h=[p.seen,p.turn,p.t,+p.soft,+p.loud,+!!p.hold].join(',');
+ if(free(p))return true;if(seen.has(h))continue;seen.add(h);
+ if(p.hold)pending.push(note({...p,hold:0}));
+ else pending.push(note({...p,t:(p.t+1)%rooms[s.i].dirs.length}));
+ if(!p.soft)pending.push(advance(p,5));
+ if(!p.loud)pending.push(advance(p,6));
+ }return false;
+}
+function caption(){
+ if(state.i===8&&state.seal===2)return 'Gold ramp open! The main gate also works.';
+ if(!canUnlock(state))return 'No bluff can reach it. Retry this panel.';
+ if(danger(state,state.x,state.y))return 'On red! Move off it now or turn their gaze.';
+ if(performance.now()<until)return toast;
+ if(state.i===6&&!state.loud&&facing(state)===0)return 'He’s facing right. THIEF! sends the cargo code.';
+ if(state.i===7&&state.seal===1&&!state.loud&&facing(state)===3)return 'She’s facing up. THIEF! stamps the ferry pass.';
+ if(free(state))return 'Walk to the green arrow. Never land on red.';
+ return state.i===0?'Use PSST! to make Chef see the fake Lou.':'Aim their red gaze at every fake lobster.';
+}
+function nextClue(y){
+ const r=rooms[state.i];
+ if(state.i%3===2){
+ label(state.i===8&&state.seal===2?'Board the gold ramp →':state.i===8?'Last ferry!':'End of this page. No echo.',635,y,20,navy,'center',ital);return;
+ }
+ const nx=getPanel(state.i+1);
+ label('NEXT   '+rooms[nx.i].name.toUpperCase(),455,y-14,16,navy,'left',ital,280);
+ label(nx.seal===1?'Cargo code received.':nx.seal===2?'Gold ramp opened.':nx.flip?'Shout heard! Patrol reversed.':'Thief! will reverse that patrol.',455,y+12,17,ink,'left','normal',274);
+ at(782,y+29,()=>witness(rooms[nx.i].who,facing(nx),time*3),.73);
+ arrow(739,y,facing(nx),red,.74);
+}
+function sideways(){
+ at(471,51,()=>{burst(0,0,31,yellow,15);at(0,-1,lobster,1.14,-.2)},.88);
+ at(512,51,()=>{label('SALTWATER ALIBI',2,3,44,ink,'left',ital,311,5);label('SALTWATER ALIBI',0,0,44,red,'left',ital,311,3.8)},1,-.027);
+ label('GET LOU TO SEA!',451,109,20,ink,'left',ital);
+ label('PANEL '+(state.i+1)+'/9',644,109,17,navy,'left');
+ coin(778,107,.76);label(bonus+Number(state.tip&&!done.includes(state)),808,108,19);
+ rect(446,139,379,83,'#ffe899',2.4);
+ label(caption(),635,165,18,ink,'center',ital,356);
+ label('Tap tiles. Don’t land on red.',635,195,19,ink,'center');
+ voice(442,246,186,5,'PSST!','Turn right • 3 steps');
+ voice(641,246,186,6,'THIEF!',state.i%3===2?'Flip • 5 steps':state.i===6&&!state.loud&&facing(state)===0?'Send the code':state.i===7&&!state.loud&&state.seal===1&&facing(state)===3?'Stamp the pass':'Flip both • 5 steps');
+ btn(446,350,137,53,'WAIT',()=>act(4),yellow,20);
+ btn(597,350,120,53,'RETRY',reset,white,20);
+ btn(732,350,93,53,'HELP',()=>box='help',white,20);
+ line(446,427,827,427,2.4);nextClue(477)
+}
+function footer(){
+ let info=caption();
+ if(single){
+ label(info,220,625,18,ink,'center','bold',411);
+ voice(12,650,153,5,'PSST!','Turn right • 3');
+ voice(167,650,155,6,'THIEF!',state.i%3===2?'Flip • 5':state.i===6&&!state.loud&&facing(state)===0?'Send the code':state.i===7&&!state.loud&&state.seal===1&&facing(state)===3?'Stamp the pass':'Flip both • 5');
+ btn(332,656,84,52,'WAIT',()=>act(4),yellow,19);
+ btn(22,753,116,43,'RETRY',()=>reset(),white,18);
+ btn(152,753,114,43,'EXTRAS',()=>box='dev',white,17);
+ btn(280,753,136,43,muted?'SOUND OFF':'SOUND ON',toggle,white,16)
+ }else{
+ rect(20,596,465,99,'#ffe899',2.4);
+ label(info,34,623,20,ink,'left',ital,439);
+ label('Tap a tile or use arrows. Never land on red.',34,650,17,ink,'left','bold',432);
+ label('Make them see every decoy. Gold tips are optional.',34,676,16,ink,'left','normal',431);
+ voice(505,600,246,5,'PSST!','Turn clockwise • 3 steps');
+ voice(762,600,264,6,'THIEF!',state.i%3===2?'Look back • 5 steps':state.i===6&&!state.loud&&facing(state)===0?'Send the code →':state.i===7&&!state.loud&&state.seal===1&&facing(state)===3?'Stamp the pass ↑':'Flip this + next • 5 steps');
+ btn(1045,604,194,44,'SPACE   WAIT',()=>act(4),yellow,19);
+ btn(1045,658,194,36,'R   RETRY PANEL',reset,white,16);
+ label('TAB   EXTRAS       /       P   CAPTURE',21,721,14,ink,'left');
+ label('PANEL '+(state.i+1)+' / 9     •     '+(score+(done.includes(state)?0:state.steps))+' PACES     •     CAUGHT '+fails,1237,721,15,navy,'right',ital)
+ }
+}
+function epilogue(x,y,w,h,secret){
+ at(x,y,()=>{
+ g.beginPath();g.rect(0,0,w,h);g.clip();g.scale(w/580,1);
+ rect(0,0,580,h,'#ffb681',0);oval(480,53,43,43,yellow);
+ cloud(107,33,.6);gull(351,55,1);gull(313,40,.75);
+ rect(0,72,580,h-72,sea,2);
+ for(let i=0;i<18;i++)line((i*121)%553,80+i*6,(i*121)%553+24,80+i*6,1.7,white);
+ ship(108,150,1.1,red);
+ oval(299,174,45,10,'#72deea',2);oval(299,174,57,15,null,1.6,white);
+ if(secret){
+ at(301,151,()=>prop('b',false),1.18,.13);
+ at(307,103,()=>path('M-34-4L28-8L28-19L-30-13Z',yellow,3),1,-.25);
+ at(298,128,lobster,1.38,-.16)
+ }else{
+ at(301,149,()=>{oval(0,1,25,11,'#72deea',0);lobster()},1.65,-.19);
+ }
+ bubble(382,77,secret?218:178,44,secret?'Psst. I was never here.':'À bientôt!',-81,white,18);
+ })
+}
+function popup(){
+ let help=box==='help',dev=box==='dev',lost=box==='caught',fin=box==='fin';
+ const secret=fin&&state.seal===2&&state.y===4;
+ let w=single&&!side?414:668,h=help?474:dev?370:fin?413:348,x=(W-w)/2,y=(H-h)/2;
+ hot=[];rect(0,0,W,H,'#16223894',0);rect(x+7,y+8,w,h,ink,0);rect(x,y,w,h,cream,4);rect(x,y,w,68,lost?red:yellow,3);
+ label(help?'THE ESCAPE PLAN':dev?'PROJECTION BOOTH':lost?'CAUGHT!':fin?(secret?'NOTHING TO DECLARE':'LOU IS FREE!'):'TURN THE PAGE!',W/2,y+36,36,lost?white:ink,'center',ital,w-20);
+ function row(s,n){label(s,W/2,y+102+n*31,single&&!side?17:20,ink,'center',n===0?ital:'normal',w-32)}
+ if(help){
+ ['Fool the staff: show them cardboard lobsters!',
+ 'Walk with arrows / WASD or tap a paving stone.',
+ 'Red tiles catch you if you land on them this step.',
+ 'If the gaze shifts onto you, step off it right away.',
+ 'Wait with Space or tap yourself. NEXT shows 3 turns.',
+ '1   Psst! turns this witness clockwise for 3 steps.',
+ '2   Thief! reverses them for 5 steps AND flips',
+ 'the next patrol for that whole panel on this page.',
+ 'To unlock gates, aim red sight at all fake lobsters.',
+ 'Each bluff works once per panel. R retries.'].forEach(row)
+ }else if(dev){
+ row('Jump to a page • starts a practice run',0);
+ for(let i=0;i<3;i++)btn(x+15+i*(w-20)/3,y+134,(w-54)/3,47,'0'+(i+1),()=>start(i,true));
+ btn(x+16,y+207,w/2-24,46,'P   CAPTURE',capture,white,16);
+ btn(W/2+6,y+207,w/2-24,46,'NEW RUN',()=>start(),white,16)
+ }else if(fin){
+ epilogue(x+18,y+83,w-36,202,secret);rect(x+18,y+83,w-36,202,null,2.4);
+ label((secret?'Cargo escape':'Main gangway')+'  •  '+bonus+' tips  /  '+score+' paces  /  '+fails+' caught',W/2,y+312,20,ink,'center',ital,w-40);
+ }else{
+ at(W/2,y+124,()=>{if(lost)burst(0,0,48,yellow);lobster()},1.6,-.18);
+ row(lost?'“That’s my dinner!”':['Next, dodge the café crowd.','At the pier, watch for the cargo code.'][Math.floor(state.i/3)],2.8);
+ row(lost?'Land only on safe stones. Try a bluff.':bonus+' tips  /  '+score+' paces  /  '+fails+' times caught',3.9);
+ }
+ btn(x+42,y+h-73,w-84,50,lost?'RETRY PANEL':fin?'PLAY AGAIN':help||dev?'BACK TO THE CAPER':'NEXT PAGE',next,yellow,22)
+}
+function paint(){
+ g.setTransform(dpr,0,0,dpr,0,0);g.lineCap='round';g.lineJoin='round';hot=[];time=performance.now()/1000;
+ rect(0,0,W,H,cream,0);if(side)sideways();else{title();footer()}
+ if(single)panel(state,0);else for(let i=0;i<3;i++)panel(getPanel(state.i-state.i%3+i),i);
+ if(!single&&state.i>=6)for(let i=0;i<2;i++){
+ let s=getPanel(6+i);if(!s.sent)continue;
+ at(px(i)+404,py()+113,()=>{
+ burst(0,0,37,yellow,13);label(s.sent===1?'PASS!':'STAMP!',0,2,17,ink,'center',ital,57)
+ },1,-.18);
+ }
+ if(box)popup();book.style.cursor=hot.some(a=>inside(a.x,a.y,a.w,a.h))?'pointer':'default'
+}
+function snapshot(){return {title:'Saltwater Alibi',state,done,score,fails,bonus,practice,box,rooms,decoys,muted,route}}
+function capture(){
+ const f=book.toDataURL(),j=JSON.stringify(snapshot(),null,2),url=URL.createObjectURL(new Blob(['<!doctype html><meta charset=utf-8><title>Saltwater Alibi • capture</title><body style="background:#fff6d8"><img style="max-width:100%" src="'+f+'"><details><summary>Game state</summary><pre>'+j+'</pre></details>'],{type:'text/html'}));
+ let a=document.createElement('a');a.href=url;a.download='saltwater-alibi-panel-'+(state.i+1)+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);say('Captured this panel and its state.')
+}
+function key(e){
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ let k=e.key.toLowerCase(),a=['arrowright','arrowdown','arrowleft','arrowup',' ','1','2'].indexOf(k);
+ if(a<0&&k.length===1)a='dsaw'.indexOf(k);
+ if(a<0&&!['p','c','tab','m','r','enter','escape','?'].includes(k))return;
+ e.preventDefault();if(e.repeat&&a<0||e.repeat&&box)return;route=[];
+ if(k==='p')capture();else if(k==='m')toggle();else if(box){if(['c','tab','enter','escape',' ','r'].includes(k))next()}
+ else if(k==='c'||k==='?')box='help';else if(k==='tab')box='dev';else if(k==='r')reset();else if(a>=0)act(a);paint()
+}
+function place(e){let b=book.getBoundingClientRect();mx=(e.clientX-b.left)*W/b.width;my=(e.clientY-b.top)*H/b.height;touched=e.pointerType==='touch'}
+book.onpointerdown=e=>{e.preventDefault();place(e);route=[];paint();let b=hot.findLast(a=>inside(a.x,a.y,a.w,a.h));if(b){sound([],0);b.fn()}paint()};
+book.onpointermove=place;book.onpointerleave=()=>{mx=-9;my=-9};
+window.addEventListener('keydown',key);window.addEventListener('resize',resize);
+let last=0;
+function loop(t){if(route.length&&t>=autoTime)tick();if(t-last>(box?250:tween&&t-tween.t<180?14:45)){paint();last=t}requestAnimationFrame(loop)}
+resize();requestAnimationFrame(loop);
+</script></html>

@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Double Rose</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#0c2022}body{display:grid;place-items:center;background:radial-gradient(ellipse,#384538,#071c22)}canvas{display:block;touch-action:none;user-select:none;outline:0;box-shadow:0 12px 50px #06141690}#live{position:absolute;left:-10000px}
+</style></head>
+<body><canvas tabindex="0" aria-label="The Double Rose. Plant red roses and their reflections to trap the ivory flowers. Arrow keys move; Enter plants. C opens the rules."></canvas><div id="live" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const canvas=document.querySelector('canvas'), screenCtx=canvas.getContext('2d',{alpha:false}), live=document.querySelector('#live');
+const sky='#14333c', ink='#0b262d', cream='#f1e4be', gold='#dcaf61', red='#963731', green='#41604c', tau=2*Math.PI;
+const books=[
+ {name:'The Orchard',n:5,axis:['V','H'],seeds:['.W...','..WW.','R...W','.RR..','...R.'],fruit:[12,4,20]},
+ {name:'Briar Hollow',n:6,axis:['D','A'],seeds:['.W..R.','..#..W','.R.W#.','.#R.W.','R..#..','.W..R.'],fruit:[0,5,30,35,14,21]},
+ {name:'The Long Border',n:7,axis:['VH','VH'],seeds:['.W...R.','..#W#..','..R.W..','R.....W','..R.W..','..#R#..','.W...R.'],fruit:[3,17,21,24,27,31,45]},
+ {name:'The Printer’s Proof',n:7,axis:['HV','VH'],seeds:['WRWRWWW','WR#.#WW','WRR.RWW','.RRRWWW','RRWWWWW','WR#R#WR','WWRWWRR'],fruit:[3,17,21,24,27,31,45]}
+];
+let panel=0,board,n,fruit,axis,edges,history=[],last=null,turn=1,cursor=-1,held=-1,mode='',mirror=0,
+  msg='',buttonAreas=[],portrait,scale,ratio,W,H,ctx=screenCtx,bg,grain,art={},audio,sound=true,fast=false,replyTimer=0,dryTimer=0,fx=null,raf=0,hover='',seal=false;
+let best=0,proof=null;
+try{best=Number(localStorage.getItem('double-rose-1'))||0}catch{}
+const fName={V:'Left ↔ right',H:'Top ↔ bottom',D:'Diagonal ↘',A:'Diagonal ↙'};
+const sideName=x=>x===1?'Rose':'Lily';
+const getAxis=(s=1)=>axis[s-1][mirror]||axis[s-1][0];
+const value=i=>fruit.has(i)?3:1;
+function reflect(i,a){
+ let x=i%n,y=Math.floor(i/n),r=n-1;
+ return a==='V'?y*n+r-x:a==='H'?(r-y)*n+x:a==='D'?x*n+y:(r-x)*n+r-y;
+}
+function score(b){
+ let p=[0,0,0];for(let i=0;i<b.length;i++){if(b[i]>0)p[b[i]]+=value(i);else if(!b[i])p[0]++}return p
+}
+// Both stamps go down at once. A capture cannot itself start a new capture.
+function sow(b,i,s,a,allowSeal=false){
+ const over=allowSeal&&s===1&&b[i]===2;
+ if(i<0||(b[i]!==0&&!over))return null;
+ let j=reflect(i,a), plants=j!==i&&b[j]===0?[i,j]:[i], flips=[], after=b.slice();
+ for(let k of plants)after[k]=s;
+ for(let k of plants)for(let ray of edges[k]){
+  let run=[]; for(let q of ray){if(after[q]===3-s)run.push(q);else{if(after[q]===s)for(let caught of run)if(!flips.includes(caught))flips.push(caught);break}}
+ }
+ for(let q of flips)after[q]=s;
+ return {plants,flips,s,a,over,after,points:(over?value(i):0)+plants.reduce((t,k)=>t+value(k),0)+flips.reduce((t,k)=>t+value(k)*2,0)}
+}
+function moves(b,s){
+ let options=[],seen=new Set;
+ for(let a of axis[s-1])for(let i=0;i<b.length;i++){
+  if(b[i])continue;
+  let j=reflect(i,a);
+  if(!b[j]&&j<i)continue;
+  if((b[j]||i===j)&&seen.has(i))continue;
+  if(b[j]||i===j)seen.add(i);
+  options.push(sow(b,i,s,a));
+ }
+ return options
+}
+function branch(m){
+ let sum=0;
+ for(let i of m.plants){let col=i%n,row=(i/n)|0;sum+=(col===0||col===n-1?1:0)+(row===0||row===n-1?1:0)}
+ return sum*.22
+}
+function choose(b,s,depth=panel){
+ let result,val=-Infinity;
+ for(let m of moves(b,s)){
+  let v=m.points+branch(m);
+  if(depth>0){
+   let threat=0;
+   for(let q of moves(m.after,3-s))threat=Math.max(threat,q.points+branch(q));
+   v-=threat*(depth===1?.60:.92)
+  }
+  if(v>val){val=v;result=m}
+ }
+ return result
+}
+function restart(k=panel){
+ clearTimeout(replyTimer);clearTimeout(dryTimer);panel=k;let z=books[panel];n=z.n;axis=z.axis;fruit=new Set(z.fruit);
+ board=z.seeds.join('').split('').map(v=>({'.':0,'W':2,'R':1,'#':-1}[v]));
+ edges=board.map((_,i)=>[[1,0],[0,1],[-1,0],[0,-1]].map(([dx,dy])=>{
+  let ray=[],x=i%n,y=(i/n)|0;while(true){x+=dx;y+=dy;if(x<0||x>=n||y<0||y>=n)break;ray.push(y*n+x)}return ray
+ }));
+ turn=1;proof=null;seal=panel>0;history=[];last=fx=null;mirror=0;mode=msg='';cursor=held=-1;resize();
+}
+function tone(ns,base=.1){
+ if(!sound)return;
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
+ ns.forEach((v,i)=>{for(let h=1;h<=3;h++){
+   let t=audio.currentTime+i*.092,o=audio.createOscillator(),g=audio.createGain();
+   o.frequency.value=v*h;g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(base/(h*h),t+.009);g.gain.exponentialRampToValueAtTime(.00001,t+1.18/h);
+   o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+1.2/h)
+ }})}catch{}
+}
+function commit(m){
+ let s=m.s;cursor=held=-1;
+ if(m.over)seal=false;board=m.after;last={plants:m.plants,flips:m.flips,s,a:m.a,over:m.over};fx={t:performance.now(),...last};
+ let p=score(board);
+ msg=sideName(s)+' printed '+m.plants.length+(m.flips.length?' and turned '+m.flips.length:'')+'.';live.textContent=msg+' Rose '+p[1]+', Lily '+p[2]+'.';
+ if(!p[0]){
+   turn=0;mode='dry';let verdict=result();
+   if(verdict==='win'){best|=1<<panel;try{localStorage.setItem('double-rose-1',String(best))}catch{}}
+   dryTimer=setTimeout(()=>{
+     if(mode==='dry'){mode=verdict;tone(verdict==='win'?[294,370,440,587,740,880]:[329,294,220,165]);paint()}
+   },fast?180:Math.min(1080,460+(m.flips.length+m.plants.length)*58));
+ }else{
+   tone((s===1?[392,494,588,740,880,988]:[293,349,440,523,659,784]).slice(0,m.plants.length+Math.min(4,m.flips.length)),.074);
+   turn=3-s;
+   if(turn===2)replyTimer=setTimeout(()=>{if(turn===2)commit(choose(board,2))},fast?70:870);
+ }
+ paint()
+}
+function place(i){
+ if(mode||turn!==1)return;
+ let m=sow(board,i,1,getAxis(),seal);
+ if(m?.over&&held!==i){held=i;cursor=i;paint();return}
+ if(!m){msg='Choose an empty bud.';paint();return}
+ history.push({board,last,mirror,msg,seal});commit(m)
+}
+function undo(){
+ if(!history.length)return;clearTimeout(replyTimer);clearTimeout(dryTimer);
+ let v=history.pop();proof=null;board=v.board;last=v.last;seal=v.seal;mirror=v.mirror;msg=v.msg;mode='';cursor=held=-1;turn=1;fx=null;paint()
+}
+// Original line blocks: openwork leaves, roses, lilies, strawberries and songbirds.
+function path(d,fill,stroke,width=1){
+ const p=new Path2D(d);if(fill){ctx.fillStyle=fill;ctx.fill(p)}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(p)}
+}
+function stroke(d,c=ink,w=1){path(d,null,c,w)}
+function disc(x,y,r,c,s,w=1){
+ ctx.beginPath();ctx.arc(x,y,r,0,tau);if(c){ctx.fillStyle=c;ctx.fill()}if(s){ctx.strokeStyle=s;ctx.lineWidth=w;ctx.stroke()}
+}
+function rect(x,y,w,h,c,s,d=1){
+ if(c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}if(s){ctx.strokeStyle=s;ctx.lineWidth=d;ctx.strokeRect(x,y,w,h)}
+}
+function local(x,y,r,z,fn){
+ ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.scale(z,z);fn();ctx.restore()
+}
+function leaf(x,y,r,z,color='#658462',vein='#233e38'){
+ local(x,y,r,z,()=>{
+ path('M0 0 Q-13 -6 -11 -17 L-7 -14 Q-11 -24 -8 -29 L-5 -26 Q-6 -35 5 -46 Q3 -36 9 -30 L6 -29 Q13 -24 11 -16 L9 -18 Q12 -6 0 0',color,ink,1.3);
+ stroke('M0 0 Q-3 -23 4 -41 M0 -5 Q-3 -12 -8 -14 M0 -13 Q-4 -21 -7 -23 M0 -22 L-4 -29 M0 -8 Q4 -18 9 -20 M0 -17 L7 -27 M1 -25 L6 -32',vein,1.1);
+ })
+}
+function bloom(s){
+ if(s===1){
+ for(let ring=0;ring<3;ring++)for(let i=0;i<5;i++){
+  local(0,0,i*tau/5+ring*.64,[1,.72,.44][ring],()=>{
+    path('M0 -3 C-10 -4 -24 -20 -17 -29 Q-14 -34 -8 -32 Q0 -42 8 -33 C20 -37 25 -15 0 -3', ['#b73733','#d94c3e','#ba312c'][ring],ink,1.6);
+    stroke('M-16 -23 Q-14 -30 -8 -29 Q0 -37 7 -30 Q12 -31 15 -26 M-11 -22 Q-7 -26 -4 -25 M10 -21 L12 -24','#f59c72',1.65);
+    stroke('M-12 -21 Q-5 -22 -3 -12 M13 -22 Q6 -20 4 -13 M-3 -25 L0 -18','#892e29',1.2)
+  })
+ }
+ }else{
+ for(let k=0;k<2;k++)for(let i=0;i<8;i++){
+  local(0,0,i*tau/8+k*.39,k?.65:1,()=>{
+   path('M0 -2 C-13 -9 -12 -23 0 -39 C9 -23 15 -14 0 -2',k?'#f5eac5':'#dae4d8',ink,1.5);
+   path('M0 -7 Q-9 -17 0 -31 Q5 -20 0 -7','#8eafaf');
+   stroke('M0 -8 L0 -29 M0 -14 L4 -22','#4c7480',1)
+  })
+ }
+ }
+ disc(0,0,9,gold,ink,1.6);disc(0,0,4,ink);for(let i=0;i<8;i++)disc(Math.cos(i*tau/8)*6,Math.sin(i*tau/8)*6,1.1,cream)
+}
+function berry(){
+ path('M0 19 C-4 19 -17 -4 -11 -10 Q-6 -15 0 -13 Q8 -15 12 -9 C17 -2 5 19 0 19','#d9973e',ink,1.6);
+ path('M-13 -7 L-5 -12 L-8 -16 L-1 -13 L2 -20 L4 -13 L10 -15 L7 -11 L13 -9 L4 -8 L0 -4 L-3 -9 Z','#93a56a',ink,1.5)
+ for(let j=0;j<4;j++)for(let i=0;i<4-j;i++){let x=i*5-(3-j)*2.5,y=j*5-3;disc(x,y,1.25,ink);disc(x,y-1,1,cream)}
+}
+function bird(x,y,z,flip){
+ local(x,y,0,z,()=>{
+ ctx.scale(flip,1);
+ path('M-20 1 Q-53 34 -76 38 L-59 40 L-76 48 Q-34 46 2 15','#39615c',ink,2);
+ stroke('M-63 43 Q-38 39 -10 17 M-60 38 L-29 26',gold,1.4);
+ path('M-43 18 Q-16 0 -13 -18 Q-9 -43 11 -40 Q29 -38 28 -21 C37 -3 20 24 0 22 Q-18 25 -43 18','#bd7650',ink,2);
+ path('M-31 16 Q-7 11 1 -11 Q20 -17 26 -25 Q36 -7 18 11 Q6 27 -31 16','#ecd290',ink,1.5);
+ path('M-42 17 Q-33 -5 -8 -16 Q14 -21 2 -4 Q-4 12 -42 17','#45706d',ink,2);
+ stroke('M-37 14 Q-19 10 -11 -4 M-26 13 Q-9 5 -6 -5 M-31 7 L-13 -8 M-12 8 L-2 -2',gold,1.3)
+ path('M26 -30 L43 -21 L26 -22Z',gold,ink,1.5);
+ stroke('M-7 -28 Q6 -40 22 -32 M-8 -23 Q-2 -28 6 -29 M-8 22 L-6 28 L1 29 M2 22 L6 28 L14 30',ink,1.4);
+ disc(15,-28,5,cream,ink);disc(15,-28,3.8,ink);disc(16,-29,1,cream);
+ for(let j=0;j<3;j++)for(let i=0;i<3;i++)local(i*7+6-j*4,j*7-8-i*1,.5,1,()=>path('M-2 -2 Q0 6 2 -2 L0 0Z',ink));
+ })
+}
+function tile(){
+ // Seamless ogee: each quarter branch meets its neighbour on the edge.
+ for(let i=0;i<4;i++)local(0,0,i*tau/4,1,()=>{
+ const vine='M0 -50 Q-36 -50 -38 -24 Q-42 -1 -26 -7 C-15 -11 -22 -21 -28 -15 M0 -50 Q28 -50 39 -34 Q49 -21 50 0';
+ stroke(vine,ink,5.6);stroke(vine,'#728c65',3.2);stroke(vine,'#a2ad73',.72);
+ leaf(-31,-39,1.25,.64,'#698c6e');leaf(-36,-21,.64,.54,'#3f7064');
+ leaf(29,-41,-1.45,.58,'#517768');leaf(36,-31,-2.62,.49,'#65845d');
+ disc(-27,-15,2.1,'#b48447',ink);
+ path('M-50 -50 H-34 Q-43 -45 -44 -41 Q-46 -36 -50 -34Z','#4a6757',ink,1);
+ disc(-44,-44,1.5,gold);
+ })
+}
+function label(t,x,y,size,color=ink,style='',align='center',family='Georgia, "Times New Roman",serif'){
+ ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.font=style+' '+size+'px '+family;ctx.fillText(t,x,y)
+}
+function cap(t,x,y,size,color=green){
+ ctx.letterSpacing='2.1px';label(t,x,y,size,color,'bold','center','Arial,sans-serif');ctx.letterSpacing='0px'
+}
+function block(w,h,r,fn){
+ let box=document.createElement('canvas'),old=ctx;box.width=Math.round(w*r);box.height=Math.round(h*r);ctx=box.getContext('2d');ctx.scale(r,r);ctx.lineJoin='round';ctx.lineCap='round';fn();ctx=old;return box
+}
+function print(key,x,y,w,a=1){
+ ctx.save();ctx.globalAlpha*=a;ctx.drawImage(art[key],x-w/2,y-w/2,w,w);ctx.restore()
+}
+function makeArt(){
+ if(art[1])return;
+ for(let s of [1,2])art[s]=block(100,100,2.8,()=>local(50,50,0,1,()=>bloom(s)));
+ art.tile=block(100,100,2.8,()=>local(50,50,0,1,tile));
+ art.berry=block(48,48,3,()=>local(24,24,0,1,berry));
+ art.bud=block(64,64,3,()=>local(32,32,0,1,()=>{
+  for(let k=0;k<8;k++)local(0,0,k*tau/8,1,()=>path('M0 -4 Q-11 -11 0 -20 Q11 -11 0 -4','#407069','#1c4644',1.1));
+  disc(0,0,7,'#c7aa67',ink,1.7);disc(0,0,3,'#635936')
+ }))
+}
+const span=600;
+const cell=()=>span/n;
+const xy=i=>[60+(i%n+.5)*cell(),60+(((i/n)|0)+.5)*cell()];
+function border(){
+ rect(0,0,720,720,ink);
+ for(let k=0;k<4;k++)local(360,360,k*tau/4,1,()=>{
+  for(let i=0;i<12;i++){
+   let x=-300+i*50;let f=i%2?1:-1;
+   local(x,-330,0,1,()=>{
+    ctx.scale(1,f);
+    stroke('M0 0 Q25 -32 50 0','#b9ac6c',2);
+    leaf(25,-15,2.27,.64,'#709366');leaf(22,-12,-2.3,.55,'#39736b');
+    disc(0,0,5,red,gold,1.3);disc(0,0,1.7,gold)
+   })
+  }
+  local(-330,-330,0,.59,()=>bloom(1));
+  rect(-356,-356,712,712,null,gold,1.6);rect(-352,-352,704,704,null,'#a87243',.65);
+ })
+ rect(54,54,612,612,sky,gold,2);rect(58,58,604,604,null,'#967847',1);
+}
+function surface(){
+ border();
+ rect(60,60,600,600,[sky,'#472e31','#123d35','#30263a'][panel]);
+ for(let i=0;i<n*n;i++){
+  let [x,y]=xy(i),s=cell();
+  if((i%n+Math.floor(i/n))%2===0)rect(x-s*.5,y-s*.5,s,s,['#193d44','#543438','#1a4940','#3d3049'][panel]);
+  print('tile',x,y,s,.94);
+  if(board[i]===-1){
+    local(x,y,0,s/100,()=>{disc(0,0,35,ink,'#5e8460',2);for(let i=0;i<6;i++)leaf(0,0,i*tau/6,.75,'#416c57');disc(0,0,5,gold,ink)})
+  }else if(fruit.has(i)){
+    local(x,y,0,s/100,()=>{disc(0,0,41,null,gold,1.7);disc(0,0,38,null,'#baa763',.8);for(let j=0;j<8;j++)disc(Math.cos(j*tau/8)*41,Math.sin(j*tau/8)*41,3,cream,ink)});
+    print('berry',x,y,s*.57)
+  }else print('bud',x,y,s*.62);
+ }
+}
+function rule(x,y,r){
+ stroke('M'+(x-r)+' '+y+'h'+(2*r),'#9f8756',1.3);
+ local(x,y,.785,1,()=>rect(-5,-5,10,10,red,cream,1));
+}
+function ornament(x,y){
+ for(let flip of [-1,1])local(x,y,0,1,()=>{
+  ctx.scale(flip,1);stroke('M0 3 Q52 -6 100 8 Q136 23 140 -9 Q133 -42 105 -24',green,2);
+  leaf(32,1,1.94,.7);leaf(79,6,2.12,.8);leaf(138,6,-1.05,.64);leaf(110,9,-2,.6,'#7c8e54');
+  bird(66,-27,.82,-1)
+ });
+ local(x,y-18,0,.6,()=>bloom(1));
+}
+function paper(x,y,w,h){
+ rect(x,y,w,h,'#e6d4a7',ink,4);rect(x+7,y+7,w-14,h-14,null,red,2);
+ rect(x+11,y+11,w-22,h-22,null,'#a78650',1);
+ for(let a of [-1,1])for(let b of [-1,1]){
+  let u=x+w/2+a*(w/2-12),v=y+h/2+b*(h/2-12);
+  local(u,v,.7854,1,()=>rect(-5,-5,10,10,red,cream))
+ }
+}
+function resize(){
+ portrait=innerWidth/innerHeight<1.09;W=portrait?720:1100;H=portrait?1180:720;
+ scale=Math.min(innerWidth/W,innerHeight/H);ratio=Math.min(2,Math.max(1,devicePixelRatio*scale));
+ canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);
+ canvas.style.width=scale*W+'px';canvas.style.height=scale*H+'px';
+ ctx=screenCtx;ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineJoin='round';ctx.lineCap='round';makeArt();
+ bg=block(W,H,ratio,()=>{
+  rect(0,0,W,H,ink);surface();
+  if(!portrait){
+   paper(726,5,368,710);ornament(910,91);
+   label('The Double Rose',910,155,42,red,'bold italic');rule(910,193,142);
+  }else{
+   paper(5,724,710,451);
+   label('The Double Rose',360,772,44,red,'bold italic');rule(360,809,300)
+  }
+ });
+ grain=block(W,H,ratio,()=>{
+   const p=ctx.createImageData(canvas.width,canvas.height);let q=225;
+   for(let i=0;i<p.data.length;i+=4){q=(Math.imul(q,1664525)+1013904223)|0;
+    let c=q<0?255:0;p.data[i]=p.data[i+1]=p.data[i+2]=c;p.data[i+3]=((q>>>24)&15)+(i%16===0?2:0)}
+   ctx.putImageData(p,0,0)
+ });
+ paint()
+}
+function btn(x,y,w,h,t,id,primary=false,sz=20,disabled=false){
+ let hvr=hover===id&&!disabled;
+ ctx.save();ctx.globalAlpha=disabled?.46:1;rect(x-w/2,y-h/2,w,h,primary?(hvr?'#b84537':red):hvr?'#d3bf8a':'#eadcb6',primary?ink:green,1.8);
+ if(primary)rect(x-w/2+4,y-h/2+4,w-8,h-8,null,gold,1);
+ label(t,x,y+1,sz,primary?cream:ink,'bold');ctx.restore();
+ if(!disabled)buttonAreas.push({x,y,w,h,id})
+}
+function boardDraw(pre){
+ const now=performance.now(),s=cell(),chosen=pre?.plants||[];
+ const guide=pre?getAxis():turn===2?axis[1][0]:getAxis();
+ const marks={V:[360,50,360,670],H:[50,360,670,360],D:[50,50,670,670],A:[50,670,670,50]}[guide];
+ for(let k=0;k<4;k+=2)local(marks[k],marks[k+1],Math.atan2(marks[3]-marks[1],marks[2]-marks[0])+k*Math.PI/2,1,()=>{
+   path('M-16 -8 L-7 -8 L11 0 L-7 8 L-16 8 L-11 0 Z',cream,ink,1.8);
+   path('M-7 -5 L6 0 L-7 5 Z',turn===2?green:red);
+ });
+ if(pre){
+  ctx.save();ctx.setLineDash([6,7]);let a=getAxis();
+  stroke(({V:'M360 60V660',H:'M60 360H660',D:'M60 60L660 660',A:'M660 60L60 660'})[a],'#eed4a199',2.4);ctx.restore()
+ }
+ if(pre){
+  let target=reflect(chosen[0],getAxis());
+  let [x,y]=xy(chosen[0]),[u,v]=xy(target);
+  ctx.save();ctx.setLineDash([5,5]);stroke('M'+x+','+y+'L'+u+','+v,chosen.length>1?cream:gold,2.5);ctx.restore();
+  local((x+u)/2,(y+v)/2,0,1,()=>{
+    disc(0,0,9,ink,gold,1.6);stroke('M-12 0H12 M0 -12V12',cream,1.6)
+  })
+ }
+ for(let i=0;i<board.length;i++){
+  const [x,y]=xy(i),v=board[i];if(v===-1)continue;
+  const flick=fx&&[...fx.plants,...fx.flips].indexOf(i),t=flick>=0&&fx?(now-fx.t-flick*58)/350:1;
+  let f=pre?.flips.includes(i),focus=chosen.includes(i);
+  if(v>0||focus){
+    let u=Math.min(1,Math.max(0,t)),r=1-Math.pow(1-u,3)+.19*Math.sin(Math.PI*u);
+    if(focus)disc(x,y,.4*s,'#5d3b32',cream,2);
+    if(fx?.plants.includes(i)&&t>=0&&t<1)local(x,y,0,s/100,()=>{
+      ctx.globalAlpha=1-u;
+      rect(-46,-46,92,92,'#774135',gold,2);rect(-42,-42,84,84,null,cream,1.3);
+      for(let j=0;j<5;j++)stroke('M-41 '+(j*16-32)+'q25 -5 43 0t38 1','#502a1a',2);
+    });
+    if(!focus&&fx?.flips.includes(i)&&u<.32)print(3-v,x,y,s*(1-u*3));
+    print(focus?1:v,x,y,s*(focus?.75:r)*(fruit.has(i)?.9:1),focus?.84:1);
+    if(fruit.has(i))print('berry',x,y+s*.29,s*.32);
+    if(t<1&&t>=0)disc(x,y,(.33+.14*u)*s,null,'rgba(244,215,132,'+(1-u)+')',3);
+  }
+  if(f){
+   disc(x,y,s*.39,'#9b251467','#fdce83',3);
+   print(1,x,y,.54*s);
+  }
+  if(last?.plants.includes(i)&&!pre){
+   ctx.save();ctx.setLineDash([2,5]);disc(x,y,s*.44,null,cream,2);ctx.restore()
+  }
+  if(pre&&i===reflect(chosen[0],getAxis())&&i!==chosen[0]){
+    const over=chosen.length===1;
+    local(x,y,0,s/100,()=>{
+     if(over){
+       disc(29,-28,11,ink,gold,1.7);stroke('M24 -33l10 10M24 -23l10 -10',gold,2.6);
+     }else{
+       for(let j=0;j<4;j++)local(0,0,j*tau/4,1,()=>path('M-6 -46 L6 -46 L0 -35 Z',cream,ink,1.3));
+     }
+    })
+  }
+  if(cursor===i||held===i){
+   local(x,y,0,s/100,()=>{
+    for(let k=0;k<4;k++)local(0,0,k*tau/4,1,()=>{
+     stroke('M-46 -27V-46H-27',ink,6);
+     stroke('M-46 -27V-46H-27',held===i?'#fbcd64':cream,3.2);
+    })
+   })
+  }
+ }
+ if(fx&&now-fx.t>400+(fx.plants.length+fx.flips.length)*58)fx=null;
+ if(fx&&!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})
+}
+function scoreRow(x,y,p,sp=1){
+ local(x,y,0,sp,()=>{
+  print(1,-115,0,68);print(2,115,0,68);
+  label('YOU',-50,-21,14,red,'bold');label('LILY',50,-21,14,green,'bold');
+  label(p[1],-50,10,42,red,'bold');label(p[2],50,10,42,ink,'bold');label(':',0,4,30,green)
+ })
+}
+function info(pre){
+ const p=score(board);
+ let a=getAxis(),change=axis[0].length>1;
+ let y=portrait?852:225,x=portrait?186:910;
+ cap(['I','II','III','IV'][panel]+'   /   '+books[panel].name.toUpperCase(),x,y,portrait?19:15,ink);
+ scoreRow(x,y+72,p,portrait?1.06:1);
+ rule(x,y+126,142);
+ label('Your block repeats',x,y+151,portrait?24:19,green,'italic');
+ if(change)btn(x,y+193,276,46,fName[a]+'   ⇄','swap',true,portrait?25:22,turn!==1);
+ else label(fName[a],x,y+191,portrait?32:29,red,'bold');
+ let left=portrait?518:910,top=portrait?855:464;
+ let mobile=portrait,sz=mobile?24:20;
+ const steal=pre?(pre.over?value(pre.plants[0]):0)+pre.flips.reduce((acc,i)=>acc+value(i),0):0;
+ let status=mode==='dry'?'The ink is drying…':turn===2?'Lily is printing…':pre?'Print '+pre.plants.length+(pre.flips.length?' · Turn '+pre.flips.length:'')+' · +'+(pre.points-steal)+' pts':'Your turn';
+ let sub=held>=0?(pre?.over?'Again to use your one seal':'Tap again to print'):pre?.over?(pre.plants.length===2?'Overprint + repeat · Lily −':'One seal · Lily −')+steal+' pts':pre&&pre.plants.length===1?(reflect(pre.plants[0],a)===pre.plants[0]?'On the seam: one print':'Repeat blocked: one print'):msg||'Pick any empty bud or fruit.';
+ label(status,left,top,mobile?26:23,red,'bold');
+ label(sub,left,top+31,sz,ink,'italic');
+ rule(left,top+54,144);
+ if(panel===3&&seal){
+  label('Three blanks. One seal.',left,top+79,sz,red,'bold');
+  label('Make the seal count twice.',left,top+105,sz,ink);
+ }else if(panel){
+  label(seal?'One seal: press a lily twice':'Your overprint seal is spent.',left,top+79,sz,seal?red:green,'bold');
+  label(seal?'to print over it.':'Trap lilies in rows or columns.',left,top+105,sz,ink);
+ }else{
+  label('Trap lilies in a row or column',left,top+79,sz,ink);
+  label('to turn them into roses.',left,top+105,sz,ink);
+ }
+ print('berry',left-118,top+143,33);
+ label('3 pts   ·   Most points wins',left+15,top+143,sz,ink,'bold');
+ if(mobile){
+   btn(119,1117,171,58,'Undo','undo',false,25,!history.length);
+   btn(307,1117,168,58,'Restart','reset',false,25);
+   btn(550,1117,258,58,'How to play','help',true,25)
+ }else{
+   btn(804,660,94,44,'Undo','undo',false,18,!history.length);
+   btn(910,660,104,44,'Restart','reset',false,18);
+   btn(1016,660,94,44,'Rules','help',true,18)
+ }
+}
+// The position itself is the finished design. The export excludes all UI and
+// registration marks, and includes a second, reversed impression on each axis.
+function makeProof(){
+ if(proof)return proof;
+ let stamp=block(600,600,1.5,()=>{
+  ctx.translate(-60,-60);surface();
+  for(let i=0;i<board.length;i++)if(board[i]>0){
+   let [x,y]=xy(i),s=cell();
+   print(board[i],x,y,s*(fruit.has(i)?.9:1));
+   if(fruit.has(i))print('berry',x,y+s*.29,s*.32)
+  }
+  ctx.drawImage(grain,60,60,600,600)
+ });
+ proof=block(1200,1200,1.5,()=>{
+  for(let dx of [-1,1])for(let dy of [-1,1]){
+    ctx.save();ctx.translate(600,600);ctx.scale(dx,dy);ctx.drawImage(stamp,0,0,600,600);ctx.restore()
+  }
+ });
+ return proof
+}
+function downloadProof(){
+ const link=document.createElement('a');link.download='double-rose-'+(panel+1)+'-'+score(board).slice(1).join('-')+'.png';
+ link.href=makeProof().toDataURL();link.click()
+}
+function proofView(){
+ buttonAreas=[];
+ let side=portrait?585:536;
+ let p=makeProof();
+ for(let x=W/2-side*1.5;x<W;x+=side)for(let y=H/2-side*1.5;y<H;y+=side)ctx.drawImage(p,x,y,side,side);
+ let h=H-62;
+ paper(W/2-318,h-42,636,84);
+ btn(W/2-133,h,322,52,'Save repeat  /  PNG','png',true,25);
+ btn(W/2+170,h,237,52,'Back to result','result',false,24)
+}
+function modal(){
+ const x=W/2,y=H/2;
+ rect(0,0,W,H,'rgba(5,22,28,.76)');buttonAreas=[];
+ const close=()=>btn(x+259,y-212,49,44,'×','back',false,29);
+ if(mode==='help'){
+   paper(x-313,y-258,626,516);close();
+   label('The Double Rose',x,y-205,40,red,'bold italic');rule(x,y-166,246);
+   let a=getAxis(),b=axis[1];
+   const lines=[
+    'Plant on any empty bud or fruit. Your rose',
+    'also blooms in its mirror spot if that spot is free.',
+    'Rose: '+fName[a]+'   ·   Lily: '+(b.length>1?'either':fName[b]),
+    'Trap lilies in a row or column to turn them.',
+    'Lily does the same. Fruit is worth 3, others 1.',
+    'Most points when the cloth fills wins.',
+    panel?'Once per cloth, press a lily twice to claim it.':'Later cloths grant you one overprint seal.'
+   ];
+   lines.forEach((s,j)=>label(s,x,y-132+31*j+(j>=3?13:0),24,j===2?red:ink,j===2?'bold':''));
+   rule(x,y+104,246);
+   label('Arrows + Enter: plant    /    U: undo    /    R: restart',x,y+132,21);
+   label('C: rules    /    Tab: practice    /    P: capture    /    Q: swap repeat',x,y+160,20);
+   btn(x-129,y+209,222,48,sound?'Sound: on':'Sound: off','music');btn(x+127,y+209,222,48,'Return','back',true);
+ }else if(mode==='tab'){
+   paper(x-304,y-253,608,506);close();cap('PRACTICE  /  PATTERN BOOK',x,y-209,16);
+   label('Open a fresh panel',x,y-164,35,red,'bold italic');
+   books.forEach((v,j)=>btn(x,y-107+j*50,443,43,(j+1)+'   '+v.name+((best&(1<<j))?'  ✓':''),'book'+j,panel===j,23));
+   label('Panel '+(panel+1)+'    ·    '+history.length+' turns    ·    '+score(board)[0]+' empty buds',x,y+91,21);
+   btn(x-116,y+154,212,48,fast?'Fast replies':'Normal replies','speed');
+   btn(x+116,y+154,212,48,'Save capture','capture');
+   btn(x,y+210,196,45,'Return','back',true)
+ }else{
+   let p=score(board),won=mode==='win';
+   paper(x-286,y-213,572,426);ornament(x,y-121);
+   label(mode==='reset'?'Begin again?':mode==='draw'?'A tie in the garden':won?panel===3?'Proof accepted':panel===2?'The cloth is yours':'Rose wins':panel===3?'Ink missed its mark':'Lily wins',x,y-58,38,red,'bold italic');
+   if(mode==='reset')label('This panel will start from the first move.',x,y+7,24);
+   else{
+     scoreRow(x,y+11,p,1.1);
+     if(panel===3)label(won?'The last impression saved the cloth.':'A shift in registration can turn the cloth.',x,y+50,21,red,'italic');
+   }
+   rule(x,y+70,197);
+   btn(x,y+111,390,51,mode==='reset'?'Restart this panel':won?(panel===3?'Back to the Orchard':'Next: '+books[panel+1].name):'Try again','next',true,23);
+   if(mode==='reset')btn(x,y+166,230,41,'Keep playing','back',false,19);
+   else{
+     btn(x-129,y+166,207,42,'See the board','back',false,20);
+     btn(x+105,y+166,238,42,'Print wallpaper','proof',false,20)
+   }
+ }
+}
+function paint(){
+ if(!bg)return;if(mode==='proof'){proofView();return}ctx.drawImage(bg,0,0,W,H);buttonAreas=[];
+ let pre=turn===1&&!mode?sow(board,held>=0?held:cursor,1,getAxis(),seal):null;
+ boardDraw(pre);info(pre);
+ if(!turn&&!mode){
+  let x=portrait?518:910,y=portrait?870:478;rect(x-152,y-35,304,70,'#e6d4a7');btn(x,y,273,50,'See result','result',true,24)
+ }
+ if(mode&&mode!=='dry')modal();ctx.drawImage(grain,0,0,W,H)
+}
+function state(){return {panel:panel+1,name:books[panel].name,n,board,axis,mirror,turn,fruit:[...fruit],history,last,seal,mode,score:score(board),cursor,held,msg,best,fast,sound}}
+function capture(){
+ const picture=canvas.toDataURL(), data=JSON.stringify(state(),null,2);
+ const file=new Blob(['<!doctype html><meta charset="utf-8"><title>The Double Rose | Pattern proof</title><body style="background:#10282b;color:wheat"><img alt="Game frame" style="max-width:100%" src="'+picture+'"><pre>'+data+'</pre></body>'],{type:'text/html'});
+ const link=document.createElement('a');link.download='double-rose-panel-'+(1+panel)+'-turn-'+history.length+'.html';link.href=URL.createObjectURL(file);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+}
+function result(){let p=score(board);return p[1]>p[2]?'win':p[1]===p[2]?'draw':'lose'}
+function action(id){
+ hover='';
+ switch(id){
+  case 'undo':undo();return;
+  case 'result':mode=result();break;
+  case 'proof':if(!turn)mode='proof';break;
+  case 'png':downloadProof();break;
+  case 'reset':case 'help':case 'tab':if(turn!==2)mode=id;break;
+  case 'next':restart(mode==='win'?(panel+1)%books.length:panel);return;
+  case 'back':mode=mode==='proof'?result():'';break;
+  case 'swap':if(turn===1&&axis[0].length===2){mirror=1-mirror;tone([349,523],.045)}break;
+  case 'music':sound=!sound;tone([392,494]);break;
+  case 'speed':fast=!fast;break;
+  case 'capture':capture();break;
+  default:if(id.startsWith('book'))restart(+id.slice(-1));
+ }
+ paint()
+}
+function hit(e){
+ let box=canvas.getBoundingClientRect(),x=(e.clientX-box.left)*W/box.width,y=(e.clientY-box.top)*H/box.height;
+ let b=buttonAreas.find(b=>Math.abs(x-b.x)<=b.w/2&&Math.abs(y-b.y)<=b.h/2);
+ let i=x>=60&&x<660&&y>=60&&y<660?Math.floor((x-60)/cell())+n*Math.floor((y-60)/cell()):-1;
+ return {b,i}
+}
+canvas.onpointermove=e=>{
+ if(e.pointerType==='touch')return;
+ let {b,i}=hit(e),v=b?.id||'',q=turn===1&&!mode?i:-1;canvas.style.cursor=b||(q>=0&&(!board[q]||(board[q]===2&&seal)))?'pointer':'default';
+ if(q===cursor&&hover===v)return;if(q!==held)held=-1;cursor=q;hover=v;paint()
+};
+canvas.onpointerleave=()=>{cursor=-1;hover='';paint()};
+canvas.onpointerdown=e=>{
+ if(e.button!==0)return;e.preventDefault();canvas.focus();let {b,i}=hit(e);
+ if(mode==='dry')return;if(b){action(b.id);return}if(mode||turn!==1)return;
+ if(i<0){held=cursor=-1;paint();return}
+ if(held!==i)held=-1;
+ if(e.pointerType==='touch'&&held!==i&&board[i]===0){held=i;cursor=-1;paint();return}
+ place(i)
+};
+window.addEventListener('keydown',e=>{
+ let k=e.key.toLowerCase();if(e.metaKey||e.altKey||e.ctrlKey)return;
+ if(['tab',' ','enter'].includes(k)||k.startsWith('arrow'))e.preventDefault();
+ if(e.repeat&&!k.startsWith('arrow'))return;
+ if(k==='p'){capture();return}if(k==='m'){action('music');return}
+ if(mode==='dry'&&k!=='u')return;
+ if(k==='escape'){held=cursor=-1;action('back');return}
+ if(!turn&&k==='w'){action(mode==='proof'?'png':'proof');return}
+ if(mode==='proof'&&(k==='enter'||k===' ')){action('png');return}
+ if(k==='u'){undo();return}if(turn===2||mode==='dry')return;
+ if(k==='tab'||k==='c'){action(mode?'back':k==='c'?'help':'tab');return}
+ if(mode==='tab'&&['1','2','3','4'].includes(k)){action('book'+(Number(k)-1));return}
+ if(k==='r'){action(mode==='reset'?'next':'reset');return}
+ if(k==='enter'||k===' '){
+  if(mode)action(mode==='help'||mode==='tab'?'back':'next');
+  else if(turn===0)action('result');
+  else if(held>=0||cursor>=0)place(held>=0?held:cursor);
+  else{cursor=board.indexOf(0);paint()}return
+ }
+ if(mode||turn!==1)return;
+ if(k==='q'||k==='e'){action('swap');return}
+ if(k.startsWith('arrow')){
+  if(cursor<0)cursor=held>=0?held:board.indexOf(0);
+  else{
+   let x=cursor%n,y=(cursor/n)|0;
+   x+=(k==='arrowright')-(k==='arrowleft');y+=(k==='arrowdown')-(k==='arrowup');
+   cursor=(x+n)%n+((y+n)%n)*n
+  }
+  held=-1;paint()
+ }
+});
+window.addEventListener('resize',resize);
+window.render_game_to_text=()=>JSON.stringify(state());
+restart(0);
+</script>
+</body></html>
