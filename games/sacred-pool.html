@@ -9,7 +9,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;overscroll-behavior:none}body{display:grid;place-items:center;background:radial-gradient(ellipse at 63% 23%,#f8e6d9,#e4cbcf 62%,#bdacbc);color:#542944}canvas{width:min(100vw,155.55555556vh);height:min(64.28571429vw,100vh);display:block;touch-action:none;user-select:none;outline:0;box-shadow:0 6px 70px #623c501c}#load{position:absolute;font:bold 24px Georgia,serif;letter-spacing:7px;pointer-events:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@supports(height:100dvh){canvas{width:min(100vw,155.55555556dvh);height:min(64.28571429vw,100dvh)}}
 </style></head>
 <body><div id="load">SACRED POOL</div>
-<canvas id="sky" width="1400" height="900" tabindex="0" role="application" aria-label="Sacred Pool. Celestial billiards. Enter to play. Aim with pointer or arrow keys. Hold and release mouse or space to shoot. Escape to pause. C for controls. M for sound."></canvas><div class="sr" id="status" role="status" aria-live="polite"></div>
+<canvas id="sky" width="1400" height="900" tabindex="0" role="application" aria-label="Sacred Pool. Celestial billiards. Enter to play. Aim with pointer or arrow keys. Hold and release mouse or space to shoot. F to study a line without firing. Enter shoots it. Z rewinds a practice shot. Escape to pause. C for controls. M for sound."></canvas><div class="sr" id="status" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 const cv=document.getElementById('sky'),W=1400,H=900,MAIN=cv.getContext('2d',{alpha:false});
@@ -415,11 +415,39 @@ function backChapel(k,rand){
 let twins=false,splitTime=0,twinEyes=[],touchCount=0,stageSave={};
 const board={l:58,r:1342,t:111,b:785},ORB=18,HEART=23,CORE=65;
 const angels=[
- {name:'Mercy',number:'I',balls:5,tip:'Break the six rubies. Then hit the open eye.',rings:[[184,6,.29,.45]]},
- {name:'Fortitude',number:'II',balls:5,tip:'Cut across both rings. Three rubies in a shot give it back.',rings:[[222,6,.30,.15],[142,3,-.48,.5]]},
- {name:'Judgement',number:'III',balls:5,tip:'Black pearls stop your shot. Bounce off a wall to pierce them.',rings:[[230,7,-.34,.1,[3,6]],[144,5,.43,.78]]},
- {name:'Glory',number:'IV',balls:6,tip:'Three rings. Bank first to pass through black pearls.',rings:[[259,8,.28,.18,[1,5]],[186,6,-.46,.57,[2]],[117,4,.65,.1,[3]]]}
+ {name:'Mercy',number:'I',balls:5,tip:'Clear all gems, then hit the open eye.',rings:[[184,6,.29,.45]]},
+ {name:'Fortitude',number:'II',balls:5,tip:'Bank on violet. Only the echo breaks violet stars.',rings:[[222,6,.30,.15],[142,3,-.48,.5]]},
+ {name:'Judgement',number:'III',balls:5,tip:'Violet rails moved to the sides. Bank before hitting black.',rings:[[230,7,-.34,.1,[3,6]],[144,5,.43,.78]]},
+ {name:'Glory',number:'IV',balls:6,tip:'Find a violet rail for the stars. Bank before hitting black.',rings:[[259,8,.28,.18,[1,5]],[186,6,-.46,.57,[2]],[117,4,.65,.1,[3]]]},
+ // Vespers is a second, independent score chase. Orbit centres are offsets
+ // from the eye. Every wing can be traced with the regular cue controls.
+ {name:'Reflection',number:'I',balls:5,art:2,mirror:true,tip:'Mirror bank: the echo swaps left and right.',rings:[
+   [147,5,.42,.3,[],-308,0],[147,5,-.42,pi-.3,[],308,0]]},
+ {name:'Procession',number:'II',balls:6,art:1,tip:'Side glass. The two outer choirs rise and fall.',rings:[
+   [117,5,-.51,0,[1],-387,-85],[190,6,.22,.33,[3]],[117,5,.51,pi,[4],387,85]]},
+ {name:'Eclipse',number:'III',balls:6,art:3,echoEye:true,tip:'Four violet rails. Only the echo can close the eye.',rings:[
+   [249,8,-.25,.25,[2,6]],[156,5,.43,.7]]}
 ];
+// The first lit cushion records an echo. Opposite cushions share their span;
+// the echo plays AFTER the physical shot, so both trajectories are exact.
+const glassSpans=[[[348,1052]],[[214,1186]],[[184,712]],[[150,552],[848,1250]],
+ [[140,590],[810,1260]],[[168,365],[531,728]],[[250,1150]]];
+const starsByRing=[[],[[0],[1]],[[1,5],[2]],[[0,4],[1,4],[2]],
+ [[1,3],[2,4]],[[0,3],[0,4],[1,3]],[[0,4],[2,4]]];
+const vespers=()=>stage>=4;
+let vesRecord=0,vesRanked=false;
+const echoEye=()=>!!angels[stage].echoEye;
+let echoLive=false,echoes=0,starsWon=0;
+function starsLeft(){return pieces.filter(p=>p.star&&!p.gone).length}
+function sideWindows(){return stage===2||stage===5||twins}
+function windowsFor(side){return glassSpans[twins||stage===6&&side?2:stage]}
+function glassAt(x,y,dx,dy){
+  const side=sideWindows()||stage===6&&(x<=board.l+ORB+.1||x>=board.r-ORB-.1),u=side?y:x;
+  if(side?x>board.l+ORB+.1&&x<board.r-ORB-.1:y>board.t+ORB+.1&&y<board.b-ORB-.1)return null;
+  if(!windowsFor(side).some(([lo,hi])=>u>=lo&&u<=hi))return null;
+  if(angels[stage].mirror)return {x:board.l+board.r-x,y:board.t+board.b-y,a:atan2(dy,-dx)};
+  return {x:side?board.l+board.r-x:x,y:side?y:board.t+board.b-y,a:atan2(dy,dx)};
+}
 let screen='title',phase='ready',played=0,stage=0,balls=0,record=0,score=0,combo=0,best=0,shots=0,earned=0,wholeRun=true;
 let focus=false,ang=-.11,orb={x:212,y:580},eye={x:700,y:448},halo=[],pieces=[],pathNow,flightDistance=0,follow=0,flyAng=0;
 let grace=0,beat=0,impact=0,shake=0,msg='',msgTime=0,flash=0,made=0,doneFor=0;
@@ -434,23 +462,104 @@ function progress(k){
   try{const a=Number(localStorage.getItem('sacredpool_'+k));return Number.isFinite(a)?a:0}catch{return 0}
 }
 function save(k,v){sessionProgress[k]=v;try{localStorage.setItem('sacredpool_'+k,''+v)}catch{}}
-record=progress('record');muted=!!progress('mute');
+record=progress('record');vesRecord=progress('vesRecord');muted=!!progress('mute');
 function remaining(){return pieces.filter(e=>!e.dark&&!e.gone).length}
+// One optional scoring line per table. Never steer the cue or modify the
+// collision list. Both prediction and playback use the very same events.
+const vows=[
+  'Break the star in a chain of three or more.',
+  'Catch both stars on the same echo.',
+  'Bank through black, then break a star.',
+  'Break a star fourth or later in a chain.',
+  'Break a star in each wing on one echo.',
+  'Hit gems on all three rings in one shot.',
+  'Break a star and close the eye on one echo.',
+  'One eye with blue, the other with violet.'
+];
+let study=false,rewindPoint=null,vowsWon=0;
+const VOW=600,vowId=()=>twins?7:stage,hasVow=()=>!!(vowsWon&(1<<vowId()));
+const practiceRun=()=>!wholeRun&&!vesRanked;
+// Don't ask for an extinct target (e.g. a second star after the first
+// was already broken). A live target still needs a workable angle.
+function vowAvailable(){
+  if(twins)return true;
+  if(stage===4||stage===5)return halo.every(h=>h.p.some(p=>!p.gone&&!p.dark&&(stage===5||p.star)));
+  if(starsLeft()<(stage===1?2:1))return false;
+  if(stage===2)return pieces.some(p=>p.dark&&!p.gone);
+  return remaining()>=(stage===0?3:stage===3?4:1)
+}
+function counters(){return {score,best,shots,earned,wholeRun,starsWon,echoes,vesRanked,vowsWon}}
+function restoreCount(c){({score,best,shots,earned,wholeRun,starsWon,echoes,vesRanked,vowsWon}=c)}
+const valueOfGem=(n,banks,star)=>100*n+50*banks+(star?175:0);
+const valueOfEye=(banks,spare)=>(stage===3&&!twins?400:500+spare*250)+banks*50;
+function readLine(p){
+  if(p.readout)return p.readout;
+  let chain=0,stars=0,rings=0,starRings=0,cleared=false,blueEye=false,points=0,seal=-1;
+  for(let i=0;i<p.events.length;i++){
+    const e=p.events[i],t=e.type;
+    if(t==='clear'){cleared=true;points+=75}
+    if(t==='twin'&&!e.echo)blueEye=true;
+    if(t==='ruby'||t==='star'){
+      const bit=1<<halo.indexOf(e.o.ring);
+      rings|=bit;if(t==='star'){stars++;starRings|=bit}
+      points+=valueOfGem(++chain,e.banks,t==='star')
+    }
+    if(t==='win')points+=valueOfEye(e.banks,balls-1+(chain>=3?1:0));
+    if(seal!==-1||hasVow())continue;
+    const earned=twins?t==='twin'&&blueEye&&e.echo:
+      stage===0?stars&&chain>=3:stage===1?stars===2:stage===2?cleared&&t==='star':
+      stage===3?t==='star'&&chain>=4:stage===4?starRings===3:
+      stage===5?rings===7:t==='win'&&e.echo&&stars;
+    if(earned){seal=i;points+=VOW}
+  }
+  return p.readout={points,seal}
+}
+function winVow(e){
+  vowsWon|=1<<vowId();
+  if(!practiceRun())save('vows',progress('vows')|vowsWon);
+  scoreUp(VOW);chime([7,12,16,23],.072,.12);
+  chant(e.x,e.y+68,'Vow  +'+VOW,'#773816',1.45);
+  pulse(e.x,e.y,174,'#ffec99',.95)
+}
+// Practice retains one shot, not a per-frame history. Keep plain values
+// only: mutable target objects must not leak from one take to the next.
+function saveLine(){
+  return {...counters(),orb:{...orb},ang,played,splitTime,balls,made,twins,
+    angles:halo.map(h=>h.a),gone:pieces.map(p=>p.gone)}
+}
+function rewindLine(){
+  const c=rewindPoint;
+  if(!c||!practiceRun()||c.twins!==twins)return;
+  restoreCount(c);orb={...c.orb};({ang,played,balls,made,splitTime}=c);
+  halo.forEach((h,i)=>h.a=c.angles[i]);
+  pieces.forEach((p,i)=>{p.gone=c.gone[i];p.hit=0});
+  twinEyes.forEach(p=>p.struck=false);arrange(0);
+  screen='play';phase='ready';study=true;focus=echoLive=false;angMode='key';
+  impact=shake=grace=flash=beat=combo=touchCount=flightDistance=doneFor=msgTime=0;
+  pathNow=aimCache=rewindPoint=null;trails=[];ripples=[];chants=[];puffs=[];
+  status('Last shot restored. Adjust the line and shoot.');chime([14,12,7],.07,.1)
+}
 function startStage(n,fresh=true,practice=false){
-  if(fresh){score=0;best=0;shots=0;earned=0;wholeRun=n===0&&!practice}
-  stageSave={score,best,shots,earned,wholeRun};twins=false;splitTime=0;twinEyes=[];touchCount=0;
+  if(fresh){vowsWon=echoes=starsWon=0;score=0;best=0;shots=0;earned=0;wholeRun=n===0&&!practice;vesRanked=n===4&&!practice}
+  study=false;rewindPoint=null;
+  echoLive=false;stageSave=counters();twins=false;splitTime=0;twinEyes=[];touchCount=0;
   stage=n;screen='play';phase='ready';focus=false;kLeft=kRight=slow=false;grace=.35;flash=.27;msg='';msgTime=0;beat=impact=shake=0;doneFor=0;combo=0;made=0;
-  let cfg=angels[n];balls=cfg.balls;played=0;orb={x:[200,1172,200,248][n],y:[594,297,315,565][n]};eye={x:700,y:448};
+  let cfg=angels[n];balls=cfg.balls;played=0;orb={x:[200,1172,200,248,184,1206,191][n],y:[594,297,315,565,671,231,350][n]};eye={x:700,y:448};
   puffs=[];trails=[];ripples=[];chants=[];halo=[];pieces=[];
-  cfg.rings.forEach(([r,count,speed,offset,obstacles=[]],j)=>{
-    let ring={r,count,speed,a:offset+(n>0?Math.random()*.32:0),p:[]};halo.push(ring);
+  cfg.rings.forEach(([r,count,speed,offset,obstacles=[],ox=0,oy=0],j)=>{
+    let ring={r,count,speed,ox,oy,a:offset+(n>0&&n<4?Math.random()*.32:0),p:[]};halo.push(ring);
     for(let i=0;i<count;i++){
-      let m={ring,theta:TAU*i/count,dark:obstacles.includes(i),gone:false,hit:0,x:0,y:0};
+      let m={ring,theta:TAU*i/count,dark:obstacles.includes(i),star:!!starsByRing[n][j]?.includes(i),gone:false,hit:0,x:0,y:0};
       pieces.push(m);ring.p.push(m)
     }
   });
+  if(stage===0){
+    // A stationary first star, always reachable on the suggested opening bank.
+    pieces.push({x:548,y:258,star:true,dark:false,theta:0,gone:false,hit:0})
+  }
+  stageSave.angles=halo.map(h=>h.a);
   arrange(0);
-  let nearest=pieces.filter(p=>!p.dark).sort((a,b)=>hypot(a.x-orb.x,a.y-orb.y)-hypot(b.x-orb.x,b.y-orb.y))[0];
+  let nearest=stage===0?{x:548,y:896}:pieces.filter(p=>!p.dark&&!p.star).sort((a,b)=>hypot(a.x-orb.x,a.y-orb.y)-hypot(b.x-orb.x,b.y-orb.y))[0];
   ang=atan2(nearest.y-orb.y,nearest.x-orb.x);angMode='guided';
   follow=nearest;pathNow=null;status(cfg.name+'. '+cfg.tip+' '+balls+' shots.');startMusic();chime([0,4,7,12],.11,.16)
 }
@@ -467,8 +576,20 @@ function arrange(dt){
   }
   for(let ring of halo){
     ring.a+=ring.speed*dt;
-    for(let m of ring.p){const a=ring.a+m.theta;m.x=eye.x+ring.r*cos(a);m.y=eye.y+ring.r*sin(a)}
+    ring.x=eye.x+ring.ox;
+    ring.y=eye.y+ring.oy*(stage===5?1.77*cos(.71*played):1);
+    for(let m of ring.p){const a=ring.a+m.theta;m.x=ring.x+ring.r*cos(a);m.y=ring.y+ring.r*sin(a)}
   }
+}
+// Only the preview may be shared. A shot always owns an independent event
+// cursor. arrange() changes played; replacement of pieces also catches restarts.
+let aimCache=null;
+function preview(){
+  const q=aimCache;
+  if(q&&q.stones===pieces&&q.t===played&&q.a===ang&&q.x===orb.x&&q.y===orb.y&&q.round===made)return q.path;
+  const path=trace(ang);
+  aimCache={stones:pieces,t:played,a:ang,x:orb.x,y:orb.y,round:made,path};
+  return path
 }
 // Earliest positive entry into the inflated collision circle.
 function intersect(x,y,dx,dy,p,r){
@@ -478,15 +599,27 @@ function intersect(x,y,dx,dy,p,r){
 }
 // Aim and flight share this exact event stream. No frame-step collisions.
 function trace(angle,from=orb){
-  let x=from.x,y=from.y,dx=cos(angle),dy=sin(angle),distance=0,banks=0,hits=0,final='end';
-  let links=[],events=[],seen=new Set(),left=remaining();
-  let total=2700;const eps=.02;let limit=14;
+  const seen=new Set(),a=tracePearl(angle,from,false,seen,remaining(),0);
+  const rest={x:a.x,y:a.y},gate=a.gate;
+  if(!gate||a.final==='win')return {...a,rest,gate:null,echoAt:Infinity,stars:0};
+  const b=tracePearl(gate.a,gate,true,seen,a.left,a.hits);
+  const replay={type:'echo',at:a.distance,x:gate.x,y:gate.y,echo:true,banks:1};
+  const events=[...a.events,replay,...b.events.map(e=>({...e,echo:true,at:a.distance+e.at}))];
+  const links=[...a.links,...b.links.map(l=>({...l,echo:true,from:a.distance+l.from,to:a.distance+l.to}))];
+  return {rest,links,events,gate,distance:a.distance+b.distance,echoAt:a.distance,
+    x:b.x,y:b.y,hits:b.hits,stars:b.events.filter(e=>e.type==='star').length,
+    final:b.final,banks:a.banks+b.banks-1,left:b.left};
+}
+function tracePearl(angle,from,echo,seen,left,initialHits){
+  let x=from.x,y=from.y,dx=cos(angle),dy=sin(angle),distance=0,banks=echo?1:0,hits=initialHits,final='end',gate=null;
+  let links=[],events=[];
+  let total=echo?1640:2700;const eps=.02;let limit=14;
   while(distance<total-eps&&--limit>0){
     let xw=abs(dx)<.000001?Infinity:((dx>0?board.r-ORB:board.l+ORB)-x)/dx;
     let yw=abs(dy)<.000001?Infinity:((dy>0?board.b-ORB:board.t+ORB)-y)/dy;
     const c=twins?Infinity:intersect(x,y,dx,dy,eye,CORE+ORB);
     let len=max(0,min(total-distance,xw,yw,c));
-    const near=(twins?twinEyes:pieces).filter(o=>!o.gone&&!seen.has(o)).map(o=>{
+    const near=(twins?twinEyes:pieces).filter(o=>!o.gone&&!seen.has(o)&&(!o.star||echo)).map(o=>{
       const r=twins?72:HEART+ORB-1;
       // A rotating pearl may meet the cue ball between shots: allow an outward launch.
       const leaving=(o.x-x)**2+(o.y-y)**2<r*r&&(o.x-x)*dx+(o.y-y)*dy<0;
@@ -502,23 +635,25 @@ function trace(angle,from=orb){
         len=d;final='black';events.push({type:'black',x:x+dx*d,y:y+dy*d,o,at:distance+d,banks});break;
       }
       seen.add(o);if(!o.dark){hits++;left--}
-      events.push({type:o.dark?'clear':'ruby',x:x+dx*d,y:y+dy*d,o,at:distance+d,banks});
+      events.push({type:o.dark?'clear':o.star?'star':'ruby',x:x+dx*d,y:y+dy*d,o,at:distance+d,banks});
     }
     const u=x+dx*len,v=y+dy*len;
     links.push({x,y,u,v,a:atan2(dy,dx),from:distance,to:distance+len,banks});x=u;y=v;distance+=len;
     if(final==='black'||final==='win'||distance>=total-eps)break;
     if(c<=len+eps){
-      if(left<=0){events.push({type:'win',x,y,at:distance,banks});final='win';break}
+      if(left<=0&&(!echoEye()||echo)){events.push({type:'win',x,y,at:distance,banks});final='win';break}
       const nx=(x-eye.x)/(CORE+ORB),ny=(y-eye.y)/(CORE+ORB),d=2*(dx*nx+dy*ny);
       dx-=d*nx;dy-=d*ny;let mag=hypot(dx,dy);dx/=mag;dy/=mag;
       events.push({type:'shield',x,y,at:distance,banks})
     }else{
+      const through=echo||gate?null:glassAt(x,y,dx,dy);
+      if(through)gate={...through,at:distance};
       if(xw<=len+eps)dx=-dx;if(yw<=len+eps)dy=-dy;
-      banks++;events.push({type:'bank',x,y,at:distance,banks})
+      banks++;events.push({type:'bank',x,y,at:distance,banks,through})
     }
     x+=dx*eps;y+=dy*eps;
   }
-  return {links,events,distance,x,y,hits,final,banks};
+  return {links,events,gate,distance,x,y,hits,left,final,banks};
 }
 function atLength(r,d){
   const l=r.links.find(e=>e.to+1e-5>=d)||r.links.at(-1),f=clamp((d-l.from)/max(.001,l.to-l.from));
@@ -526,7 +661,9 @@ function atLength(r,d){
 }
 function fire(){
   if(screen!=='play'||phase!=='ready'||balls<1)return;
-  focus=false;kLeft=kRight=false;angMode='pointer';grace=0;pathNow=trace(ang);phase='flying';flightDistance=combo=0;shots++;made++;balls--;msgTime=0;
+  rewindPoint=practiceRun()?saveLine():null;study=false;
+  const line=trace(ang);readLine(line);
+  echoLive=false;focus=false;kLeft=kRight=false;angMode='pointer';grace=0;pathNow=line;phase='flying';flightDistance=combo=0;shots++;made++;balls--;msgTime=0;
   touchCount=0;for(let p of twinEyes)p.struck=false;pathNow.next=0;trails=[{...orb,born:now}];burst(orb.x,orb.y,'#7df6ff',18,180);pulse(orb.x,orb.y,80,aqua,.42);
   shake=3;whoosh();chime([12,16,19],.029,.11)
 }
@@ -539,49 +676,84 @@ function burst(x,y,c,n,v=210){
 function pulse(x,y,r,c,l=.45){ripples.push({x,y,r,c,t:0,l})}
 function chant(x,y,s,c=wine,l=1){chants.push({x:clamp(x,136,1264),y:clamp(y,170,756),s,c,t:0,l})}
 function toast(s,t=2){msg=s;msgTime=t;status(s)}
-function scoreUp(v){score+=v;if(score>record&&wholeRun){record=score;save('record',record)}}
+function eyeHint(){return echoEye()?'Bank on violet. Only the echo closes this eye.':'The eye is open. Hit it!'}
+function scoreUp(v){score+=v;if(score>record&&wholeRun){record=score;save('record',record)}if(vesRanked&&score>vesRecord){vesRecord=score;save('vesRecord',vesRecord)}}
 function incident(e){
   let {x,y,o,type,banks}=e;
-  if(type==='twin'){
+  if(type==='echo'){
+    echoLive=true;echoes++;impact=.078;trails=[];
+    burst(x,y,'#b398ff',36,310);pulse(x,y,150,'#8543d2');chime([7,14,19],.06,.16);
+    if(!touchCount&&combo<3)toast('Echo from the opposite rail.',1.05);
+  }else if(type==='twin'){
     o.struck=true;touchCount++;burst(o.x,o.y,'#ffb84d',32,256);pulse(o.x,o.y,124,'#fffedc');
     shake=4;impact=.05;chime(touchCount===1?[4,11,16]:[12,19,24],.03,.22);
-  }else if(type==='ruby'||type==='clear'){
+  }else if(type==='ruby'||type==='star'||type==='clear'){
     o.gone=true;o.hit=.4;
-    burst(o.x,o.y,type==='ruby'?'#ff466e':'#553377',24,210);
-    pulse(o.x,o.y,92,type==='ruby'?cherry:aqua);
+    burst(o.x,o.y,type==='ruby'?'#ff466e':type==='star'?'#a565ff':'#553377',24,210);
+    pulse(o.x,o.y,92,type==='ruby'?cherry:type==='star'?'#622ec1':aqua);
     shake=4;impact=.032;
-    if(type==='ruby'){
+    if(type!=='clear'){
       combo++;best=max(combo,best);
-      let add=100*combo+50*banks;scoreUp(add);
-      chant(o.x,o.y-18,(combo>=2?combo+'×  ':'')+'+'+add,cherry);
+      let add=valueOfGem(combo,banks,type==='star');if(type==='star'){starsWon++;chime([19,24,28],.074,.12)}scoreUp(add);
+      chant(o.x,o.y-18,(combo>=2?combo+'×  ':'')+'+'+add,type==='star'?'#622ec1':cherry);
       chime([0,4,7,11,14,16,19,23].slice(min(7,combo-1),min(8,combo+1)),.055,.23);
       if(combo===3){balls++;earned++;chime([12,16,19,24],.064,.13);toast('Three in one!   +1 shot',2.2)}
-      if(!remaining()){beat=.7;chime([0,7,12,16],.105,.18);burst(eye.x,eye.y,'#f03665',42,230);pulse(eye.x,eye.y,210,'#ffefe1',.84);if(combo<3)toast('The eye is open. Hit it!',2.6)}
+      if(type==='star'&&combo<3)toast('Star broken by the echo!',1.5);if(!remaining()){beat=.7;chime([0,7,12,16],.105,.18);burst(eye.x,eye.y,'#f03665',42,230);pulse(eye.x,eye.y,210,'#ffefe1',.84);if(echoEye()||combo<3)toast(eyeHint(),2.6)}
     }else{chime([-5,2],.062,.16);scoreUp(75);chant(o.x,o.y-20,'+75',aqua)}
   }else if(type==='black'){
     shake=9;pulse(x,y,115,ink);burst(x,y,'#401830',24,229);toast('Bank off a wall before touching black pearls.',3.1);chime([-15,-19,-24],.075,.23)
   }else if(type==='shield'){beat=.28;shake=3;pulse(x,y,58,gold);chime([-5,7],.036,.11)}
-  else if(type==='bank'){pulse(x,y,49,aqua,.34);burst(x,y,'#7bdcff',10,140);tap(banks)}
+  else if(type==='bank'){
+    pulse(x,y,49,aqua,.34);burst(x,y,'#7bdcff',10,140);tap(banks);
+    if(e.through&&pathNow.gate){pulse(e.through.x,e.through.y,90,'#8543d2',.7);chime([0,7,11],.06,.16);if(combo<3)toast('Echo waiting on the opposite rail.',1.05)}
+  }
   else if(type==='win'){
     const firstWin=stage===3&&!twins;
-    phase=firstWin?'split':'victory';doneFor=0;shake=14;flash=.7;scoreUp((firstWin?400:500+balls*250)+banks*50);
+    phase=firstWin?'split':'victory';doneFor=0;shake=14;flash=.7;scoreUp(valueOfEye(banks,balls));
     if(twins)for(let p of twinEyes){burst(p.x,p.y,'#ffcee0',60,490);pulse(p.x,p.y,240,cream,.86)}burst(eye.x,eye.y,'#ff3665',159,575);pulse(eye.x,eye.y,560,cream,1.35);pulse(eye.x,eye.y,377,'#fada93',1);chime([0,4,7,12,16,19,23,24,28,31],.084,.2);
     if(firstWin){toast('The crown breaks in two.',2.4);return}
+    if(vesRanked)save('vesUnlock',max(stage-3,progress('vesUnlock')));
     if(wholeRun)save('unlock',max(stage+1,progress('unlock')));status('Cleared '+angels[stage].name+' with '+balls+' shots to spare.')
   }
 }
+// Do not aim a beginner into the shield twice in a row. Reflect the target
+// across a cushion, not the cue; keep a successful bank as it rotates. This
+// is only the optional Mercy suggestion, never a correction to player input.
+let guideWall=0;
+function guideAngle(w){
+  let x=follow.x,y=follow.y;
+  if(w===1)y=2*(board.t+ORB)-y;
+  if(w===2)y=2*(board.b-ORB)-y;
+  if(w===3)x=2*(board.l+ORB)-x;
+  if(w===4)x=2*(board.r-ORB)-x;
+  return atan2(y-orb.y,x-orb.x)
+}
+function updateGuide(){
+  if(stage!==0||!made||follow===eye){ang=guideAngle(0);return}
+  ang=guideAngle(guideWall);
+  if(preview().hits)return;
+  for(let w=0;w<=4;w++){
+    if(w===guideWall)continue;
+    ang=guideAngle(w);if(preview().hits){guideWall=w;return}
+  }
+  guideWall=0;ang=guideAngle(0)
+}
 function finishFlight(){
-  orb.x=clamp(pathNow.x,board.l+ORB,board.r-ORB);orb.y=clamp(pathNow.y,board.t+ORB,board.b-ORB);
+  echoLive=false;orb.x=clamp(pathNow.rest.x,board.l+ORB,board.r-ORB);orb.y=clamp(pathNow.rest.y,board.t+ORB,board.b-ORB);
   if(!balls){phase='fail';doneFor=0;chime([0,-3,-5,-12],.17,.145);return}
   phase='ready';grace=.23;
   if(twins){for(let p of twinEyes)p.struck=false;toast(touchCount?'One touched. Catch both on the same shot.':'Both eyes in one shot. Try a bank.',2.6);}
-  if(!combo&&pathNow.final!=='black'&&remaining())toast('Miss. Hold to freeze and line up your shot.',1.9);
-  let next=twins?twinEyes[0]:pieces.filter(p=>!p.dark&&!p.gone).sort((a,b)=>hypot(a.x-orb.x,a.y-orb.y)-hypot(b.x-orb.x,b.y-orb.y))[0]||eye;
-  ang=atan2(next.y-orb.y,next.x-orb.x);angMode='idle';pathNow=null;
+  if(!combo&&pathNow.final!=='black'&&remaining())toast(starsLeft()?'Aim a violet echo line through a star.':'Miss. Hold to freeze and line up your shot.',2.1);
+  if(starsLeft()&&starsLeft()===remaining())toast('Only stars left. Bank on violet to send an echo.',3.1);
+  let next=twins?twinEyes[0]:pieces.filter(p=>!p.dark&&!p.star&&!p.gone).sort((a,b)=>hypot(a.x-orb.x,a.y-orb.y)-hypot(b.x-orb.x,b.y-orb.y))[0]||eye;
+  ang=atan2(next.y-orb.y,next.x-orb.x);follow=next;
+  // Mercy keeps offering a simple ruby or eye line on the next shot.
+  angMode=stage===0&&(next!==eye||remaining()===0)?'guided':'idle';pathNow=null;
+  guideWall=0;if(angMode==='guided')updateGuide();
 }
 function tick(dt){
   if(screen==='pause'||screen==='help')return;
-  now+=dt;if(twins)splitTime+=dt;
+  now+=dt;if(twins&&!study)splitTime+=dt;
   if(screen==='title'||screen==='won'||screen==='lost'||screen==='between')return;
   const trim=(a,f)=>{for(let v of a)f(v);return a.filter(v=>v.t<v.l)};
   puffs=puffs.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=pow(.09,dt);p.vy=p.vy*pow(.15,dt)+170*dt;p.rot+=dt*3;return p.life>0});
@@ -590,32 +762,40 @@ function tick(dt){
   shake=max(0,shake-dt*47);flash=max(0,flash-dt*.95);beat=max(0,beat-dt);msgTime=max(0,msgTime-dt);grace=max(0,grace-dt);
   if(phase==='ready'){
     if(kLeft||kRight){angMode='key';ang+=(Number(kRight)-Number(kLeft))*(slow?.24:1.75)*dt}
-    if(!focus&&!grace)arrange(dt);if(angMode==='guided'&&!focus)ang=atan2(follow.y-orb.y,follow.x-orb.x)
+    if(!study&&!focus&&!grace)arrange(dt);if(angMode==='guided'&&!focus&&!study)updateGuide()
   }else if(phase==='flying'){
     if(impact>0){impact=max(0,impact-dt);return}
     const d=min(pathNow.distance,flightDistance+dt*1890);
     while(pathNow.next<pathNow.events.length&&pathNow.events[pathNow.next].at<=d+.0001){
-      let e=pathNow.events[pathNow.next++];incident(e);if(phase==='victory'||phase==='split')break
+      let e=pathNow.events[pathNow.next];
+      if(pathNow.readout.seal===pathNow.next)winVow(e);
+      pathNow.next++;incident(e);if(phase==='victory'||phase==='split')break
     }
-    for(let u=flightDistance;u<d;u+=10){const p=atLength(pathNow,u);trails.push({...p,born:now})}
+    for(let u=echoLive?max(flightDistance,pathNow.echoAt+.001):flightDistance;u<d;u+=10){const p=atLength(pathNow,u);trails.push({...p,born:now})}
     let pos=atLength(pathNow,d);orb.x=pos.x;orb.y=pos.y;flyAng=pos.a;flightDistance=d;
     if(d>=pathNow.distance&&phase==='flying')finishFlight();
   }else if(phase==='split'){
     doneFor+=dt;
     if(doneFor>1.24){
-      twins=true;phase='ready';grace=.65;beat=.4;flash=.36;played=0;splitTime=0;doneFor=0;
+      stageSave=counters();rewindPoint=null;study=false;made=0;
+      echoLive=false;twins=true;phase='ready';grace=.65;beat=.4;flash=.36;played=0;splitTime=0;doneFor=0;
       orb={x:156,y:448};balls=3;pieces=[];halo=[];pathNow=null;trails=[];
       twinEyes=[{x:0,y:0,struck:false},{x:0,y:0,struck:false}];
       arrange(0);chime([-12,-8,-5,0,4,7,12],.095,.2);
-      follow=twinEyes[0];angMode='guided';toast('Hit both eyes in the same shot.',2.6)
+      follow=twinEyes[0];angMode='guided';updateGuide();toast('Hit both eyes in the same shot.',2.6)
     }
   }else if(phase==='victory'||phase==='fail'){
-    doneFor+=dt;if(doneFor>(phase==='fail'?.96:1.48)){screen=phase==='fail'?'lost':stage===angels.length-1?'won':'between';targets=[];focus=false}
+    doneFor+=dt;if(doneFor>(phase==='fail'?.96:1.48)){screen=phase==='fail'?'lost':(stage===3||stage===angels.length-1)?'won':'between';targets=[];focus=false}
   }
 }
 
 function retryAngel(){
- const old={...stageSave};startStage(stage,false);({score,best,shots,earned,wholeRun}=old);stageSave=old;
+ const old=stageSave,split=twins;
+ startStage(stage,false);restoreCount(old);stageSave=old;
+ if(split){phase='split';doneFor=1.25;tick(0);return}
+ // Replay the original starting geometry, even on randomized angels.
+ halo.forEach((h,i)=>h.a=old.angles[i]);arrange(0);
+ if(stage){follow=pieces.filter(p=>!p.dark&&!p.star).sort((a,b)=>hypot(a.x-orb.x,a.y-orb.y)-hypot(b.x-orb.x,b.y-orb.y))[0];updateGuide()}
 }
 
 let ac,bus,wet,choirTimer=0,bar=0;
@@ -713,8 +893,11 @@ function title(){
   pearlArt(x+180,445,0,false,now,false);
   verse('One pearl against four angels.',x,549,33,wine);
   button('start',x,637,286,67,'PLAY',true);
-  if(progress('unlock')>0){button('select',x,721,254,51,'CHOOSE ANGEL');note('BEST  '+fmt(record),x,792,17,2.4)}
-  else{note('ENTER  /  CLICK TO BEGIN',x,714,16,2.3);note('C   CONTROLS',x,777,16,2.4);markTarget('help',x,777,220,48)}
+  button('vespers',x,719,377,56,'V   VESPERS   /   3 TABLES');
+  button('select',x-70,789,214,48,'PRACTICE');
+  button('help',x+117,789,131,48,'HELP');
+  const seals=progress('vows');
+  note(record||vesRecord?'BEST  '+fmt(record)+'   /   VESPERS  '+fmt(vesRecord)+'   /   VOWS  '+vows.filter((_,i)=>seals&(1<<i)).length+' / 8':'ENTER   PLAY     /     C   CONTROLS',x,842,15,1.4);
   soundIcon(W-81,H-81);
 }
 function boardFrame(){
@@ -740,6 +923,100 @@ function boardFrame(){
   },1.3);
   g.drawImage(frameCache,0,0,W,H)
 }
+const echoInk='#69309c',echoBright='#e8ccff';
+// Build once, at 2x for high-DPI screens. Repeated cut stones used to
+// rebuild two Path2Ds, four gradients and a starburst every frame.
+let amethyst;
+function drawStarGem(x,y,k=1){
+  if(!amethyst)amethyst=layer(96,96,()=>cutStar(48,48),2);
+  sprite(amethyst,x,y,k,2)
+}
+function cutStar(x,y,k=1){
+  at(x,y,0,k);
+  sun(0,0,45,'#ffecff',.85);
+  for(let n=0;n<2;n++){
+    at(0,0,n*pi/4);
+    path('M0 -34 L10 -11 L28 0 L10 11 L0 34 L-10 11 L-28 0 L-10 -11Z',n?'#ab88e3':'#632187','#fff0b0',2);
+    end()
+  }
+  circle(0,0,22,'#ac6cca','#63214f',1.8);
+  circle(0,0,19,radial(-5,-6,25,'#d58cff','#7a2db4','#39205e'),'#ffe6ac',2);
+  star(0,0,18,cream);star(-11,-11,5,'#fff');end()
+}
+const rails=new Map();
+function drawGlass(){
+  drawGlassPair(sideWindows());
+  if(stage===6)drawGlassPair(true)
+}
+function drawGlassPair(side){
+  const spans=windowsFor(side);
+  for(let [lo,hi] of spans){
+    const len=hi-lo,u=(lo+hi)/2,steps=Math.max(2,round(len/47));
+    for(let edge of [-1,1]){
+      if(side)at(edge<0?board.l:board.r,u,-pi/2,1,-edge);
+      else at(u,edge<0?board.t:board.b,0,1,-edge);
+      let pane=rails.get(len);
+      if(!pane){
+        pane=layer(len+24,44,()=>{at(len/2+12,12);paintPane(len,steps);end()},2);
+        rails.set(len,pane)
+      }
+      g.drawImage(pane,-len/2-12,-12,len+24,44);
+      end()
+    }
+  }
+}
+function paintPane(len,steps){
+      // A paired row of cut amethysts embedded in the cushion.
+      rect(-len/2,0,len,18,lineGrad(0,0,0,18,'#49204e','#8d50ca','#48215c'));
+      line(-len/2,18,len/2,18,'#fff4c0',2);
+      for(let j=0;j<steps;j++){
+        const x=-len/2+len*(j+.5)/steps;
+        at(x,9,pi/2,1,len/steps/19);diamond(0,0,9,'#c38bfa');diamond(0,0,6,'#794ebd');end();
+        if(j%2===1)star(x,9,6,cream)
+      }
+      for(let q of [-1,1]){circle(q*len*.5,9,10,echoInk,cream,2);gemStar(q*len*.5,9,8,cream)}
+}
+function echoBall(x,y,r=17){
+  sun(x,y,r*3.1,'#eed0ff',.9);
+  circle(x,y,r+2,'#531366','#fff1d2',2);
+  circle(x,y,r,radial(x-r*.32,y-r*.33,r*1.52,'#fff4ff','#e1b5ff','#9e5ee8','#391558'));
+  star(x-2,y-2,r*.81,cream)
+}
+// Flat ivory inlays keep controls clear of the playable rails, with large
+// touch hitboxes. Avoid building gradients, paths or shadows on active frames.
+function inlay(id,x,y,w,label,on=false,size=17){
+  const hover=hovered===id;
+  markTarget(id,x,y,w+8,78);
+  g.beginPath();
+  for(let s of [-1,1]){
+    g.lineTo(x+s*(w/2-13),y-s*25);g.lineTo(x+s*w/2,y);
+    g.lineTo(x+s*(w/2-13),y+s*25)
+  }
+  g.closePath();fill(on?(hover?cherry:wine):(hover?'#fff':cream));str(gold,1.6);
+  note(label,x,y,size,1.5,on?cream:wine)
+}
+function seal(x,y,w=1){
+  circle(x,y,15*w,wine,cream,2);
+  circle(x,y,17*w,null,gold,1.5);
+  gemStar(x,y,13*w,'#ffe398');
+}
+function vowLine(r){
+  if(hasVow())return 'VOW KEPT    /    +'+VOW+' POINTS';
+  if(!vowAvailable())return rewindPoint?'VOW MISSED    /    Z REWINDS THE LAST SHOT':'VOW MISSED    /    THE TABLE IS STILL IN PLAY';
+  return ((r&&r.seal!==-1)?'VOW READY   +':'VOW   +')+VOW+'    /    '+vows[vowId()].toUpperCase()
+}
+function studyBar(){
+  const p=preview(),v=readLine(p),won=v.seal!==-1;
+  inlay('trimL',62,844,82,'<',false,32);inlay('trimR',232,844,82,'>',false,32);
+  note('FINE',147,845,17,1.8);
+  const aim=p.final==='black'?'Bank before black':twins?p.hits+' / 2 eyes':
+    p.hits+' '+(p.hits===1?'gem':'gems')+(p.stars?'  ·  '+p.stars+(p.stars===1?' star':' stars'):'');
+  let detail=p.final==='win'?'Finish':p.gate?'Echo':'Blue only';
+  if(!p.gate&&(starsLeft()||echoEye())&&p.final!=='win')detail='Bank on violet';
+  serif(aim+'    /    '+detail+(p.hits>=3?'  ·  +1 shot':'')+'    /    +'+fmt(v.points)+' pts',700,829,29,p.gate?echoInk:wine);
+  note(hasVow()?'TAP TO RE-AIM    /    F TO UNFREEZE    /    ENTER TO SHOOT':vowLine(v),700,866,17,1.45,won?cherry:wine);
+  inlay('strike',1252,844,211,'SHOOT',true,20)
+}
 function hud(){
   const cfg=angels[stage];
   boardFrame();
@@ -751,79 +1028,188 @@ function hud(){
     if(i<balls){pearl(x,55,14,1);star(x-3,51,6,cream)}
   }
   if(balls>capacity)note('+'+(balls-capacity),162+capacity*43,55,18,1);
-  note((wholeRun?'ANGEL ':'PRACTICE  ')+cfg.number+'  /  IV',700,29,15,3.3,'#89462f');
+  note((wholeRun?'ANGEL ':vesRanked?'VESPERS  ':'PRACTICE  ')+cfg.number+(vespers()?'  /  III':'  /  IV'),700,29,15,3.3,'#89462f');
   serif(twins?'The Twins':cfg.name,700,67,46,wine,-.6);
-  rule(510,55,66);rule(890,55,66);
+  if(phase==='ready'&&rewindPoint)inlay('rewind',506,55,155,'Z  REWIND');
+  else{rule(510,55,66);if(hasVow())seal(510,55,1.22)}
+  if(phase==='ready')inlay('study',894,55,158,study?'F  RESUME':'F  STUDY',study);
+  else rule(890,55,66);
   note('SCORE',1025,56,16,2.6,wine,'left');serif(fmt(score),1199,56,37,wine,0,'right');
   soundIcon(1254,55);
   markTarget('pause',1322,54,60,55);if(hovered==='pause')circle(1322,54,23,'#fff2dc',gold);
   for(let i of [-1,1])line(1322+i*5,45,1322+i*5,64,wine,3.6);
+  if(study&&phase==='ready'){studyBar();return}
   let left=remaining();
-  if(twins){sprite(eyeOpen,84,842,.3,1.8);serif('× 2',142,845,32)}else if(left){sprite(seals[0],83,842,.75,2);serif('× '+left,137,844,33)}
-  else{sprite(eyeOpen,84,842,.3,1.8);note('OPEN',151,843,17,2,cherry)}
-  let hint=msgTime>0?msg:twins?'Both eyes on the same shot. Look for a bank.':!left?'The eye is open. Hit it!':cfg.tip;
-  if(phase==='victory')hint='';
-  if(focus){
-    let h=trace(ang);
-    hint=h.final==='win'?(twins?'Both eyes! Release to finish.':'A clear shot to the eye!'):twins?(h.hits===1?'One eye in reach. Line up both.':'Hit both eyes on the same shot.'):h.final==='black'?'Black pearl in the way. Bank off a wall first.':h.hits>=3?(h.hits+' rubies. A free shot!'):h.hits===0?(left?'No rubies on this line.':'Aim for the open eye.'):(h.hits===1?'One ruby.':'Two rubies.')+(left>2?'  Break three for a free shot.':'');
+  if(twins){sprite(eyeOpen,84,842,.3,1.8);serif('× 2',142,845,32)}else if(left){
+    const n=starsLeft();sprite(seals[0],62,842,.7,2);serif('× '+(left-n),111,844,31);
+    if(n){drawStarGem(184,842,.77);serif('× '+n,232,844,31,echoInk)}
   }
-  serif(hint,700,830,27,msgTime>0||!left?cherry:wine,.02);
-  note('HOLD TO FREEZE     /     AIM     /     RELEASE TO SHOOT',700,866,16,2.3);
+  else{sprite(eyeOpen,84,842,.3,1.8);note('OPEN',151,843,17,2,cherry)}
+  let hint=msgTime>0?msg:twins?'Both eyes on the same shot. Look for a bank.':!left?eyeHint():cfg.tip;
+  let second='HOLD TO FREEZE     /     AIM     /     RELEASE TO SHOOT',inkHint=msgTime>0||!left?cherry:wine;
+  if(starsLeft()){
+    second='BANK ON VIOLET     /     THE ECHO BREAKS STARS';
+    if(stage===0&&made===0&&angMode==='guided'&&!focus){hint='Tap the glowing mark on the rail or press Space.';inkHint=echoInk}
+    else if(!msgTime&&stage===0)hint='Hold to aim. Clear the rubies and the star.';
+  }
+  if(echoEye()&&!left){second='BLUE REFLECTS     /     VIOLET FINISHES';inkHint=echoInk}
+  if(stage===0&&made&&guideWall&&angMode==='guided'&&phase==='ready'&&!focus&&!msgTime)
+    hint='Space banks around the shield. Or aim your own shot.';
+  if(phase==='victory')hint='';
+  let lineNow=null;
+  if(focus||phase==='ready'&&angMode==='key'){
+    const h=preview(),chain=h.hits>=3?'  +1 shot!':'';
+    lineNow=readLine(h);
+    inkHint=h.gate?echoInk:wine;
+    if(h.final==='win')hint=twins?'Both eyes! Release to finish.':echoEye()?'The echo will close the eye!':'A clear shot to the eye!';
+    else if(twins)hint=h.hits===1?'One eye in reach. Line up both.':'Hit both eyes on the same shot.';
+    else if(h.final==='black')hint='Black pearl in the way. Bank off a wall first.';
+    else if(!left)hint=echoEye()?eyeHint():'Aim for the open eye.';
+    else if(h.gate){
+      hint=(h.hits===1?'1 hit':h.hits+' hits')+' across both pearls.'+chain;
+      if(starsLeft())hint=h.stars?(h.stars===1?'1 star':h.stars+' stars')+' on the echo.   '+h.hits+' total '+(h.hits===1?'hit.':'hits.')+chain:'Echo misses the stars.   '+h.hits+' total '+(h.hits===1?'hit.':'hits.')+chain;
+      if(stage===0&&!made&&h.stars&&abs(ang-atan2(302,348))<.0001)hint='Release to bank. The echo will break the star.';
+      second='BLUE FIRST     /     THEN VIOLET     /     RELEASE TO SHOOT'
+    }else if(h.hits===0)hint=starsLeft()?'Aim at a violet rail to send an echo.':'No rubies on this line.';
+    else hint=(h.hits===1?'One ruby.':h.hits+' rubies.')+chain;
+    if(!twins&&h.gate&&!(stage===0&&!made)){
+      second=slow?'ECHO LENS    /    SHIFT FOR PRECISION    /    RELEASE TO SHOOT':
+        (left||echoEye())&&left===starsLeft()?'FOLLOW THE BRIGHT VIOLET LINE    /    RELEASE TO SHOOT':'BLUE FIRST    /    VIOLET SECOND    /    SHIFT FOR ECHO LENS'
+    }
+  }
+  const vowed=phase==='ready'&&!hasVow()&&vowAvailable()&&(stage!==0||made||focus||angMode==='key');
+  serif(hint,700,830,27,inkHint,.02);
+  if(vowed)note(vowLine(lineNow),700,866,17,1.45,lineNow&&lineNow.seal!==-1?cherry:echoInk);
+  else note(second,700,866,16,2.1,starsLeft()?echoInk:wine);
   note('C   CONTROLS',1272,845,16,2.2,hovered==='help'?cherry:wine);
   markTarget('help',1272,845,181,60)
 }
 function drawAim(){
   if(angMode==='idle'||phase!=='ready')return;
-  const p=trace(ang),show=focus||angMode==='key';
+  const p=preview(),show=focus||angMode==='key'||study;
+  const teach=!study&&stage===0&&made===0&&(angMode==='guided'||abs(ang-atan2(302,348))<.0001);
+  // Keep the opening lines legible. Late rebounds are faint but their targets
+  // are still circled, so the player can read a whole chain at a glance.
   let len=show?p.distance:min(p.distance,690);
-  const a=show?1:.73;
+  
+  const lens=show&&p.gate&&!teach&&(slow||(!twins&&(remaining()||echoEye())&&starsLeft()===remaining()));
+  const a=show||teach?1:.73;
   g.save();g.globalAlpha*=a;
   for(let l of p.links){
-    if(l.from>=len)break;
-    const c=atLength(p,min(l.to,len)),paint=l.banks?'#006a84':'#164475';
-    line(l.x,l.y,c.x,c.y,'#fffdf4dc',5.3);line(l.x,l.y,c.x,c.y,paint,1.5);
-    for(let d=(now*32+l.from)%23;d<min(l.to,len)-l.from;d+=23){circle(l.x+cos(l.a)*d,l.y+sin(l.a)*d,2.5,paint)}
+    const extent=teach&&p.gate?(l.echo?p.echoAt+344:670):len;
+    if(l.from>=extent)continue;
+    const c=atLength(p,min(l.to,extent)),paint=l.echo?echoInk:l.banks?'#006a84':'#164475';
+    const faint=l.echo?l.from>p.echoAt+1:l.from>0&&(!p.gate||l.from>p.gate.at+.1);
+    if(lens&&l.echo){
+      line(l.x,l.y,c.x,c.y,'#fffdf4',7);
+      line(l.x,l.y,c.x,c.y,echoInk,3.8);
+      for(let d=(now*48+l.from)%46;d<min(l.to,extent)-l.from;d+=46)
+        circle(l.x+cos(l.a)*d,l.y+sin(l.a)*d,2.4,'#edc3ff');
+      continue
+    }
+    if(lens&&!l.echo&&l.from>=p.gate.at-.01){
+      line(l.x,l.y,c.x,c.y,'#19678082',1.8);
+      continue
+    }
+    if(faint&&!teach){
+      g.save();g.globalAlpha*=.48;
+      line(l.x,l.y,c.x,c.y,'#fffdf4dc',3.4);line(l.x,l.y,c.x,c.y,paint,1.65);end();continue
+    }
+    line(l.x,l.y,c.x,c.y,'#fffdf4dc',5.3);line(l.x,l.y,c.x,c.y,paint,l.echo?2.8:1.5);
+    for(let d=(now*32+l.from)%23;d<min(l.to,extent)-l.from;d+=23){circle(l.x+cos(l.a)*d,l.y+sin(l.a)*d,2.5,paint)}
   }
   for(let e of p.events){
-    if(e.at>len)continue;
-    if(e.type==='ruby'||e.type==='twin'||e.type==='win'&&!twins){
+    if(e.at>(teach&&p.gate?(e.echo?p.echoAt+344:670):len))continue;
+    if(e.type==='ruby'||e.type==='star'||e.type==='twin'||e.type==='win'&&!twins){
       const point=e.o||eye,rr=e.type==='twin'?68:e.o?31:75;
-      circle(point.x,point.y,rr,null,cream,6);circle(point.x,point.y,rr,null,aqua,2.8);
-      for(let i=0;i<4;i++){const q=i*pi*.5+now*1.3;star(point.x+cos(q)*rr,point.y+sin(q)*rr,6,aqua)}
-    }else if(e.type==='bank'||e.type==='shield'){circle(e.x,e.y,6,cream,aqua,2)}
+      circle(point.x,point.y,rr,null,cream,6);circle(point.x,point.y,rr,null,e.echo?echoInk:aqua,2.8);
+      
+    }else if(e.type==='echo'){
+      if(lens){circle(e.x,e.y,21,echoInk,cream,2.5);circle(e.x,e.y,27,null,echoBright,2)}
+      echoBall(e.x,e.y,13);
+      at(e.x+cos(p.gate.a)*41,e.y+sin(p.gate.a)*41,p.gate.a);
+      path('M13 0 L-7 -8 L-3 0 L-7 8Z',echoInk,cream,1.5);end()
+    }else if(e.through&&p.gate){
+      if(teach&&!show){
+        sun(e.x,e.y,64,'#ffd3ff',1);
+        circle(e.x,e.y,28+4*sin(now*5),null,echoInk,2);
+        circle(e.x,e.y,21,echoInk,cream,3);gemStar(e.x,e.y,15,cream);
+      }else{circle(e.x,e.y,13,cream,echoInk,3);gemStar(e.x,e.y,10,echoInk)}
+    }else if(e.type==='bank'||e.type==='shield'){if(e.banks<2)circle(e.x,e.y,4,cream,aqua,1.5)}
     else if(e.type==='black'){circle(e.x,e.y,12,wine,cream,2);line(e.x-4,e.y-4,e.x+4,e.y+4,cream,2);line(e.x-4,e.y+4,e.x+4,e.y-4,cream,2)}
   }
-  let endP=atLength(p,len);
-  if(show&&p.final==='end'){circle(endP.x,endP.y,10,'#fff9e699',aqua,1.9);circle(endP.x,endP.y,3,aqua)}
-  let q=atLength(p,min(len,72));at(q.x,q.y,q.a);path('M13 0 L-7 -8 L-3 0 L-7 8Z',aqua,cream,1.5);end();
+  if(study){
+    // Number hits in playback order, distinguishing the delayed echo.
+    let order=0;
+    for(let i=0;i<p.events.length;i++){
+      const e=p.events[i];
+      if(!['star','ruby','twin'].includes(e.type))continue;
+      const {x,y}=e.o;const isSeal=readLine(p).seal===i;
+      const cx=x+(x>1280?-23:23),cy=y+(y<173?23:-23);
+      if(isSeal)circle(cx,cy,20,'#ffe695','#813820',2);
+      circle(cx,cy,15,e.echo?echoInk:aqua,cream,2);note(String(++order),cx,cy,18,0,cream)
+    }
+    if(p.final!=='win'){
+      const {x,y}=p.rest;circle(x,y,17,'#ddfaffcc',aqua,2.3);circle(x,y,6,aqua,cream,2);
+      for(let i=0;i<4;i++){const a=i*pi/2;line(x+cos(a)*12,y+sin(a)*12,x+cos(a)*22,y+sin(a)*22,aqua,2)}
+    }
+  }
+  let endP=atLength(p,show&&p.gate?p.echoAt:len);
+  if(!study&&show&&!teach&&p.final==='end'){circle(endP.x,endP.y,10,'#fff9e699',aqua,1.9);circle(endP.x,endP.y,3,aqua)}
+  let q=atLength(p,min(teach?670:len,72));at(q.x,q.y,q.a);path('M13 0 L-7 -8 L-3 0 L-7 8Z',aqua,cream,1.5);end();
   end();
 }
 function renderStage(){
-  heaven(stage,now,false);
+  const k=angels[stage].art??stage;
+  heaven(k,now,false);
+  if(vespers())rect(0,0,W,H,stage===6?'#32174b9a':stage===5?'#581a4733':'#22327445');
   const {x,y}=eye;
   g.save();g.beginPath();g.rect(board.l,board.t,board.r-board.l,board.b-board.t);g.clip();
   if(shake)g.translate(shake*sin(now*94),shake*cos(now*117));
-  if(focus)rect(0,0,W,H,'#2d215e24');
+  if(focus||study)rect(0,0,W,H,'#2d215e24');
   g.save();
   if(phase==='victory'||phase==='split')g.globalAlpha*=max(0,1-doneFor*.94);
   if(twins)drawTwins();else{
   if(phase==='split'){g.translate(x,y);let r=1+doneFor*doneFor*.76;g.scale(r,r);g.rotate(doneFor*.52);g.translate(-x,-y)}
-  wingsForAngel(x,y,now,stage,1-.15*beat+.02*stage);
-  bossArt(x,y,now,stage);
-  for(const a of halo){at(x,y,a.a);sprite(getRing(a.r),0,0,1,1.3);end()}
+  wingsForAngel(x,y,now,k,1-.15*beat+.02*k);
+  bossArt(x,y,now,k);
+  if(stage===6){
+    sun(x,y,278,'#411648',.72);
+    circle(x,y,95,'#210c42','#ffcb86',2);
+    arc(x,y,89,now*.6,now*.6+pi,cream,3);
+    arc(x,y,89,now*.6+pi,now*.6+TAU,'#da9cff',5);
+    for(let i=0;i<8;i++){const a=i*pi/4+now*.6;gemStar(x+89*cos(a),y+89*sin(a),i%2?7:13,cream)}
+  }else if(vespers()){
+    for(const a of halo)if(a.ox){
+      circle(a.x,a.y,a.r-4,'#210d435b','#ffecc6',1.8);
+      at(a.x,a.y,stage===4?0:-a.a*.23,.57);
+      if(stage===4){
+        star(0,0,124,'#dbedff87');oval(0,0,49,126,null,cream,2.5);
+        oval(0,0,126,49,null,cream,2.5);gemStar(0,0,39,cream)
+      }else{
+        for(let i=0;i<6;i++){g.rotate(TAU/6);oval(0,63,29,60,'#ffb4bc22',cream,2.5)}
+        rosette(0,0,31)
+      }
+      end()
+    }
+  }
+  for(const a of halo){at(a.x,a.y,a.a);sprite(getRing(a.r),0,0,1,1.3);end()}
   sprite(remaining()?eyeShut:eyeOpen,x,y,1+beat*.1,1.8);
   for(let e of pieces){
     if(e.gone){if(!e.dark)pearl(e.x,e.y,5);continue}
-    sprite(seals[+e.dark],e.x,e.y,1,2)
+    if(e.star)drawStarGem(e.x,e.y);else sprite(seals[+e.dark],e.x,e.y,1,2)
   }
   }
   end();
+  drawGlass();
+  if(phase==='flying'&&pathNow.gate&&!echoLive&&flightDistance>pathNow.gate.at)echoBall(pathNow.gate.x,pathNow.gate.y,14+2*sin(now*6));
+  if(echoLive&&pathNow)pearlArt(pathNow.rest.x,pathNow.rest.y,0,false,now,false);
   for(let s of ripples){let v=s.t/s.l;g.globalAlpha=(1-v)**1.4;circle(s.x,s.y,(1-(1-v)**2)*s.r,null,s.c,3*(1-v)+1)}g.globalAlpha=1;
   for(let j=1;j<trails.length;j++){
     const u=trails[j-1],v=trails[j],m=clamp(1-(now-v.born)/.32);
-    g.globalAlpha=m*.66;line(u.x,u.y,v.x,v.y,'#259fd6',m*26+1);g.globalAlpha=m;line(u.x,u.y,v.x,v.y,'#fdfff7',m*11+1);
+    g.globalAlpha=m*.66;line(u.x,u.y,v.x,v.y,echoLive?'#a85eed':'#259fd6',m*26+1);g.globalAlpha=m;line(u.x,u.y,v.x,v.y,'#fdfff7',m*11+1);
   }
-  g.globalAlpha=1;drawAim();pearlArt(orb.x,orb.y,phase==='flying'?flyAng:ang,focus,now,phase==='flying');
+  g.globalAlpha=1;drawAim();if(echoLive)echoBall(orb.x,orb.y);else pearlArt(orb.x,orb.y,phase==='flying'?flyAng:ang,focus,now,phase==='flying');
   for(let f of puffs){g.globalAlpha=clamp(f.life*4);at(f.x,f.y,f.rot);star(0,0,f.r,f.color);end()}g.globalAlpha=1;
   for(let f of chants){g.globalAlpha=clamp((1-f.t/f.l)*3);g.save();g.shadowColor=cream;g.shadowBlur=7;
     const y=f.y-f.t*50;for(let i=0;i<3;i++)serif(f.s,f.x,y,34,cream);serif(f.s,f.x,y,34,f.c);end()}g.globalAlpha=1;
@@ -837,31 +1223,45 @@ function overlay(){
   rect(x-w/2,y-h/2,w,h,lineGrad(0,y-h/2,0,y+h/2,'#fff7e6','#ffe9dc','#fff6e3'));
   gildedFrame(x-w/2,y-h/2,x+w/2,y+h/2);
   sprite(smallWing,x,y-h/2+68,.8,2);rosette(x,y-h/2+68,18);
-  const heading=help?'How to play':select?'Choose an angel':won?'Heaven falls':lost?'Out of shots':between?angels[stage].name+' falls':'Intermission';
+  const heading=help?'How to play':select?'Practice':won?(vespers()?'Nightfall':'Heaven falls'):lost?'Out of shots':between?angels[stage].name+' falls':'Intermission';
   serif(heading,x,y-h/2+140,68,wine,-2);
   if(help){
-    verse('Break every ruby, then hit the open eye.',x,342,32);
-    note('Hold the mouse button to stop time. Move to line up a shot.',x,398,21,.35);
-    note('Release to fire. The blue line shows the entire path.',x,430,21,.35);
-    note('The closed eye reflects you. Hit three rubies to earn a shot.',x,478,21,.35);
-    note('Black pearls stop you unless you touch a wall first.',x,510,21,.35);
-    note('Arrow keys turn. Shift turns slowly. Hold Space to aim.',x,558,20,.4);
-    note('Esc cancels or pauses. M sound. P snapshot. Tab studio.',x,590,20,.4);
-    button('back',x,674,252,60,'BACK',true)
+    verse('Break all gems, then hit the open eye.',x,342,32);
+    note('Hold to freeze. Aim along the blue line and release to shoot.',x,388,21,.35);
+    note(returnTo!=='title'&&stage===4?'Reflection reverses left and right on the opposite rail.':'A violet rail sends a second pearl from the opposite side.',x,427,21,.35,echoInk);
+    note('Only that echo breaks stars. Three gems refund your shot.',x,460,21,.35,echoInk);
+    note(returnTo!=='title'&&stage===6?'Only an echo can hit the open eye. Bank before black.':'The closed eye reflects. Bank before hitting a black pearl.',x,510,21,.35);
+    note('F Study freezes the table. Tap to aim, then tap Shoot.',x,548,21,.35);
+    note('Each optional vow earns 600 points. Z rewinds in practice.',x,580,20,.35);
+    note('Space + arrows aim. Shift for echo. Esc cancels or pauses.',x,612,19,.35);
+    note('M sound. P snapshot. Tab studio.',x,642,18,.35);
+    button('back',x,695,252,60,'BACK',true)
   }else if(select){
-    note('PRACTICE   /   NO HIGH SCORE',x,378,16,2.1);
-    for(let i=0;i<4;i++){let xx=x-142+(i%2)*284,y0=455+floor(i/2)*83,yes=i<=progress('unlock');
-      if(yes)button('stage'+i,xx,y0,260,61,angels[i].name.toUpperCase());else note('LOCKED',xx,y0,17,1.5,'#966f72')}
-    button('home',x,635,227,56,'RETURN',true)
+    note('REWIND WITH Z   /   NO RECORDS OR VOWS SAVED',x,362,15,1.5);
+    for(let i=0;i<8;i++){let xx=x-142+(i%2)*284,y0=410+floor(i/2)*65,yes=i===7?progress('unlock')>=4:i<4?i<=progress('unlock'):i<=4+progress('vesUnlock');
+      if(yes){
+        button('stage'+i,xx,y0,260,56,i===7?'THE TWINS':angels[i].name.toUpperCase());
+        if(progress('vows')&(1<<i))seal(xx+101,y0,.83)
+      }else note('LOCKED',xx,y0,17,1.5,'#966f72')}
+    button('home',x,672,260,50,'RETURN',true)
   }else if(screen==='pause'){
     verse('The heavens can wait.',x,389,34);button('back',x,471,292,64,'RESUME',true);button('help',x,553,292,56,'CONTROLS');button('home',x,629,292,56,'TITLE SCREEN')
   }else{
-    note((wholeRun?'SCORE   ':'PRACTICE   ')+fmt(score),x,376,23,3.3);
-    const v=lost?(twins?'The twins are still watching.':remaining()===0?'The eye was open. One more shot.':remaining()+' rubies still turn above you.'):between?balls+(balls===1?' spare shot  ·  +':' spare shots  ·  +')+(balls*250)+' points':wholeRun?'Four angels, one little pearl.':'Practice complete.';
+    note((wholeRun||vesRanked?'SCORE   ':'PRACTICE   ')+fmt(score),x,376,23,3.3);
+    const v=lost?(twins?'The twins are still watching.':remaining()===0?'The eye was open. One more shot.':remaining()+(remaining()===1?' gem remains.':' gems remain.')):between?balls+(balls===1?' spare shot  ·  +':' spare shots  ·  +')+(balls*250)+' points':wholeRun?'Four angels, one little pearl.':vesRanked?'The echo has the last word.':'Practice complete.';
     verse(v,x,433,32);
-    note('SHOTS  '+shots+'     /     BEST CHAIN  '+best+'     /     FREE SHOTS  '+earned,x,485,16,2);
-    button(between?'next':lost?'retry':'restart',x,565,340,65,between?'NEXT ANGEL':lost?'RETRY ANGEL':'PLAY AGAIN',true);
-    button('home',x,644,289,50,'TITLE SCREEN')
+    note('SHOTS  '+shots+'   /   CHAIN  '+best+'   /   ECHOES  '+echoes+'   /   STARS  '+starsWon,x,471,16,1.8);
+    const earned=vows.filter((_,i)=>vowsWon&(1<<i)).length;
+    const label='VOWS  '+earned+(practiceRun()?'':' / '+(vespers()?3:5))+(earned?'    +'+fmt(earned*VOW)+' PTS INCLUDED':'');
+    note(label,x,506,16,1.6,earned?cherry:echoInk);
+    button(between?'next':lost?'retry':practiceRun()?'retry':'restart',x,565,340,65,between?'NEXT ANGEL':lost||practiceRun()?(twins?'RETRY TWINS':'RETRY ANGEL'):'PLAY AGAIN',true);
+    if(rewindPoint){
+      button('rewind',x-143,644,262,50,'Z   REWIND');
+      button('home',x+143,644,262,50,'TITLE SCREEN')
+    }else if(won&&!vespers()){
+      button('vespers',x-143,644,262,50,'V   VESPERS');
+      button('home',x+143,644,262,50,'TITLE SCREEN')
+    }else button('home',x,644,289,50,'TITLE SCREEN')
   }
   end()
 }
@@ -873,7 +1273,7 @@ function render(){
 }
 
 function drawTwins(){
-  const q=ease(clamp(splitTime*1.8)),v=twins?twinEyes:null;
+  const q=study||focus||phase!=='ready'?1:ease(clamp(splitTime*1.8)),v=twins?twinEyes:null;
   if(!v)return;
   g.save();
   rect(0,0,W,H,radial(700,448,780,'#93325e16','#4439853b','#41215b73'));
@@ -895,10 +1295,12 @@ let studio=false;
 function snapshot(){
   const targetId=o=>o?(twins?twinEyes:pieces).indexOf(o):null;
   const summarize=r=>r?{...r,events:r.events.map(e=>({...e,o:targetId(e.o)}))}:null;
-  return {game:'Sacred Pool',schema:1,screen,returnTo,phase,stage:stage+1,angel:angels[stage].name,
-    wholeRun,score,bestChain:best,combo,record,shots,chamberShots:made,balls,earned,stageSave,
-    board,orb,eye,ang,angMode,focus,played,now,twins,splitTime,twinEyes,touchCount,grace,impact,doneFor,
-    remaining:remaining(),rings:halo.map(({r,speed,a,count})=>({r,speed,a,count})),
+  return {game:'Sacred Pool',schema:4,screen,returnTo,phase,stage:stage+1,angel:angels[stage].name,
+    study,rewindPoint,vowsWon,vow:vows[vowId()],collected:progress('vows'),
+    line:screen==='play'&&phase==='ready'?readLine(preview()):null,
+    wholeRun,vesRanked,vesRecord,vesUnlocked:progress('vesUnlock'),echoLive,echoes,starsWon,starsLeft:starsLeft(),score,bestChain:best,combo,record,shots,chamberShots:made,balls,earned,stageSave,
+    board,orb,eye,ang,angMode,focus,slow,wheelBias,played,now,twins,splitTime,twinEyes,touchCount,grace,impact,doneFor,
+    remaining:remaining(),rings:halo.map(({r,speed,a,count,x,y})=>({r,speed,a,count,x,y})),
     pieces:pieces.map(({ring,...v})=>({...v,ring:halo.indexOf(ring)})),
     flightDistance,flight:summarize(pathNow),prediction:screen==='play'&&phase==='ready'?summarize(trace(ang)):null,
     muted,unlocked:progress('unlock'),size:[cv.width,cv.height]}
@@ -933,18 +1335,19 @@ function studioMenu(){
   rect(344,187,712,526,'#fff2e4');gildedFrame(344,187,1056,713);
   serif('Studio',700,264,66,wine,-2);
   note('JUMP TO PRACTICE    /    NO HIGH SCORE',700,327,16,2.4);
-  ['1   MERCY','2   FORTITUDE','3   JUDGEMENT','4   GLORY','5   THE TWINS','J   SAVE STATE'].forEach((label,i)=>{
-    button(i===5?'json':'jump'+i,550+300*(i%2),392+70*floor(i/2),266,52,label)
+  ['1   MERCY','2   FORTITUDE','3   JUDGEMENT','4   GLORY','5   THE TWINS','6   REFLECTION','7   PROCESSION','8   ECLIPSE'].forEach((label,i)=>{
+    button('jump'+i,550+300*(i%2),378+61*floor(i/2),266,48,label)
   });
-  note('P   SAVE FRAME WITH STATE   /   TAB   CLOSE',700,602,16,2);
-  button('closeStudio',700,658,214,50,'BACK',true);end()
+  note('P   SAVE FRAME WITH STATE   /   TAB   CLOSE',700,613,16,2);
+  button('json',550,662,266,48,'J   SAVE STATE');
+  button('closeStudio',850,662,266,48,'BACK',true);end()
 }
 function studioAction(id){
   if(id==='json'){saveLocal(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),'json');return}
   if(!id)return;
   studio=false;
   if(id.startsWith('jump')){
-    const n=Number(id.slice(4));wake();startStage(min(n,3),true,true);
+    const n=Number(id.slice(4));wake();startStage(n>=4?n-1:n,true,true);
     if(n===4){phase='split';doneFor=1.25;tick(0)}
   }
   render()
@@ -957,24 +1360,39 @@ function studioKeys(e){
   else if(k==='tab'){cancel();studio=!studio;render()}
   else if(k==='escape')studioAction('closeStudio');
   else if(k==='j')studioAction('json');
-  else if(/^[1-5]$/.test(k))studioAction('jump'+(Number(k)-1));
+  else if(/^[1-8]$/.test(k))studioAction('jump'+(Number(k)-1));
   return true
 }
 
 let returnTo='title',pointerId=null,lastT=0,ready=false;
 function emit(id){
-  if(!id)return;focus=false;pointerId=null;hovered='';kLeft=kRight=slow=false;
+  if(['study','trimL','trimR','strike'].includes(id)&&(phase!=='ready'||screen!=='play'))return;
+  if(!id)return;wheelBias=0;focus=false;pointerId=null;hovered='';kLeft=kRight=slow=false;
   if(id!=='mute')wake();
-  if(id==='start'||id==='restart')startStage(0);
+  if(id==='study'){
+    study=!study;
+    if(study){angMode='key';status('Table frozen. Aim, adjust, then shoot.');chime([7,12],.06,.08)}
+    else {msgTime=0;grace=.16;angMode='pointer';status('Rings moving.')}
+  }
+  else if(id==='rewind')rewindLine();
+  else if(id==='strike')fire();
+  else if(id==='trimL'||id==='trimR'){
+    ang+=(id==='trimR'?1:-1)*.0015;angMode='key';tone(id==='trimR'?880:660,.09,.04)
+  }
+  else if(id==='vespers'||id==='restart'&&vespers())startStage(4);
+  else if(id==='start'||id==='restart')startStage(0);
   else if(id==='next')startStage(stage+1,false);
   else if(id==='retry')retryAngel();
-  else if(id==='home'){screen='title';chime([0,4]);}
+  else if(id==='home'){screen='title';study=false;rewindPoint=null;chime([0,4]);}
   else if(id==='select')screen='choose';
   else if(id==='pause')screen='pause';
   else if(id==='mute')soundToggle();
   else if(id==='back')screen=screen==='help'?returnTo:'play';
   else if(id==='help'){returnTo=screen;screen='help'}
-  else if(id.startsWith('stage')){startStage(+id.slice(5),true,true)}
+  else if(id.startsWith('stage')){
+    const n=+id.slice(5);startStage(n===7?3:n,true,true);
+    if(n===7){phase='split';doneFor=1.25;tick(0)}
+  }
   render()
 }
 function position(e){
@@ -983,14 +1401,21 @@ function position(e){
 function target(x,y){
   const t=targets.find(a=>x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h);return t?t.id:''
 }
+// Only a tap on the opening mark snaps; dragging away frees fine aim.
+let snapPoint=null;
 function aim(p){
-  if(hypot(p.y-orb.y,p.x-orb.x)>6){ang=atan2(p.y-orb.y,p.x-orb.x);angMode='pointer'}
+  if(snapPoint&&hypot(p.x-snapPoint.x,p.y-snapPoint.y)<13){
+    ang=atan2(896-orb.y,548-orb.x)+wheelBias;angMode='pointer';return
+  }
+  snapPoint=null;
+  if(hypot(p.y-orb.y,p.x-orb.x)>6){ang=atan2(p.y-orb.y,p.x-orb.x)+wheelBias;angMode='pointer'}
 }
-function cancel(){pointerId=null;focus=false;kLeft=kRight=slow=false}
+function cancel(){wheelBias=0;snapPoint=null;pointerId=null;focus=false;kLeft=kRight=slow=false}
 cv.addEventListener('pointermove',e=>{
   if(!ready||pointerId!==null&&pointerId!==e.pointerId)return;
   const p=position(e);hovered=target(p.x,p.y);
-  if(!studio&&screen==='play'&&phase==='ready'&&(!hovered||focus))aim(p);
+  if(!studio&&screen==='play'&&phase==='ready'&&(!hovered||focus)
+    &&(pointerId!==null||!study&&!focus&&!(stage===0&&angMode==='guided')))aim(p);
   cv.style.cursor=hovered?'pointer':screen==='play'?'crosshair':'default'
 });
 cv.addEventListener('pointerdown',e=>{
@@ -1000,13 +1425,28 @@ cv.addEventListener('pointerdown',e=>{
   if(studio){studioAction(id);return}
   if(id){emit(id);return}
   if(screen==='title'){emit('start');return}
-  if(screen!=='play'||phase!=='ready'||p.y<board.t||p.y>board.b)return;
+  if(screen!=='play'||phase!=='ready')return;
+  wheelBias=0;snapPoint=stage===0&&made===0&&hypot(p.x-399,p.y-767)<38?p:null;
+  if(!snapPoint&&(p.y<board.t||p.y>board.b))return;
   wake();focus=true;pointerId=e.pointerId;cv.setPointerCapture(e.pointerId);aim(p);chime([7],0,.055)
 });
 cv.addEventListener('pointerup',e=>{
   if(!ready||pointerId!==e.pointerId)return;pointerId=null;
-  if(screen==='play'&&phase==='ready'&&focus){aim(position(e));fire()}
+  if(screen==='play'&&phase==='ready'&&focus){
+    aim(position(e));snapPoint=null;wheelBias=0;
+    if(study){focus=false;angMode='key'}else fire()
+  }
 });
+// A near-vertical bank can require a smaller correction than a physical pixel
+// near the cue ball. Keep the angular offset on release, not just on preview.
+let wheelBias=0;
+cv.addEventListener('wheel',e=>{
+  if(studio||screen!=='play'||phase!=='ready'||(!focus&&!study)||!e.deltaY)return;
+  e.preventDefault();
+  const turn=Math.sign(e.deltaY)*(e.shiftKey?.0005:.0025);
+  ang+=turn;if(pointerId!==null)wheelBias+=turn;
+  angMode='key'
+},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointercancel',cancel);
 window.addEventListener('keydown',e=>{
   if(!ready||e.ctrlKey||e.altKey||e.metaKey)return;
@@ -1014,18 +1454,27 @@ window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();if(k==='shift')slow=true;
   if([' ','enter','m','escape','c','arrowleft','arrowright','arrowdown','arrowup'].includes(k))e.preventDefault();
   if(e.repeat)return;
+  if(k==='v'&&(screen==='title'||screen==='won')){emit('vespers');return}
   if(k==='m'){emit('mute');return}
+  if(k==='z'&&rewindPoint&&!focus&&(screen==='play'&&phase==='ready'||['won','between','lost'].includes(screen))){
+    emit('rewind');return
+  }
   if(k==='escape'){
     if(focus){cancel();return}
+    if(screen==='play'&&study){emit('study');return}
     if(screen==='play')emit('pause');else if(['help','pause'].includes(screen))emit('back');else emit('home');return
   }
   if(k==='c'){if(screen==='help')emit('back');else if(['play','title','pause'].includes(screen))emit('help');return}
+  if(screen==='play'&&phase==='ready'){
+    if(k==='f'){emit('study');return}
+    if(k==='enter'&&study&&!focus){emit('strike');return}
+  }
   if(k==='enter'||k===' '&&screen!=='play'){
-    const a=({title:'start',between:'next',lost:'retry',won:'restart',help:'back',pause:'back'})[screen];if(a)emit(a);return;
+    const a=({title:'start',between:'next',lost:'retry',won:practiceRun()?'retry':'restart',help:'back',pause:'back'})[screen];if(a)emit(a);return;
   }
   if(screen!=='play'||phase!=='ready')return;
-  if(k==='arrowleft'||k==='a'){kLeft=true;ang-=.005;angMode='key'}
-  if(k==='arrowright'||k==='d'){kRight=true;ang+=.005;angMode='key'}
+  if(k==='arrowleft'||k==='a'){kLeft=true;ang-=slow?.0005:.005;angMode='key'}
+  if(k==='arrowright'||k==='d'){kRight=true;ang+=slow?.0005:.005;angMode='key'}
   if(k===' '&&pointerId===null){wake();focus=true;angMode='key';chime([7],0,.055)}
 });
 window.addEventListener('keyup',e=>{

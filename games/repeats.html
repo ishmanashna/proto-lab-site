@@ -22,7 +22,10 @@ body.tactile main.inplay #touch{display:flex}
 <div id="touch"><button data-k="ArrowLeft">‹</button><button data-k="ArrowRight">›</button><button data-k="KeyC">?</button><button data-k="KeyR">Retry</button><button data-k="KeyQ">Undo</button><button data-k="KeyE">● Record</button><button data-k="Space">Jump</button></div></main>
 <script>
 'use strict';
-const W=1152,H=648,K=1.5,app=document.querySelector('main'),screen=document.querySelector('canvas'),out=screen.getContext('2d',{alpha:false});
+const W=1152,H=648,app=document.querySelector('main'),screen=document.querySelector('canvas'),out=screen.getContext('2d',{alpha:false});
+const physical=()=>Math.min(innerWidth/W,innerHeight/H)*(window.devicePixelRatio||1);
+let K=physical()<=1.02?1:1.5;
+screen.width=W*K;screen.height=H*K;
 let ctx=out;
 const TAU=Math.PI*2, sin=Math.sin,cos=Math.cos,abs=Math.abs, floor=Math.floor,clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),mix=(a,b,t)=>a+(b-a)*t;
 const paper='#f8efd5', ink='#142c2c', sun='#ffce39',red='#c63c29';
@@ -46,8 +49,21 @@ const levels=[
  {name:'Shoulders',code:'03',address:'BELL TOWER',spawn:[210,489],pads:[[338,489]],gate:[856,336],exit:[996,336],floors:[[0,675,489],[675,1152,336]],mark:[628,489],tapes:2},
  {name:'Tide tables',code:'04',address:'THE OLD BATHS',spawn:[148,481],pads:[],exit:[1020,333],floors:[[0,834,481],[834,1152,333]],mark:[788,481],tapes:1,tide:1},
  {name:'A school photograph',code:'05',address:'DEANE ESTATE',spawn:[368,488],pads:[[109,389],[731,335]],gate:[937,294],exit:[1052,294],floors:[[0,470,488],[20,205,389],[470,783,335],[868,1152,294]],mark:[423,488],tapes:3},
- {name:'Last one home',code:'06',address:'RELAY HILL',spawn:[276,490],pads:[[103,490],[775,337]],gate:[946,290],exit:[1057,290],floors:[[0,706,490],[706,843,337],[889,1152,290]],mark:[657,490],tapes:3,tide:3}
+ {name:'Last one home',code:'06',address:'RELAY HILL',spawn:[276,490],pads:[[103,490],[775,337]],gate:[946,290],exit:[1057,290],floors:[[0,706,490],[706,843,337],[889,1152,290]],mark:[657,490],tapes:3,tide:3},
+ {name:'Flight of stairs',code:'A1',address:'THE DARKROOM',set:2,film:true,spawn:[249,480],pads:[],exit:[995,292],floors:[[0,695,480],[695,1152,292]],mark:[519,480],tapes:1},
+ {name:'Replacement service',code:'A2',address:'LINE CLOSED',set:1,film:true,spawn:[145,465],pads:[],exit:[1011,441],floors:[[0,359,465],[727,1152,441]],mark:[340,465],tapes:2},
+ {name:'Back to front',code:'A3',address:'THE NEGATIVE',set:5,film:true,mirror:true,spawn:[576,485],pads:[],exit:[1035,219],floors:[[0,931,485],[931,1152,219]],mark:[680,485],tapes:2},
+ {name:'Missing frames',code:'A4',address:'ORCHARD HALT',set:3,film:true,blind:[475,607],spawn:[171,482],pads:[],exit:[1035,217],floors:[[0,462,482],[607,863,359],[863,1152,217]],mark:[354,482],tapes:2},
+ {name:'Double exposure',code:'A5',address:'THE LANTERN',set:4,film:true,mirror:true,lenses:[[263,370],[855,370]],spawn:[576,485],pads:[],exit:[1081,219],floors:[[0,1018,485],[1018,1152,219]],mark:[791,485],tapes:3},
+ {name:'Picture shift',code:'3B',address:'THE CUTTING',set:1,shift:360,spawn:[295,465],pads:[[764,465]],gate:[926,465],exit:[1043,465],floors:[[0,420,465],[724,1152,465]],mark:[212,465],tapes:2},
+ {name:'Return ticket',code:'4B',address:'LOCK APPROACH',set:3,backwards:true,spawn:[686,480],pads:[[124,480]],gate:[908,328],exit:[1043,328],floors:[[0,735,480],[735,1152,328]],mark:[297,480],tapes:2,tide:2},
+ {name:'Night crossing',code:'5B',address:'FERRY ROAD',set:5,crossing:373,spawn:[480,480],pads:[[171,383],[768,480]],gate:[961,330],exit:[1068,330],floors:[[0,506,480],[64,230,383],[710,896,480],[896,1152,330]],mark:[251,480],tapes:3,tide:3}
 ];
+// The file IDs keep old chapter saves and number keys intact. Three recovered
+// inserts slot between original reels, never replacing the off-air episode.
+const series=[0,1,2,11,3,12,4,13,5],negative=[6,7,8,9,10],chapters=series.concat(negative);
+const canPlay=i=>debug||(levels[i].film?i-6<=extraUnlocked:series.indexOf(i)<=series.indexOf(unlocked));
+const loadPart=k=>{const n=Number(read(k));return series.includes(n)?n:0};
 const schemes=[
  ['#749291','#ddd7b6','#f3d9aa','#f06d3a','#9d9d89','#787e70','#515f57','#3a4941','#192f30','#a7a48a'],
  ['#6c939b','#d3cfa9','#e4c28e','#f5d365','#a3a087','#797e68','#495d57','#354b45','#1c3231','#ae9a77'],
@@ -56,7 +72,8 @@ const schemes=[
  ['#b77861','#e1b076','#f0ca88','#ffe0ac','#a47962','#7c6253','#5b5149','#393e39','#212726','#ba9973'],
  ['#364d62','#79909a','#f7a97e','#f2cc98','#968d86','#686a69','#384c53','#2c3b42','#162934','#829293']
 ];
-let level=0,L=levels[0],palette=schemes[0],phase='title',age=0,wall=0,transition=0,turn=0,savedLevel=clamp(parseInt(read('stage'))||0,0,5),unlocked=clamp(parseInt(read('unlocked'))||0,0,5),opening=savedLevel?1:0;
+let level=0,L=levels[0],palette=schemes[0],phase='title',age=0,wall=0,transition=0,turn=0,savedLevel=loadPart('stage'),unlocked=loadPart('unlocked'),opening=savedLevel?1:0;
+let extraLevel=clamp(parseInt(read('print'))||0,0,4),extraUnlocked=clamp(parseInt(read('printOpen'))||0,0,4),extraDone=read('printDone')==='yes',printTrail=[],paperPath=[],negativeFinish=false;
 let muted=read('mute')==='1',lastTick=0,ambient,master,bgm,ac,pulseNext=0,noteStep=0;
 function audio(){
  if(!window.AudioContext||muted)return;
@@ -81,7 +98,7 @@ function hiss(len=.3,vol=.3,hz=1400){
 function music(){
  if(!ac||muted||phase==='help'||phase==='intercept'||document.hidden)return;
  if(ac.currentTime<pulseNext)return;
- const chords=[[0,3,7,10,14],[-4,3,5,8,12],[-2,5,7,10,14],[-5,2,7,8,14]],q=noteStep%16,ch=chords[(floor(noteStep/16)+level)%4],base=phase==='end'?164.81:[146.83,137.23,164.81,130.81,155.56,146.83][level],f=s=>base*2**(s/12);
+ const chords=[[0,3,7,10,14],[-4,3,5,8,12],[-2,5,7,10,14],[-5,2,7,8,14]],q=noteStep%16,ch=chords[(floor(noteStep/16)+level)%4],base=phase==='end'?164.81:[146.83,137.23,164.81,130.81,155.56,146.83][L.set??level],f=s=>base*2**(s/12);
  if(q===0||q===8){let freq=f(ch[0])/(q?1:2);tone(freq,4,.098,'triangle',0,freq*.991,.35,true);tone(freq*2.013,3.8,.046,'sine',0,freq*2,.4,true)}
  const n=[2,-1,-1,4,3,-1,1,-1,-1,3,-1,2,-1,-1,1,-1][q];
  if(n>=0&&(q===0||sin(noteStep*1.22+level)>.02-.1*tapes.length)){let hz=f(ch[n]+12);tone(hz,1.6,.096,'sine',0,hz*.995,.008,true);tone(hz*1.01,1.9,.05,'triangle',.005,hz*.994,.04,true)}
@@ -180,7 +197,7 @@ function placeMotion(){
  if(level===4){
   let t=wall;for(let i=0;i<25;i++){let x=(i*67+t*(24+i%11)*1.3)%W,y=(sin(t*1.1+i)*12+i*19+t*11)%461;shape(i%2?'#e2ba6e':'#a65d40',x,y,x+5,y-1,x+8*cos(t+i),y+3)}
  }
- if(level===5){
+ if(level===5||L.crossing){
   for(let i=0;i<30;i++){let x=(i*71)%W,y=105+(i*37)%109;disk(x,y,.54+.35*sin(i+wall*2),'#fbf2ccbf')}
   let h=wall*25%1303-40;if(sin(wall*4)>0){disk(h,152,.9,'#ffd9a8');edge(h-14,151,h-4,152,'#e9dcc350',1)}
  }
@@ -192,7 +209,13 @@ function estate(seed,index,title=false){
  return paint(image(),()=>{
  let sky=ctx.createLinearGradient(0,0,0,449);sky.addColorStop(0,p[0]);sky.addColorStop(.63,p[1]);sky.addColorStop(1,p[2]);square(0,0,W,H,sky);
  let sx=title?821:[533,708,205,602,388,503][index],sy=title?181:[194,177,142,201,216,236][index];
- disk(sx,sy,title?91:48,p[3]);
+ if(!title&&L.crossing&&index===5){
+  const dusk=ctx.createLinearGradient(0,50,0,410);
+  dusk.addColorStop(0,'#101735');dusk.addColorStop(.63,'#434768');dusk.addColorStop(1,'#975d61');
+  square(0,0,W,432,dusk);
+  const stars=rand(573);for(let i=0;i<190;i++)disk(stars()*W,stars()*280,.4+stars()*.7,'#fff5ceaa');
+  disk(sx,sy,62,'#fde9b32b');disk(sx,sy,49,'#f8eaca');disk(sx-20,sy-10,46,'#464968')
+ }else disk(sx,sy,title?91:48,p[3]);
  for(let j=0;j<110;j++){let x=r()*1280-150,y=54+r()*231,w=r()*470;shape('#f9ead217',x,y,x+.72*w,y-2-r()*7,x+w,y+1,x+w*.53,y+1+r()*3)}
  for(let j=0;j<2;j++){let y=325+j*22+r()*49,x=-1;ctx.beginPath();ctx.moveTo(0,H);while(x<1220){ctx.lineTo(x,y+21*sin(.009*x+j*16)+r()*3);x+=4+r()*24}ctx.lineTo(1220,H);ctx.closePath();ctx.fillStyle=p[4];ctx.fill()}
  function antenna(x,y,s,c){edge(x,y,x,y-21*s,c,1);edge(x-8*s,y-15*s,x+8*s,y-18*s,c);for(let i=-1;i<=1;i++)edge(x+i*5*s,y-14*s,x+(i*5-2)*s,y-22*s,c)}
@@ -241,6 +264,11 @@ function estate(seed,index,title=false){
  square(0,409,W,3,p[7]);square(0,430,W,2,p[7]);
  for(let x=0;x<W;x+=46){square(x,406,3,152,p[7]);square(x-1,405,5,3,p[7])}
  square(0,484,W,H,p[7]);
+ if(!title&&L.crossing&&index===5){
+  let g=ctx.createLinearGradient(0,220,0,470);g.addColorStop(0,'#10103720');g.addColorStop(1,'#090e31af');
+  square(0,0,W,H,g);
+  for(let x=80;x<W;x+=124){disk(x,273,5,'#fff8c2');disk(x,273,14,'#f8c66735');shape('#ffe58e14',x-6,275,x+6,275,x+53,412,x-53,412)}
+ }
  for(let i=0;i<520;i++){let x=r()*W,y=450+r()*200;edge(x,y,x+r()*40,y-1,r()<.5?'#f7d19821':'#26382825',1+r()*2)}
  });
 }
@@ -250,61 +278,268 @@ let broadcast=[], pulse=[],revealed=false;
 let savedPhase='',touch=matchMedia('(pointer:coarse)').matches,lastSound=0;
 function sample(track,t=turn){return track[Math.min(track.length-1,Math.max(0,t))]}
 function snapshot(p){return {x:p.x,y:p.y,f:p.f,step:p.step,v:p.v,solid:p.solid,move:abs(p.speed)>35}}
+// The vision mixer rewinds the current take, not the tapes already on the desk.
+// The future is kept until the pupil actually moves or makes a cut.
+let review=false,recutting=false,masters=[],proofs=[],scrubID=null,trace=null;
+function takeFrame(){
+ return {...snapshot(player),speed:player.speed,on:player.on,hang,open,pads:(padOn[0]?1:0)|(padOn[1]?2:0)}
+}
+function closeReview(){review=false;recutting=false;trace=null;scrubID=null;held.delete('KeyZ')}
+function seekFrame(t){
+ const end=reel.length-1;
+ turn=clamp(Math.round(t),0,end);
+ let q=reel[turn];
+ player={x:q.x,y:q.y,f:q.f,step:q.step,v:q.v,speed:q.speed,on:q.on,solid:q.solid};
+ live=turn>0;open=q.open;padOn=L.pads.map((_,i)=>!!(q.pads&(1<<i)));
+ hang=q.hang;landing=0;buffer=0;noticeLeft=0;
+ if(L.film){
+  // Sparse proof copies bound random access to 119 exposures, even after 3 minutes.
+  let page=floor(turn/120);printTrail=proofs[page].slice();
+  for(let i=page*120+1;i<=turn;i++)expose(reel[i])
+ }
+}
+// Printed strips and transmitted tapes can be shifted or reversed. Keep the
+// unedited local reel, so a recut always reopens the original walk.
+function recut(){
+ if(whirr>0||phase!=='play'||!masters.length||review||turn)return;
+ tapes.pop();paperPath.pop();retry(false);
+ reel=masters.pop();
+ if(L.film)for(let i=1;i<reel.length;i++){
+  expose(reel[i]);if(i%120===0)proofs.push(printTrail.slice())
+ }
+ openReview();recutting=true
+}
+function openReview(){
+ if(review)return true;
+ if(whirr>0||phase!=='play')return false;
+ if(reel.length<2){note('Walk first. Review lets you rewind this take.');return false}
+ resetDelay=0;inkdrops=[];pulse=[];review=true;seekFrame(reel.length-1);
+ hiss(.2,.48,1400);tone(740,.19,.09,'triangle',0,155);
+ return true
+}
+function scrubX(x){seekFrame((x-99)/954*(reel.length-1))}
+function spliceHere(){
+ reel.length=turn+1;proofs.length=L.film?floor(turn/120)+1:1;
+ closeReview();noticeLeft=0;tone(247,.13,.09,'triangle',0,493)
+}
+// A cue is a useful contact in this particular reel, not a prescribed solution.
+function cue(q) {
+ if(tapes.length>=L.tapes)return false;
+ if(L.film){
+  if(masked(q.x))return false;
+  if(L.lenses&&L.lenses.some(([x,y])=>abs(W-q.x-x)<=61&&abs(q.y-y)<=41))return true;
+  return !q.solid&&abs(q.v)<64&&q.y<L.spawn[1]-19
+ }
+ if(!q.solid)return false;
+ let x=q.x+(L.shift||(L.crossing&&tapes.length?L.crossing:0));
+ if(L.shift)return (abs(x-572)<=26||abs(x-764)<32)&&!tapes.some(t=>abs(t.at(-1).x-x)<75);
+ if(L.backwards)return !tapes.length?abs(q.x-124)<32:abs(q.x-297)<=39;
+ if(L.crossing&&tapes.length===0)return abs(q.x-171)<32&&q.y===383;
+ if(L.crossing&&tapes.length===1)return abs(x-768)<32&&q.y===480;
+ if(L.crossing&&tapes.length===2)return abs(x-624)<=33&&q.y===480;
+ if(L.pads.some(([a,b])=>abs(x-a)<32&&abs(q.y-b)<4))return true;
+ return L.mark&&abs(q.x-L.mark[0])<24&&abs(q.y-L.mark[1])<4
+}
+function recoverFall(){
+ // Re-cue just before the last takeoff, still moving at the original speed.
+ if(!openReview()){retry();return}
+ let t=reel.length-1;
+ while(t>0&&!reel[t].solid)t--;
+ for(let i=0;i<5&&t>0&&reel[t-1].solid;i++)t--;
+ seekFrame(t);
+ note(touch?'Missed it? Drag the strip to rewind. Move or jump to try again.':'Back before the drop. Jump or move to try again. Hold Z to wind further.')
+}
+function paperGhosts(){
+ const end=reel.length-1;
+ ctx.save();
+ for(let t=turn+4;t<Math.min(end,turn+90);t+=3){
+  let a=reel[t];disk(a.x,a.y-1,2.1,'#ffecaaac')
+ }
+ for(let i=1;i<=4;i++){
+  let t=turn+12*i;if(t>end)break;
+  let p=reel[t];
+  if(abs(p.x-player.x)+abs(p.y-player.y)>27)figure(p,1,.43-i*.07)
+ }
+ ctx.restore()
+}
+function deck(){
+ let armed=reel.length>1,canRecut=!review&&!turn&&masters.length;
+ square(362,13,271,48,review?'#ffd272':armed||canRecut?'#0c2426ce':'#173433a0');
+ let fg=review?ink:armed||canRecut?paper:'#b7c8b7';
+ if(review)shape(fg,380,26,380,48,396,37);
+ else for(let x of [376,388])shape(fg,x,37,x+11,28,x+11,46);
+ txt(review?'PLAY':canRecut?(touch?'RECUT':'X   RECUT'):touch?'REVIEW':'Z   REWIND',410,43,17,fg,700,'left','Arial',.5);
+ const time=t=>(t/60).toFixed(2)+'s';
+ txt(canRecut?'№ '+tapes.length:time(turn),618,44,17,fg,700,'right','monospace');
+ if(!review)return;
+ let end=reel.length-1,head=99+954*turn/end;
+ square(0,74,W,66,'#102525');square(0,137,W,3,'#c89452');
+ if(!trace){
+  trace=paint(image(954,48,1),()=>{
+   // Trace the recorded footsteps; yellow patches show physical switch contacts.
+   square(0,0,954,48,'#315049');
+   for(let x=3;x<953;x+=14)for(let y of [2,41])square(x,y,7,5,'#122625');
+   const toY=y=>clamp(35+(y-L.spawn[1])*.1,11,38);
+   ctx.beginPath();ctx.moveTo(0,toY(reel[0].y));
+   for(let i=1;i<=end;i++){
+    let q=reel[i],x=954*i/end;
+    if(cue(q))square(x,8,Math.max(1,954/end),32,'#ffb541a8');
+    ctx.lineTo(x,toY(q.y))
+   }
+   ctx.lineWidth=2;ctx.strokeStyle='#eddfac';ctx.stroke()
+  },1)
+ }
+ ctx.drawImage(trace,99,82);square(head,82,1053-head,48,'#0b181d66');
+ square(head-1.5,78,3,56,sun);shape(sun,head-7,75,head+7,75,head,84);
+ for(let d of [-1,1]){
+  let x=576+d*530;
+  square(x-30,82,60,48,'#29443f');
+  shape(paper,x+8*d,106,x-5*d,97,x-5*d,115);
+  edge(x+11*d,96,x+11*d,116,paper,2)
+ }
+}
+// The old passenger ferry is still travelling beneath the waterline.
+// Its cabin lights track the two switches and it follows the actual third reel.
+function sunkenFerry(){
+ const q=sample(tapes[2]),x=q.x-35;
+ ctx.save();ctx.translate(x,486+sin(wall*2)*2);
+ ctx.globalAlpha=.77;
+ shape('#10252c',-103,13,31,13,58,4,43,32,28,40,-89,40);
+ edge(-102,18,53,18,'#8dc6ba',2);
+ square(-74,-7,84,20,'#253943');square(-79,-10,94,4,'#10252c');
+ square(-59,-25,11,15,'#163139');square(-60,-25,13,4,'#96ab9a');
+ for(let i=0;i<6;i++)square(-70+13*i,-4,9,10,padOn[i<3?0:1]?'#ffcd72':'#588b85');
+ edge(27,11,27,-16,'#26464b',2);disk(27,-16,3,padOn.every(Boolean)?'#ffe997':'#da593d');
+ txt('MULBERRY',-30,34,11,'#94beb6',700,'center','Arial',1.8);
+ for(let i=0;i<9;i++){
+  let t=(i+wall*1.6)%9;edge(-105-8*t,23+sin(i)*10,-118-8*t,23+sin(i)*10,'#bde6d755',1)
+ }
+ ctx.restore()
+}
+function nightCrossing(){
+ const n=tapes.length;
+ if(!review){
+  square(37,91,222,32,ink);
+  txt(['I   /   NEAR BANK','II   /   FAR BANK','III   /   RETURN','FERRY    /    1976'][n],52,113,16,paper,700,'left','Arial',1.6)
+ }
+ // Same registration as Picture Shift, but the third take reverses on contact.
+ if(n===1||n===2){
+  let x=player.x+L.crossing,y=player.y;
+  let ready=player.solid&&y===480&&(n===1?abs(x-768)<32:abs(x-624)<=33);
+  ctx.save();ctx.setLineDash([6,8]);edge(player.x,y-28,x,y-28,'#fff5cee0',2);ctx.restore();
+  figure({...snapshot(player),x},n,.68);
+  if(ready){square(x-41,y-141,82,27,ink);txt(touch?'Record':'E   CUT',x,y-121,15,sun,800,'center')}
+  if(n===2){
+   ring(624,425,26,paper,2);edge(599,425,649,425,sun,3);
+   for(let i=0;i<6;i++){
+    let xx=652+(i*32+wall*39)%190;
+    shape('#ffdea1',xx,419,xx+9,425,xx,431)
+   }
+  }
+ }
+}
+
 function stage(n){
- app.classList.remove('after');store('outside',0);level=n;L=levels[n];palette=schemes[n];tapes=[];turn=0;age=0;inkdrops=[];whirr=0;live=false;resetDelay=0;
- scene=estate(418+91*n,n);slabs=concrete();phase='play';revealed=false;broadcast=[];pulse=[];savedLevel=n;unlocked=Math.max(unlocked,n);store('stage',n);store('unlocked',unlocked);noteStep=0;
- app.classList.add('inplay');retry(false);bell(524+n*38,0,.115)
+ app.classList.remove('after');if(!levels[n].film)store('outside',0);level=n;L=levels[n];palette=schemes[L.set??n];paperPath=[];printTrail=[];negativeFinish=false;drop=0;held.clear();tapes=[];masters=[];turn=0;age=0;inkdrops=[];whirr=0;live=false;resetDelay=0;
+ scene=estate(418+91*n,L.set??n);
+ if(L.film){
+  scene=darkroom(scene);
+  extraLevel=n-6;extraUnlocked=Math.max(extraUnlocked,extraLevel);
+  store('print',extraLevel);store('printOpen',extraUnlocked)
+ }else{savedLevel=n;unlocked=series[Math.max(series.indexOf(unlocked),series.indexOf(n))];store('stage',n);store('unlocked',unlocked)}
+ slabs=concrete();phase='play';revealed=false;broadcast=[];pulse=[];noteStep=0;
+ app.classList.add('inplay');document.querySelector('[data-k=KeyE]').textContent=L.film?'● Print':'● Record';retry(false);bell(524+n*38,0,.115)
 }
 function retry(wind=true){
- let [x,y]=L.spawn;
+ let [x,y]=L.spawn;printTrail=[];
  water=!!L.tide&&tapes.length>=L.tide;
  let carrier=-1;
- if(water){
+ if(water&&L.crossing)carrier=2;
+ else if(water&&L.backwards)carrier=1;
+ else if(water){
   let nearest=Infinity;tapes.forEach((take,i)=>{let end=take.at(-1),d=abs(end.x-L.mark[0])+abs(end.y-L.mark[1])*10;if(d<nearest){nearest=d;carrier=i}})
  }
  if(carrier>=0){let s=sample(tapes[carrier],0);x=s.x;y=s.y-HEIGHT}
- player={x,y,speed:0,v:0,solid:true,f:1,step:0,on:carrier};turn=0;live=false;buffer=0;hang=6;landing=0;inkdrops=[];open=0;padOn=L.pads.map(()=>false);reel=[snapshot(player)];resetDelay=0;notice='';noticeLeft=0;
- pulse=[];if(wind){broadcast=[];whirr=.32;hiss(.42,.74,650);tone(180,.27,.12,'triangle',0,1090)}
+ player={x,y,speed:0,v:0,solid:true,f:1,step:0,on:carrier};turn=0;live=false;buffer=0;hang=6;landing=0;inkdrops=[];open=0;padOn=L.pads.map(()=>false);closeReview();proofs=[[]];reel=[takeFrame()];resetDelay=0;notice='';noticeLeft=0;
+ pulse=[];if(wind){broadcast=[];whirr=.18;hiss(.42,.74,650);tone(180,.27,.12,'triangle',0,1090)}
 }
 function note(s){notice=s;noticeLeft=3.1}
 function record(){
  if(phase!=='play'||resetDelay>0||whirr>0)return;
  if(tapes.length>=L.tapes){note('No blank tape. Undo the last take with Q.');return}
- if(!player.solid){note('Land before you record.');return}
- if(!live&&reel.length<2){note('Move first. Record where your double should stop.');return}
+ if(!L.film&&!player.solid){note('Land before you record.');return}
+ if(L.film){
+  if(masked(player.x)){note('No emulsion here. Cut on either side of the black strip.');return}
+  if(!printTrail.some(y=>y<L.spawn[1]-16)){note('Print a jump, not the flat ground. Take a running jump first.');return}
+  paperPath.push(printTrail.slice());
+ }
+ if(turn===0){note('Move first. Record where your double should stop.');return}
+ if(L.crossing){
+  if(!tapes.length&&!padOn[0]){note('Record on the first switch, up on the balcony.');return}
+  if(tapes.length===1&&(abs(player.x+L.crossing-768)>=32||player.y!==480)){note('Align the projected child with switch 2.');return}
+  if(tapes.length===2&&(abs(player.x-251)>33||player.y!==480)){note('Record at the two chalk lines. Your double will carry you back.');return}
+ }
+ if(L.shift){
+  let x=player.x+L.shift;
+  if(abs(x-572)>26&&abs(x-764)>=32){note('Only the switch and the chalk ring can hold a displaced recording.');return}
+  if(tapes.some(t=>abs(t.at(-1).x-x)<75)){note('That place is occupied. Aim for the other mark.');return}
+ }
  if(level===0&&!padOn[0]){note('Stand on the round switch at the left before recording.');return}
  if(level===3&&player.x<730){note('Keep walking to the chalk mark in the channel first.');return}
- tapes.push(reel);retry();broadcast=tapes.at(-1);whirr=.56;tone(710,.26,.17,'sine',.22);tone(530,.31,.16,'sine',.32)
+ if(L.backwards){
+  if(!tapes.length&&!padOn[0]){note('First leave someone holding switch 1 on the left.');return}
+  if(tapes.length===1&&abs(player.x-L.mark[0])>39){note('End at the chalk mark. The return tape plays backwards.');return}
+ }
+ let take=review?reel.slice(0,turn+1):reel;
+ masters.push(take);
+ if(L.crossing&&tapes.length){
+  // The first exposure is local; the second and third fall on the far bank.
+  take=take.map(q=>({...q,x:q.x+L.crossing}));
+ }
+ if(L.shift){
+  // The reticle locks to either TV registration point as the cut is made.
+  const projected=player.x+L.shift, lock=abs(projected-572)<=26?572:764;
+  take=take.map((q,i)=>({...q,x:q.x+L.shift+(lock-projected)*Math.max(0,1-(take.length-i-1)/5)}));
+ }
+ if((L.backwards&&tapes.length===1)||(L.crossing&&tapes.length===2)){
+  let end=take.length-1;
+  while(end>1&&!take[end-1].move&&take[end-1].solid)end--;
+  take=take.slice(0,end+1).reverse().map(q=>({...q,f:-q.f,v:-q.v}))
+ }
+ tapes.push(take);retry();broadcast=tapes.at(-1);whirr=.56;tone(710,.26,.17,'sine',.22);tone(530,.31,.16,'sine',.32)
 }
 function undo(){
+ if(recutting){retry();note('Last recording erased.');return}
  if(!tapes.length){retry();note('No previous takes. This is the original.');return}
- tapes.pop();retry();note('Last recording erased.')
+ masters.pop();tapes.pop();paperPath.pop();retry();note('Last recording erased.')
 }
 function win(){
- preserveWalk();
+ if(level<6)preserveWalk();
  if(phase!=='play')return;phase='next';app.classList.remove('inplay');age=0;bell();bell(553,.17);bell(732,.48);
  for(let i=0;i<36;i++)spray(L.exit[0],L.exit[1]-62,'#fff8bc',1.25)
 }
 function spray(x,y,c,size=.65){inkdrops.push({x,y,vx:(Math.random()-.5)*140*size,vy:-Math.random()*124*size,col:c,u:size*.56,r:Math.random()*3+1.6})}
-function restartTitle(){phase='title';app.classList.remove('inplay');scene=estate(612,0,true);palette=schemes[0];age=0;opening=savedLevel?1:0;pointerHot=0;held.clear()}
+function restartTitle(){closeReview();debug=false;negativeFinish=false;whirr=0;phase='title';level=savedLevel;L=levels[level];app.classList.remove('inplay');scene=estate(612,0,true);palette=schemes[0];age=0;opening=savedLevel?1:0;pointerHot=0;held.clear()}
+function titleChoice(y){return y>=(savedLevel?475:446)?2:savedLevel&&y<434?1:0}
 function toggleHelp(){
  debug=false;
  if(phase==='help'){phase=savedPhase;held.clear();if(phase==='play'||phase==='outside')app.classList.add('inplay');return}
  if(phase!=='play'&&phase!=='outside'&&phase!=='title')return;savedPhase=phase;phase='help';aim=level;held.clear();app.classList.remove('inplay')
 }
 function drown(){
- if(resetDelay>0)return;resetDelay=.62;hiss(.65,.97,496);tone(90,.42,.13,'sine',0,34);
+ if(resetDelay>0)return;resetDelay=.46;hiss(.65,.97,496);tone(90,.42,.13,'sine',0,34);
  for(let i=0;i<19;i++)spray(player.x,Math.min(player.y,L.spawn[1]-30),'#a2dbcf',1.26)
 }
 function sim(){
  if(phase==='outside'){outsideTick();return}
  if(phase!=='play'||whirr>0||resetDelay>0)return;
+ if(review){if(turn&&held.has('KeyZ'))seekFrame(turn-2);return}
  let p=player,d=Number(held.has('ArrowRight')||held.has('KeyD'))-Number(held.has('ArrowLeft')||held.has('KeyA'));
  if(d!==0||buffer>0)live=true;if(!live)return;
  let prev=p.y,prevX=p.x,was=p.solid;
  turn++;
  let echoes=tapes.map(t=>sample(t));
- let ca=p.on; if(ca>=0&&was){let a=sample(tapes[ca],turn-1),b=echoes[ca];p.x+=b.x-a.x;p.y+=b.y-a.y}
+ let ca=p.on; if(ca>=0&&was&&!L.film){let a=sample(tapes[ca],turn-1),b=echoes[ca];p.x+=b.x-a.x;p.y+=b.y-a.y}
  if(buffer>0&&hang>0){buffer=hang=0;p.v=-JUMP;p.solid=false;p.on=-1;tone(132,.21,.067,'triangle',0,298);hiss(.084,.24);for(let i=0;i<4;i++)spray(p.x,p.y,'#f3e5a9')}
  if(buffer>0)buffer--;if(hang>0)hang--;
  if(water&&p.on>=0&&p.solid){d=0;p.speed=0}
@@ -318,7 +553,7 @@ function sim(){
   if(prevX>=x+17&&p.x<x+17){p.x=x+17;p.speed=0}
  }
  for(let [a,b,y] of L.floors){
-  if(y<=p.y-.01&&y>290&&a>=400&&L.floors.some(f=>f[1]===a)){
+  if(y<=p.y-.01&&(L.film||y>290)&&a>=400&&L.floors.some(f=>f[1]===a)){
    if(prevX<=a-10&&p.x>a-10){p.x=a-10;p.speed=0}
   }
  }
@@ -328,7 +563,14 @@ function sim(){
   for(let [a,b,y] of L.floors){
    if(p.x>=a-6&&p.x<=b+6&&prev<=y+.8&&p.y>=y&&y<ground){ground=y;on=-1}
   }
-  echoes.forEach((s,i)=>{
+  // A print is solid at the top edge of its exposed frames. Jump up through it,
+  // walk across it in either direction, then cut the next take from the new lip.
+  if(L.film)paperPath.forEach((path,i)=>{
+   let y=path[Math.round(p.x)];if(y==null||y>=ground)return;
+   let follow=was&&ca===i,above=follow?15:was?13:2.4;
+   if(prev<=y+above&&p.y>=y-(follow?15:.7)){ground=y;on=i}
+  });
+  else echoes.forEach((s,i)=>{
    let y=s.y-HEIGHT,old=sample(tapes[i],turn-1).y-HEIGHT;
    if(abs(p.x-s.x)<=25&&prev<=old+2&&p.y>=y-.7&&(y<ground||(p.solid===false&&ca===i&&abs(y-ground)<.1))){ground=y;on=i}
   });
@@ -349,24 +591,32 @@ function sim(){
  if(L.gate&&abs(L.gate[0]-p.x)<17)opening=true;
  if(opening&&open===0&&L.gate){tone(106,.48,.112,'triangle',0,52);hiss(.5,.32,220)}
  open=clamp(open+(opening?.056:-.13),0,1);
- if(reel.length<10801)reel.push(snapshot(p));else if(tapes.length<L.tapes){retry();note('End of the three-minute reel. Try that take again.');return}
- if(p.solid&&abs(p.x-L.exit[0])<27&&abs(p.y-L.exit[1])<4)win();
+ if(L.film)expose(p);
+ if(reel.length<10801){
+  reel.push(takeFrame());if(L.film&&turn%120===0)proofs.push(printTrail.slice())
+ }else if(tapes.length<L.tapes){retry();note('End of the three-minute reel. Try that take again.');return}
+ if(p.solid&&abs(p.x-L.exit[0])<27&&abs(p.y-L.exit[1])<4){
+  if(!L.lenses||L.lenses.every(lensOn))win();
+  else note('The door is dark. Both rings need a print. Q erases the last one.')
+ }
 }
 function update(dt){
  if(phase==='help')return;
  age+=dt;noticeLeft-=dt;pulse=pulse.filter(o=>(o.age+=dt)<1.07);whirr-=dt;landing-=dt;
- if(resetDelay>0){resetDelay-=dt;if(resetDelay<=0){retry();note(water?'Ride the recording. Stepping into the water rewinds this take.':'Mind the gap. Take a running jump.')}}
+ if(resetDelay>0){resetDelay-=dt;if(resetDelay<=0)recoverFall()}
  inkdrops=inkdrops.filter(o=>{o.u-=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy+=234*dt;return o.u>0});
- if(phase==='next'&&age>1.65){if(level===levels.length-1){phase='intercept';age=0;hiss(.58,.68);tone(920,2.1,.035)}else stage(level+1)}
+ if(phase==='next'&&age>(L.film?2.45:1.65)){if(level===10){
+  negativeFinish=true;phase='end';age=0;extraLevel=0;extraDone=true;store('print',0);store('printDone','yes');held.clear();bell(364,.19);bell(612,.69)
+ }else if(level===5){phase='intercept';age=0;hiss(.58,.68);tone(920,2.1,.035)}else stage(chapters[chapters.indexOf(level)+1])}
  if(phase==='intercept'&&age>2.1&&age<2.2&&!drop){hiss(3.2,.6,340);tone(75,3.8,.14,'triangle',0,43);drop=1}
  if(phase==='intercept'&&age>5.85)startOutside();
 }
 function soundChange(){muted=!muted;store('mute',muted?'1':'0');audio();if(master)master.gain.setTargetAtTime(muted?0:.5,ac.currentTime,.018)}
-function launch(){audio();if(opening&&read('outside')==='1'){startOutside();return}if(!opening){classReel=[];store('walks','[]');store('outside',0)}stage(opening?savedLevel:0)}
+function launch(){audio();if(opening===2){stage(6+extraLevel);return}if(opening&&read('outside')==='1'){startOutside();return}if(!opening){classReel=[];store('walks','[]');store('outside',0)}stage(opening?savedLevel:0)}
 // The contact sheet is a single, ordinary PNG. Its tEXt entry travels with the picture.
 function photo(){
  let report={programme:'Repeats',phase,savedPhase,level:L.code,location:L.address,layout:L,player,turn,age,wall,live,open,padOn,water,held:[...held],
-   lost,muted,notice,noticeLeft,unlocked,savedLevel,aim,buffer,hang,landing,whirr,resetDelay,revealed,drop,opening,touch,tapes,reel,classReel};
+   extraLevel,extraUnlocked,extraDone,negativeFinish,printTrail,paperPath,lost,muted,notice,noticeLeft,review,recutting,masters,unlocked,savedLevel,aim,buffer,hang,landing,whirr,resetDelay,revealed,drop,opening,touch,tapes,reel,classReel};
  let name='Repeats-'+phase+'-'+L.code+'-'+Date.now()+'.png';
  let bytes=new TextEncoder().encode('GameState\0'+JSON.stringify(report).replace(/[^ -~]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0')));
  let chunk=new Uint8Array(12+bytes.length),view=new DataView(chunk.buffer);
@@ -395,24 +645,40 @@ function press(k){
  if(phase==='outside'){
   if(k==='KeyR'){resetOutside();return}if(k==='Escape'){restartTitle();return}held.add(k);return
  }
- if(phase==='title'){if((k==='ArrowDown'||k==='ArrowUp')&&savedLevel)opening=1-opening;if(k==='Enter'||k==='Space'||k==='KeyE')launch();return}
+ if(phase==='title'){
+  if(k==='Digit2'){opening=2;launch();return}
+  if(k==='Digit1'){opening=savedLevel?1:0;launch();return}
+  if(k==='ArrowDown'||k==='ArrowUp'){
+   let order=savedLevel?[1,0,2]:[0,2];opening=order[(order.indexOf(opening)+(k==='ArrowDown'?1:order.length-1))%order.length]
+  }
+  if(k==='Enter'||k==='Space'||k==='KeyE')launch();return
+ }
  if(phase==='end'){if(k==='Enter'||k==='Space')restartTitle();return}
  if(phase==='help'){
   if(k==='Escape'||k==='KeyC'){toggleHelp();return}
-  if(debug&&/^Digit[1-6]$/.test(k)){audio();stage(+k.slice(-1)-1);return}
-  if(k==='ArrowRight')aim=Math.min(aim+1,debug?5:unlocked);
-  if(k==='ArrowLeft')aim=Math.max(aim-1,0);
+  if(debug&&/^Digit[1-9]$/.test(k)){audio();stage(+k.slice(-1)-1);return}
+  if(k==='ArrowRight'||k==='ArrowLeft'){
+   const allowed=chapters.filter(canPlay),pos=allowed.indexOf(aim);
+   aim=allowed[(pos+(k==='ArrowRight'?1:-1)+allowed.length)%allowed.length]
+  }
   if(k==='Enter'){audio();stage(aim);return}
-  if(k==='KeyR'){audio();stage(level);return}if(k==='KeyT'){restartTitle()}return
+  if(k==='KeyR'){audio();if(savedPhase==='outside')startOutside();else stage(level);return}if(k==='KeyT'){restartTitle()}return
  }
  if(phase!=='play')return;
  if(k==='KeyC'||k==='Escape'){toggleHelp();return}
  if(k==='KeyQ'||k==='Backspace'){undo();return}
  if(k==='KeyH'){revealed=!revealed;noticeLeft=0;return}if(k==='KeyR'){retry();return}if(k==='KeyE'){record();return}
- if(k==='Space'||k==='ArrowUp'||k==='KeyW')buffer=7;
+ if(k==='KeyX'){recut();return}
+ if(k==='KeyZ'){if(openReview()){held.add(k);seekFrame(turn-1)}return}
+ if(k==='Comma'||k==='Period'){if(openReview())seekFrame(turn+(k==='Comma'?-1:1));return}
+ if(review){
+  if(!['ArrowLeft','ArrowRight','ArrowUp','KeyA','KeyD','Space','KeyW','Enter'].includes(k))return;
+  spliceHere()
+ }
+ if(k==='Space'||k==='ArrowUp'||k==='KeyW')buffer=9;
  held.add(k)
 }
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Backspace','Space','Enter','Tab'].includes(e.code))e.preventDefault();if(!e.repeat)press(e.code)});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Backspace','Space','Enter','Tab'].includes(e.code))e.preventDefault();if(!e.repeat||e.code==='Comma'||e.code==='Period')press(e.code)});
 addEventListener('keyup',e=>held.delete(e.code));addEventListener('blur',()=>{held.clear();if(phase==='play'&&live)toggleHelp()});
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(!muted)ac.resume()});
 function setTouch(){touch=true;document.body.classList.add('tactile')}
@@ -422,14 +688,25 @@ for(let b of document.querySelectorAll('button')){
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{held.delete(b.dataset.k);b.classList.remove('down')}
 }
 function point(e){let b=screen.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
-screen.onpointermove=e=>{let [x,y]=point(e);screen.style.cursor=phase==='title'||phase==='help'||phase==='end'||y<84&&x>966?'pointer':'default';if(phase==='title'&&savedLevel&&x<650&&y>385&&y<533)opening=y<466?1:0};
+screen.onpointerup=screen.onpointercancel=screen.onlostpointercapture=e=>{if(scrubID===e.pointerId)scrubID=null};
+screen.onpointermove=e=>{let [x,y]=point(e);
+ if(review&&scrubID===e.pointerId&&phase==='play'){scrubX(x);return}
+ if(phase==='play'&&((review&&y<140)||(x>=361&&x<637&&y<74))){screen.style.cursor='pointer';return}
+ screen.style.cursor=phase==='title'||phase==='help'||phase==='end'||y<84&&x>966?'pointer':'default';if(phase==='title'&&x<590&&y>371&&y<566)opening=titleChoice(y)};
 screen.onpointerdown=e=>{
  e.preventDefault();if(e.pointerType==='touch')setTouch();let [x,y]=point(e);
  if(x>1040&&y<86){soundChange();return}
- if(phase==='title'){if(y>551&&x>402&&x<559){soundChange();return}if(savedLevel&&x<650&&y>398&&y<533)opening=y<466?1:0;launch();return}
- if(phase==='help'){if(y>379&&y<488&&x>=303&&x<843){let i=floor((x-303)/91);if(debug||i<=unlocked){audio();stage(i)};return}if(y>486&&y<540&&x<500){restartTitle();return}toggleHelp();return}
+ if(phase==='title'){if(y>566&&x>402&&x<559){soundChange();return}if(x<590&&y>371&&y<566)opening=titleChoice(y);launch();return}
+ if(phase==='help'){if(y>390&&y<461&&x>=248&&x<906){let i=chapters[floor((x-248)/47)];if(i!=null&&canPlay(i)){audio();stage(i)};return}if(y>486&&y<540&&x<500){restartTitle();return}toggleHelp();return}
  if(phase==='end'){restartTitle();return}
- if(phase==='play'){if(x>938&&y<86){toggleHelp();return}if(!touch&&y<560)press('Space')}
+ if(phase==='play'){
+  if(y<=74&&x>=361&&x<637){if(review)spliceHere();else if(!turn&&masters.length)recut();else openReview();return}
+  if(review&&y>74&&y<=140){
+   if(x<85)seekFrame(turn-1);else if(x>1067)seekFrame(turn+1);
+   else{scrubID=e.pointerId;screen.setPointerCapture(scrubID);scrubX(x)}
+   return
+  }
+  if(x>938&&y<86){toggleHelp();return}if(!touch&&y<560)press('Space')}
 };
 function concrete(){
  const r=rand(1092+level*377),p=palette;
@@ -452,6 +729,9 @@ function concrete(){
  for(let j=0;j<w/36;j++){let x=a+r()*w;for(let k=0;k<8;k++){let dx=x+r()*13-7;edge(dx,y-1,dx+r()*8-6,y-2-r()*7,p[7],.9)}}
  }
  let b=L.floors[0];
+ if(L.crossing){
+  for(let i=0;i<8;i++){let x=515+i*26;edge(x,489,x+9,494,'#90d9d4',2);edge(x,499,x+9,494,'#90d9d4',2)}
+ }
  if(level!==3)txt(L.address,43,b[2]+54,16,'#e5d9b677',700,'left','Arial',2);
  if(L.mark){let [x,y]=L.mark;ctx.save();ctx.translate(x,y);
   for(let k=0;k<17;k++){edge(-18+r()*4,2+r()*4,16+r()*3,2+r()*4,'#eee4c56f',1)}
@@ -473,8 +753,16 @@ function film(){
  for(let i=0;i<4;i++){let c=image(480,270,1),z=c.getContext('2d'),im=z.createImageData(480,270);for(let n=0;n<im.data.length;n+=4){let a=r();im.data[n]=im.data[n+1]=im.data[n+2]=a>.5?235:21;im.data[n+3]=floor(abs(a-.5)*44)}z.putImageData(im,0,0);noise.push(c)}
  grain=paint(image(1152,648,1),()=>{for(let j=0;j<3600;j++){let x=r()*W,y=r()*H;edge(x,y,x+r()*1.8,y+r()*1.3,r()<.5?'#ece4cb3e':'#14302f31',.6+r()*.8)}for(let i=0;i<37;i++){let x=r()*W;edge(x,0,x+r()*3,H,'#fef5c808',.3+r()*1.6)}},1)
 }
+// The dirt and four TV interference plates only change 13 times a second.
+let interference,interferenceFrame=-1;
 function texture(){
- ctx.drawImage(grain,0,0,W,H);ctx.drawImage(noise[floor(wall*13)%4],0,0,W,H);
+ const n=floor(wall*13)%4;
+ if(!interference||interference.width!==screen.width){interference=image();interferenceFrame=-1}
+ if(n!==interferenceFrame){
+  paint(interference,()=>{ctx.clearRect(0,0,W,H);ctx.drawImage(grain,0,0,W,H);ctx.drawImage(noise[n],0,0,W,H)});
+  interferenceFrame=n
+ }
+ ctx.drawImage(interference,0,0,W,H);
  let t=floor(wall*17),r=rand(t*73689+10);
  for(let i=0;i<5;i++){let x=r()*W,y=r()*H;edge(x,y,x+2*r(),y+1,'#ffe9c399',r()*2)}
  if(r()<.18){let x=r()*W;edge(x,0,x+1,H,'#f8eaca45',.75)}
@@ -486,14 +774,30 @@ function flock(){
  let x=((i*161.3+t*25+819)%1700)-236,y=95+24*(i%4)+sin(t*.72+i*3)*12;
  bird(x,y,.49+(i%3)*.131,t*5.5+i,palette[7])
  }}
+const sprites=new Map();
 function figure(q,ghost=-1,all=1,scale=1){
+ if(ghost<0)return paintFigure(q,ghost,all,scale);
+ const stride=q.solid?(q.move?Math.round(sin(q.step)*9):0):q.v>0?7:10;
+ const pose=q.solid?(q.move?'walk':'still'):'air',key=ghost+':'+pose+':'+stride;
+ let tile=sprites.get(key);
+ if(!tile){
+  tile=paint(image(72,90),()=>paintFigure({x:36,y:70,f:1,step:Math.asin(clamp(stride/9,-1,1)),v:q.v,move:q.move,solid:q.solid},ghost,1,1,true));
+  sprites.set(key,tile)
+ }
+ const bob=q.solid&&!q.move?sin(wall*2.7+q.x*.032)*.82:0;
+ ctx.save();ctx.globalAlpha*=all;ctx.translate(q.x,q.y+bob*scale);ctx.scale(q.f*scale,scale);
+ ctx.drawImage(tile,-36,-70,72,90);ctx.globalAlpha*=.79;ctx.translate(q.solid&&q.move?3:0,q.solid&&q.move?abs(stride)*2/9:0);
+ ctx.fillStyle='#fffcde66';for(let j=1;j<12;j++){let u=((j*5+wall*19)%57);ctx.fillRect(-10,-u,19+sin(j*3+wall*3)*4,.65)}
+ ctx.restore()
+}
+function paintFigure(q,ghost=-1,all=1,scale=1,baking=false){
  const {x,y,f,step,v,solid,move}=q;
  let coat=ghost>=0?['#a6ebe0','#eaeeea','#f6b9a2'][ghost]:sun,shade=ghost>=0?['#548682','#8f9da4','#bf745f'][ghost]:'#cb6928',dark=ghost>=0?'#344d4f':'#1f2626',skin=ghost>=0?'#e4f0e2':'#f1bb89';
  ctx.save();ctx.globalAlpha*=all;
  if(solid){ctx.fillStyle='#061d2275';ctx.beginPath();ctx.ellipse(x,y-1,20*scale,2.4*scale,0,0,TAU);ctx.fill()}
  ctx.translate(x,y);ctx.scale(f*scale,scale);
  if(ghost>=0){ctx.globalAlpha*=.79;ctx.shadowColor=coat;ctx.shadowBlur=6}
- const stride=solid?(move?sin(step)*9:0):(v>0?7:10),bob=solid?(move?abs(cos(step))*2:sin(wall*2.7+x*.032)*.82):0;
+ const stride=solid?(move?sin(step)*9:0):(v>0?7:10),bob=solid?(move?abs(cos(step))*2:baking?0:sin(wall*2.7+x*.032)*.82):0;
  if(ghost<0&&landing>0)ctx.scale(1.035,1-.085*landing/.16);
  for(let d of [-1,1]){
  let j=stride*d,knee=solid?j*.54+1:(d>0?11:-2),foot=j+1,fy=solid?(-4-Math.max(0,-j*.36)):(d<0?-9:-5),kY=solid?-13:d>0?-18:-12;
@@ -512,7 +816,7 @@ function figure(q,ghost=-1,all=1,scale=1){
  disk(-1,-45,10.6,dark);disk(-1,-46,10,coat);shape(coat,-12,-38,-9,-51,-1,-50,8,-39,6,-37,-11,-37);disk(4,-45,7.5,dark);disk(6,-44,5.4,skin);square(8,-45,1.4,1.7,dark);
  shape(dark,-1,-51,9,-51,12,-47,6,-48,3,-46,2,-42,-1,-43);
  edge(-9,-38,5,-37,shade,2);edge(0,-54,9,-50,coat,3);
- if(ghost>=0){ctx.shadowBlur=0;ctx.fillStyle='#fffcde66';for(let j=1;j<12;j++){let u=((j*5+wall*19)%57);ctx.fillRect(-10,-u,19+sin(j*3+wall*3)*4,.65)}}
+ 
  ctx.restore()
 }
 function badge(x,y,i,active,r=15){
@@ -564,8 +868,8 @@ function schoolBell(x,y){
 }
 function tide(){
  let y=L.spawn[1]-26,p=palette;
- let fill=ctx.createLinearGradient(0,y,0,571);fill.addColorStop(0,'#87c6c1ca');fill.addColorStop(.38,'#346963e0');fill.addColorStop(1,'#172a2ff1');square(0,y,L.floors[0][1],160,fill);
- let r=rand(1597),w=L.floors[0][1];
+ let fill=ctx.createLinearGradient(0,y,0,571);fill.addColorStop(0,'#87c6c1ca');fill.addColorStop(.38,'#346963e0');fill.addColorStop(1,'#172a2ff1');let bank=L.crossing?896:L.floors[0][1];square(0,y,bank,160,fill);
+ let r=rand(1597),w=bank;
  for(let i=0;i<180;i++){let x=r()*w,d=y+r()**2*99,dx=12*sin(2*wall+i);edge(x+dx,d,x+dx+r()*30,d+.5,r()<.5?'#e4eed977':'#20373655',.3+r()*1.6)}
  for(let i=0;i<w;i+=4)edge(i,y+sin(i*.1+wall*3)*1.6,i+5,y+sin(i*.1+.5+wall*3)*1.6,'#d7f0dd',2)
 }
@@ -584,9 +888,229 @@ function rewindPicture(){
  for(let k=0;k<8;k++){let t=(o.age-k*.019)*2.1;if(t<0||t>1)continue;let x=mix(o.x,tx,t),y=mix(o.y-80,ty,t)-64*sin(t*Math.PI);disk(x,y,5.6-k*.47,ink);disk(x,y,4.2-k*.47,sun)}
  }
 }
+// The second service. Exposing a frame fixes its upper edge to the emulsion.
+// A single strip is one high-water mark per column, not a set of moving bodies.
+function expose(p){
+ let x=Math.round(L.mirror?W-p.x:p.x),y=p.y;
+ for(let i=Math.max(0,x-11);i<=Math.min(W,x+11);i++)if(!masked(i)&&(printTrail[i]==null||printTrail[i]>y))printTrail[i]=y;
+ // Soften the joint between frames; raw 60 Hz samples can otherwise create
+ // two steps in one tick. Never lengthen an exposure across an unprinted gap.
+ for(let d of [-1,1]){
+  let tip=x+d*11;
+  for(let i=tip+d;printTrail[tip]!=null&&printTrail[i]!=null&&printTrail[i]>printTrail[i-d]+2.5;i+=d)printTrail[i]=printTrail[i-d]+2.5
+ }
+}
+function darkroom(plate){
+ return paint(image(),()=>{
+  ctx.filter='grayscale(100%) contrast(122%)';ctx.drawImage(plate,0,0,W,H);ctx.filter='none';
+  fade(['#13273e','#32152c','#151731','#10362e','#3b1631'][level-6],.56);
+  let glass=ctx.createLinearGradient(0,70,0,470);
+  glass.addColorStop(0,['#192f4e','#721f47','#312050','#12372f','#481338'][level-6]);glass.addColorStop(1,'#0e1e2509');square(0,0,W,485,glass);
+  let r=rand(955+level*111);
+  ctx.save();ctx.globalCompositeOperation='screen';
+  let x=[395,618,576,368,503][level-6],y=[211,195,182,193,188][level-6],c=['#ef956b','#ff704f','#b1e0e0','#ffd278','#e76563'][level-6];
+  disk(x,y,53,c);ring(x,y,61,c,.8);
+  for(let i=0;i<30;i++)square(x-70+r()*118,y-51+r()*99,6+r()*27,.45,c);
+  for(let i=0;i<68;i++)disk(r()*W,87+r()*161,.3+r()*.96,'#fff5d5a4');
+  ctx.restore();
+  // Survey poles, aerial reflectors and the demolished end of the line.
+  if(level===7){
+   for(let x of [354,730]){
+    edge(x,451,x,311,'#2b1d2c',5);edge(x-37,316,x+32,316,'#201e2c',4);
+    for(let i=-1;i<=1;i++)square(x+i*21-2,307,4,9,'#efe0b3');
+   }
+   for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(333+j*21,309);ctx.quadraticCurveTo(560,380+7*j,709+j*21,309);ctx.strokeStyle='#211e2ded';ctx.lineWidth=1.1;ctx.stroke()}
+   for(let i=0;i<38;i++){let x=r()*360+390;edge(x,532,x+4+r()*31,532,'#c7abc4')}
+  }
+  if(L.mirror){
+   ctx.save();ctx.translate(W,0);ctx.scale(-1,1);
+   // A reflection in the estate, reversed about the film join.
+   ctx.globalAlpha=.31;ctx.drawImage(plate,0,0,plate.width/2,plate.height,0,0,W/2,H);ctx.restore();
+   edge(576,74,576,487,'#f2e7ac9f',2);
+   for(let i=0;i<17;i++)square(572,83+24*i,8,7,'#151c32');
+   for(let d of [-1,1]){let x=576+d*51;edge(x,113,x+29*d,113,paper,2);edge(x+29*d,113,x+21*d,107,paper,2);edge(x+29*d,113,x+21*d,119,paper,2)}
+  }
+ })
+}
+const printInks=['#89f3dc','#ffd675','#ffa6b7'];
+// Only a cut frame exposes the lens, not a light trail passing by it.
+function lensOn([x,y]){return tapes.some(t=>{let q=t.at(-1);return abs(W-q.x-x)<=61&&abs(q.y-y)<=41})}
+function masked(x){return L.blind&&x>=L.blind[0]&&x<=L.blind[1]}
+let stripCache=new WeakMap();
+function printStrip(path,colour,proof=false){
+ if(proof)return paintStrip(path,colour,true);
+ let tile=stripCache.get(path);
+ if(!tile){
+  let x=Math.max(0,path.findIndex(y=>y!=null)-8),w=path.length-x+9;
+  let y=H,low=0;for(let i=x;i<path.length;i++)if(path[i]!=null){y=Math.min(y,path[i]);low=Math.max(low,path[i])}
+  y=floor(y)-10;let h=Math.ceil(low-y+25);
+  tile={x,y,w,h,plate:paint(image(w,h),()=>{ctx.translate(-x,-y);paintStrip(path,colour)})};
+  stripCache.set(path,tile)
+ }
+ ctx.drawImage(tile.plate,tile.x,tile.y,tile.w,tile.h)
+}
+function paintStrip(path,colour,proof=false){
+ ctx.save();
+ let lens=proof?.56:.91;
+ ctx.globalAlpha=lens;ctx.lineJoin='round';ctx.lineCap='butt';
+ // A live pencil line shows what the next exposure will produce.
+ let lo=path.findIndex(y=>y!=null),hi=path.length-1;
+ if(lo<0){ctx.restore();return}
+ function line(delta,col,w){
+  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
+  for(let i=lo;i<=hi;i+=2){
+   if(path[i]!=null){if(i===lo||path[i-2]==null)ctx.moveTo(i,path[i]+delta);else ctx.lineTo(i,path[i]+delta)}
+  }ctx.stroke()
+ }
+ if(proof){
+  ctx.setLineDash([6,7]);line(0,'#1c2435',4.4);line(0,colour,2.4);ctx.setLineDash([])
+ }else{
+  line(6,'#133740',15);line(7,colour,11);line(7,'#172436',7);line(0,'#ffffe2',2);
+  for(let x=lo+6;x<hi-2;x+=16){
+   let y=path[x];if(y==null)continue;let dy=(path[x+1]??y)-y;
+   ctx.save();ctx.translate(x,y+7);ctx.rotate(Math.atan(dy));square(-2.2,-1.7,4.4,3.4,colour);ctx.restore()
+  }
+  for(let x of [lo,hi]){disk(x,path[x],5,ink);disk(x,path[x],3.2,colour)}
+ }
+ ctx.restore()
+}
+function drawPrints(){
+ let n=paperPath.length;
+ if(L.blind){
+  let [a,b]=L.blind;
+  square(a,74,b-a,451,'#120e20a1');
+  for(let y=88;y<520;y+=24)for(let x of [a+4,b-11])square(x,y,7,9,'#ffb986a8');
+  square(a+9,89,b-a-18,46,ink);
+  txt('NO FILM',541,109,16,paper,700,'center','Arial',1);
+  txt('JUMP',541,126,14,sun,700,'center','Arial',1)
+ }
+ if(L.lenses){
+  L.lenses.forEach((lens,j)=>{
+   let [x,y]=lens,on=lensOn(lens),ready=!on&&abs(W-player.x-x)<=61&&abs(player.y-y)<=41;
+   let c=on?'#95ffe0':ready?'#ffe87e':'#fbeccc';
+   square(x-61,y-41,122,82,on?'#3ea29448':'#1a112b88');
+   for(let d of [-1,1])for(let f of [-1,1]){
+    edge(x+61*d,y+41*f,x+61*d,y+24*f,c,2.4);edge(x+61*d,y+41*f,x+44*d,y+41*f,c,2.4)
+   }
+   ring(x,y,on?26:26+2*sin(4*wall),c,2);disk(x,y,on?14:4,c);
+   square(x-46,y+48,92,24,ink);txt(on?'LIT':ready?(touch?'Print':'E   CUT'):'LENS   '+(j+1),x,y+65,14,c,800,'center','Arial',1)
+  });
+  let count=L.lenses.filter(lensOn).length;
+  if(count<2){square(1052,119,58,98,'#353444ef');txt(count+' / 2',1081,175,17,sun,800,'center')}
+  else{edge(1056,217,1106,217,'#95ffe0',4);ring(1081,159,18,'#95ffe0',2)}
+ }
+ for(let i=0;i<n;i++){
+  let strip=paperPath[i],take=tapes[i],col=printInks[i];
+  printStrip(strip,col);
+  let end=take.at(-1),s=sample(take,turn);
+  let mirror=q=>({...q,x:L.mirror?W-q.x:q.x,f:L.mirror?-q.f:q.f});
+  if(turn<take.length-1)figure(mirror(s),i,.43);
+  // Stay a negative: a film edge, not the top of a child's head, is solid.
+  let t=mirror(end);if(!end.solid&&abs(player.x-t.x)>52)figure(t,i,.27)
+ }
+ if(n<L.tapes&&phase==='play'){
+  let col=printInks[n],p=player;
+  printStrip(printTrail,col,true);
+  if(L.mirror){
+   let t={...snapshot(p),x:W-p.x,f:-p.f};figure(t,n,.63);
+   if(abs(p.x-t.x)>81){let y=t.y-67;edge(t.x-21,y,t.x+21,y,col,1);disk(t.x,y,3,col)}
+  }
+  if(!p.solid&&p.y<L.spawn[1]-24&&!masked(p.x)){
+   let x=clamp(p.x,64,1088),y=Math.max(119,p.y-91);
+   square(x-40,y-19,80,27,'#122333ea');disk(x-26,y-6,5,'#ff8158');txt(touch?'PRINT':'E  CUT',x+6,y,15,paper,700,'center')
+  }
+ }
+ if(!n&&level===6){
+  let x=519,y=480;
+  for(let i=0;i<16;i++){let t=i/16;disk(x+t*174,y-464*t*(1-t),1.85,'#ffdf91')}
+  square(x-42,y+13,84,24,ink);txt('JUMP',x,y+31,15,sun,800,'center','Arial',1.8);
+ }
+ if(!n&&level===7){
+  square(176,480,165,27,ink);txt('NO SERVICE',258,499,15,'#ffcb94',800,'center','Arial',2)
+ }
+ square(33,94,189,34,'#111f2dda');disk(51,111,5,n<L.tapes?'#fb744e':printInks[0]);
+ txt(L.mirror?'REVERSE PRINT':n===L.tapes?'PROJECTION':'AFTERIMAGE',67,117,15,paper,700,'left','Arial',1.3);
+}
+function printGuide(n){
+ if(L.blind){
+  if(!n)return revealed?'Jump at the chalk. Cut with E at the top, just before the black strip.':'The black strip takes no image. Print a ramp just before the gap.';
+  if(n===1)return revealed||touch?'Jump the gap from the ramp. Print another jump from the far platform.':'Leap across the missing frames. Make a new ramp on the other side.';
+  return 'Two ramps. Jump the gap between them, then jump to the bell.'
+ }
+ if(L.lenses){
+  let count=L.lenses.filter(lensOn).length;
+  if(revealed&&count<2)return lensOn(L.lenses[0])?'Jump left just before the slope. Cut with E when the right lens lights.':'Jump right at the chalk. Cut with E when the left lens lights.';
+  if(n>count&&count<2)return 'Missed a lens. Q erases the last print. Cut when a gold bracket lights.';
+  if(!count)return 'Cut a jump when your reflection’s feet enter a lens. Light both to open the exit.';
+  if(count===1)return lensOn(L.lenses[0])?'Now jump left to print inside the right lens.':'Now jump right to print inside the left lens.';
+  if(n===2)return 'Climb the left strip. Leap left from its crest and print high on the right.';
+  return 'Both lenses lit. Climb the long strip to the right, then jump to the exit.'
+ }
+ if(!n&&level===6){
+  if(live&&!player.solid)return 'Press E to print your jump.';
+  if(live&&player.solid&&player.x>596&&printTrail.some(y=>y<450))return touch?'Tap Review. Drag to the gold frame and tap Print.':'Missed the top? Hold Z to wind back to the gold frame, then press E.';
+  return revealed?'Run right. Jump at the chalk, then cut with E near the top.':'Run right and jump at the chalk. Press E in mid-air to print your jump.'
+ }
+ if(level===6){
+  if(player.on>=0)return 'Jump from the crest of the film to the roof.';
+  if(revealed||age>30)return 'If the jump is too low or too far away, Q erases the film for another take.';
+  return 'Walk up the film and jump to the roof.'
+ }
+ if(level===7){
+  if(n===0)return 'The line ends here. Jump off the edge and cut with E.';
+  if(n===1)return 'Make another jump from the tip. Cut with E.';
+  return revealed?'Too short? Q erases one span. Cut your jump just after its highest point.':'Walk the new bridge. One last running jump should get you across.'
+ }
+ if(n===0)return revealed||touch?'Jump from the right chalk mark. Print a step on the left.':'Back to front. Walk right and watch the other child.';
+ if(n===1)return revealed||touch?'Climb the print on the left and jump left. Cut a high path on the right.':'Climb left to print right.';
+ return revealed?'Run up the right-hand film, then leap to the roof. Q lets you redo a print.':'Two prints. One way home.'
+}
+function printEnd(){
+ ctx.drawImage(scene,0,0,W,H);fade('#0d1d32',.72);
+ for(let i=0;i<paperPath.length;i++)printStrip(paperPath[i],printInks[i]);
+ // In the final still, both exposures dwell on opposite ends of the same film.
+ let t=Math.min(1,age/2.5);
+ const far=paperPath.at(-1).length-1,near=paperPath[0].findIndex(y=>y!=null);
+ let x=576+t*(far-576);
+ for(let d of [1,-1]){
+   let xx=d>0?x:576+t*(near-576),y=485;
+   for(let path of paperPath)y=Math.min(y,path[Math.round(xx)]??485);
+   figure({x:xx,y,f:d,solid:true,step:age*12,v:0,move:t<1},d===1?-1:0,d===1?1:.8+.16*sin(age*4))
+ }
+ txt('AFTERIMAGE    /    1976',576,125,17,'#e1cc9c',700,'center','Arial',3);
+ txt('Please keep the negative.',576,182,43,paper,700,'center','Arial',-1.6);
+ square(0,535,W,113,'#101e2b');txt(touch?'Tap to return':'Enter  /  Return to programme',576,603,22,paper,600,'center')
+}
+
 function guide(){
  let n=tapes.length;
  if(noticeLeft>0)return notice;
+ if(review){
+  if(recutting&&turn===reel.length-1)return touch?'Drag to a new frame or tap '+(L.film?'Print':'Record')+' to keep this cut.':'Reopened the last take. Hold Z to trim, move to extend, or press E to keep it.';
+  if(tapes.length===L.tapes)return 'Drag the film to rewind. Jump or move to continue from this frame.';
+  if(cue(player))return L.film?'On a gold frame. Press E to print here, or keep moving.':'On a gold frame. Press E to record here, or keep moving.';
+  return touch?'Drag to a gold frame. Move to continue or tap '+(L.film?'Print':'Record')+' to cut.':'Drag the film toward a gold frame. Move to resume here or press E to cut.'
+ }
+ if(L.crossing){
+  if(!n)return 'Climb to switch 1 on the left. Record yourself there with E.';
+  if(n===1)return 'The picture has shifted. Line up the other child on switch 2 and press E.';
+  if(n===2)return 'Walk left to the chalk and record. Your double will sail back to the right.';
+  return 'Ride backwards across the water. Jump right as the wall approaches.'
+ }
+ if(L.film)return printGuide(n);
+ if(L.shift){
+  let bank=tapes.some(t=>abs(t.at(-1).x-764)<32),middle=tapes.some(t=>abs(t.at(-1).x-572)<33);
+  
+  if(!bank)return 'Your double is ahead of you. Press E when it reaches the switch.';
+  if(!middle)return 'Now record at the chalk to put a second double over the canal.';
+  return revealed||touch?'Jump from the edge onto the floating shoulders. Jump again to land.':'The tape has no weight. The child in it can carry you.'
+ }
+ if(L.backwards){
+  if(!n)return 'Send one child left to hold the switch. Press E there.';
+  if(!water)return 'Take two plays backwards. Walk left to the chalk, then press E.';
+  return 'Hold right for the return trip. Jump right as the recording reaches the wall.'
+ }
+ if(level===0&&!n&&player.x<97)return touch?'Passed it. Tap Review, drag onto gold and tap Record.':'Passed it. Hold Z to wind back onto gold, then press E.';
  if(level===0)return n?'Walk right to the bell. Watch your double open the gate.':padOn[0]?'Press E to record. Your double will repeat that walk and stop here.':'Walk left onto switch 1. Leave a recording there with E.';
  if(!revealed&&age<85&&!touch){
  if(level===1)return 'Two switches. The gate opens only while both numbers are lit.';
@@ -610,32 +1134,58 @@ function audioMark(x=1089,y=40){
 function caption(){
  let p=palette;
  square(0,0,W,74,'#162a2bcf');disk(43,37,19,paper);txt(L.code,43,43,17,ink,800,'center');txt(L.name,76,45,25,paper,700,'left','Arial',-.55);
+ if(phase==='play')deck();
  const cap=tapes.length+' / '+L.tapes;txt('TAKES',716,42,14,'#dcdfc9',600,'right','Arial',1.7);
- for(let i=0;i<L.tapes;i++){let x=738+32*i;ring(x,37,9.5,paper,1.8);if(i<tapes.length){let col=['#9ee3d6','#f2f1e4','#f2b49a'][i];disk(x,37,6,col);if(turn<tapes[i].length){let a=turn*.18;edge(x-6*cos(a),37-sin(a)*6,x+6*cos(a),37+sin(a)*6,ink,2)}}}
+ for(let i=0;i<L.tapes;i++){let x=738+32*i;ring(x,37,9.5,paper,1.8);if(i<tapes.length){let col=L.film?printInks[i]:['#9ee3d6','#f2f1e4','#f2b49a'][i];disk(x,37,6,col);if(turn<tapes[i].length){let a=turn*.18;edge(x-6*cos(a),37-sin(a)*6,x+6*cos(a),37+sin(a)*6,ink,2)}}}
  txt(cap,847,43,17,paper,600,'center');edge(907,21,907,53,'#dfe3d987');txt('C   Help',981,43,17,paper,700,'center');audioMark();
  let bottom=touch?553:564;
  square(0,bottom,W,648-bottom,'#172a2b');square(0,bottom,W,3,p[9]);
  if(!touch){
  txt(guide(),42,bottom+34,21,noticeLeft>0?sun:paper,600,'left','Arial',-.15);
- txt('← →   Walk         Space   Jump         E   Record & rewind         R   Retry         Q   Undo take         H   Hint',44,bottom+63,16,'#bbcbc0',500);
- txt('REPEATS',1111,bottom+59,15,paper,800,'right','Arial',2)
- }else{square(0,500,W,57,'#14292de9');txt(guide().replace(' E ',' Record ').replace(' E.',' Record.').replace(' Q.',' Undo.'),576,534,20,paper,600,'center')}
+ txt(L.film?'← →   Walk         Space   Jump         E   Print & rewind          R   Retry         Q   Erase print         H   Hint':'← →   Walk         Space   Jump         E   Record & rewind         R   Retry         Q   Undo take         H   Hint',44,bottom+63,16,'#bbcbc0',500);
+ txt(review?'<  >   STEP':'REPEATS',1111,bottom+59,15,paper,800,'right','Arial',2)
+ }else{square(0,500,W,57,'#14292de9');txt(guide().replace(/\bE\b/g,L.film?'Print':'Record').replace(/\bQ\b/g,'Undo'),576,534,20,paper,600,'center')}
 }
 function drawPlay(){
  ctx.drawImage(scene,0,0,W,H);flock();placeMotion();gutter();ctx.drawImage(slabs,0,0,W,H);schoolBell(...L.exit);switchyard();
- for(let i=0;i<tapes.length;i++){
+ if(L.shift){
+  let x=572,y=410,at=player.x+L.shift;
+  if(tapes.length<2){
+   let target=abs(at-x)<=26||abs(at-764)<32;
+   ctx.save();ctx.setLineDash([6,8]);edge(player.x,player.y-28,at,player.y-28,'#faf1ceab',2);ctx.restore();
+   figure({...snapshot(player),x:at},tapes.length,.58);
+   if(target&&player.solid){square(at-41,player.y-134,82,28,ink);txt(touch?'Record':'E   CUT',at,player.y-114,16,sun,800,'center')}
+  }
+  ring(x,y,24,'#f8eabd',2);edge(x-30,y,x+30,y,paper,2);
+  square(37,91,188,32,ink);txt('+ 360     /    RELAY',51,113,16,paper,700,'left','Arial',1)
+ }
+ if(L.backwards){
+  square(37,91,218,32,ink);txt(!tapes.length?'I    /   FORWARD':water?'II   /   RETURN TRIP':'II    /   REVERSE',53,113,16,paper,700,'left','Arial',1.4);
+  if(!water){edge(296,489,686,489,'#fae2ad',2);for(let x=307;x<680;x+=40)shape('#fff1b7',x,484,x+8,489,x,494)}
+ }
+ if(L.crossing)nightCrossing();
+ if(!L.film&&!L.crossing&&!L.shift&&phase==='play'&&whirr<=0&&cue(player)){
+  let x=clamp(player.x,48,W-48),y=player.y-135;
+  square(x-43,y,86,26,ink);txt(touch?'Record':'E   CUT',x,y+18,15,sun,800,'center')
+ }
+ if(L.film)drawPrints();
+ else for(let i=0;i<tapes.length;i++){
   let s=sample(tapes[i]);
   if(s.move&&turn<tapes[i].length-1&&turn>5)figure(sample(tapes[i],turn-5),i,.23);
   figure(s,i);if((level===2||level>=4)&&s.solid){let y=s.y-HEIGHT;edge(s.x-18,y,s.x+18,y,'#b6f9e3',2)}
  }
- if(water)tide();
+ if(water){tide();if(L.crossing)sunkenFerry()}
+ if(review)paperGhosts();
  if(phase!=='next')figure(player,-1,resetDelay>0?resetDelay*1.2:1);
  if((age<3.1||!live)&&!resetDelay&&!phase.startsWith('next')){
   let x=player.x,y=player.y-71+sin(wall*5)*3;shape(sun,x-7,y-9,x+7,y-9,x,y);edge(x-7,y-9,x+7,y-9,ink,1)
  }
  for(let o of inkdrops)square(o.x,o.y,o.r,o.r,o.col);
  rewindPicture();caption();
- if(phase==='next'){let f=clamp((age-.37)*1.8,0,1);fade('#f9efce',f*.96);if(f>.62){txt('END OF PART  '+L.code,576,315,24,ink,700,'center','Arial',3);txt('Schools Service',576,354,24,ink,500,'center')}}
+ if(phase==='next'){let f=clamp((age-.37)*1.8,0,1);fade('#f9efce',f*.96);if(f>.62&&L.film){
+  txt('SCHOOLS SERVICE    /    '+L.code,576,286,15,ink,700,'center','Arial',2);
+  txt(['The stairs were removed in 1974.','The line closed the following June.','There was only one child in the photograph.','The missing frames were never found.','Both lamps came on in the empty flat.'][level-6],576,348,34,ink,500,'center','Georgia,serif')
+ }else if(f>.62){txt('END OF PART  '+L.code,576,315,24,ink,700,'center','Arial',3);txt('Schools Service',576,354,24,ink,500,'center')}}
 }
 function dial(x,y,r,colour=paper){
  ctx.save();ctx.translate(x,y);
@@ -654,25 +1204,35 @@ function title(){
  txt('An exercise in being in two places',59,329,26,paper,400,'left','Georgia,serif');
  txt('at once.',59,363,26,paper,400,'left','Georgia,serif');
  let rows=savedLevel?['Continue  /  Part '+(read('outside')==='1'?'07':levels[savedLevel].code),'From the beginning']:['Begin programme'];
- rows.forEach((s,i)=>{let selected=opening===(savedLevel?1-i:0),y=440+i*54;
-  if(selected){disk(75,y-8,16,'#efb948');shape(ink,71,y-15,71,y-1,82,y-8)}else ring(75,y-8,14,'#e2cb98',2);
-  txt(s,107,y,26,selected?'#ffd36c':'#d5d9bb',700,'left','Arial',-.8)});
+ rows.forEach((s,i)=>{let selected=opening===(savedLevel?1-i:0),y=418+i*43;
+  if(selected){disk(75,y-8,15,'#efb948');shape(ink,71,y-15,71,y-1,82,y-8)}else ring(75,y-8,14,'#e2cb98',2);
+  txt(s,107,y,25,selected?'#ffd36c':'#d5d9bb',700,'left','Arial',-.8)});
+ let ny=savedLevel?481:454;
+ square(56,ny,473,79,opening===2?'#f0c458':'#274f48');square(56,ny,7,79,'#ee7443');
+ let cc=opening===2?ink:paper;
+ txt('2   /   Afterimage',79,ny+32,25,cc,700,'left','Arial',-.6);
+ txt('Five parts. Turn jumps into solid film.',79,ny+60,19,cc,400,'left','Georgia,serif');
+ txt(extraLevel?'CONTINUE   A'+(extraLevel+1):extraDone?'REPLAY':'NEW  SERVICE',509,ny+29,13,opening===2?ink:'#ffcc7e',800,'right','Arial',1);
  txt(touch?'Touch to begin':'Enter  /  Click to begin',59,592,17,'#afc1b4',500);
  txt('M   Sound '+(muted?'off':'on'),535,592,17,'#afc1b4',500,'right');
  square(1058,16,63,45,'#172e2ccc');audioMark();
- txt('RELAY HILL',659,594,15,'#eedfc4',600,'left','Arial',2.2);txt('COLOUR',1096,594,15,'#eedfc4',600,'right','Arial',2.2);
+ txt('RELAY HILL    /    + 3B   4B   5B',659,594,15,'#eedfc4',600,'left','Arial',2.2);txt('COLOUR',1096,594,15,'#eedfc4',600,'right','Arial',2.2);
 }
 function help(){
  fade('#102024',.69);square(218,74,716,500,'#eee5c9');square(218,74,14,500,'#e28d41');txt(debug?'Transmission control':'Notes for pupils',273,141,42,ink,800,'left','Arial',-1.8);
  const lines=[['←  →  or  A  D','Walk. Jump with Space, W or ↑.'],['E','Record this walk and start again.'],['','It starts when you move and stays at the end.'],['R','Retry your walk without losing recordings.'],['Q  or  ⌫','Undo the last recording.'],['M','Switch the sound on or off.']];
+ if(L.film&&savedPhase==='play')lines.splice(1,2,['E','Cut even in mid-air. Print a solid path.'],['',L.mirror?'Your prints come out back to front.':'Walk up a print. Jump again from the top.']);
  if(savedPhase==='outside')lines.splice(0,5,['←  →  or  A  D','Walk alongside the child.'],['R','Restart this transmission.']);
+ if(savedPhase!=='outside')lines[4]=[touch?'Undo / Recut':'Q  /  X','Erase / reopen last take before you move.'];
+ if(savedPhase!=='outside')lines[5]=[touch?'Review':'Hold Z',touch?'Drag the film to rewind. Move to resume.':'Rewind. Move to resume or E to cut.'];
  lines.forEach(([a,b],i)=>{txt(a,276,188+30*i,18,ink,700);txt(b,425,188+30*i,18,ink,400)});
- txt(debug?'SKIP TO PART  /  1–6': 'RESTART A PART',276,383,14,ink,800,'left','Arial',2);
- for(let i=0;i<6;i++){let x=346+i*91;disk(x,430,23,i===aim?red:debug||i<=unlocked?ink:'#cabfa4');txt(levels[i].code,x,437,19,paper,700,'center')}
- txt(debug?'Frame '+turn+'     •     '+savedPhase+'     •     Gate '+Math.round(open*100)+'%':'H   Hint         Tab   Chapter control         P   Save frame + state',276,483,16,ink,600);
+ txt(debug?'ALL PARTS   /   ← → + ENTER': 'RESTART A PART',268,381,14,ink,800,'left','Arial',1.8);txt('AFTERIMAGE',694,381,14,'#645488',800,'left','Arial',2);
+ chapters.forEach((i,j)=>{let x=272+j*47;disk(x,424,21,i===aim?red:canPlay(i)?levels[i].film?'#645488':ink:'#d3c9af');txt(levels[i].code,x,430,17,canPlay(i)?paper:'#756d58',700,'center')});if(!debug)txt(levels[aim].name,659,381,15,ink,700,'right');
+ txt(debug?'Frame '+turn+'     •     '+savedPhase+'     •     Gate '+Math.round(open*100)+'%':'H   Hint      M   Sound      Tab   Chapters      P   Save frame + state',276,483,16,ink,600);
  txt('T   Title',274,522,18,ink,700);txt(touch?'Tap outside to resume':'← →  Select   /   Enter  Restart   /   Esc  Resume',881,522,16,ink,600,'right')
 }
 function end(){
+ if(negativeFinish){printEnd();return}
  ctx.drawImage(scene,0,0,W,H);fade('#162829',.45);flock();
  square(0,490,W,168,ink);square(0,489,W,5,paper);
  for(let j=0;j<7;j++){
@@ -694,7 +1254,7 @@ function preserveWalk(){
  store('walks',JSON.stringify(classReel))
 }
 function startOutside(){
- phase='outside';app.classList.add('after');age=0;live=false;held.clear();resetDelay=0;whirr=.66;audio();hiss(.8,.91,424);tone(410,.92,.16,'triangle',0,53);tapes=[];padOn=[false];open=0;pulse=[];inkdrops=[];water=false;
+ negativeFinish=false;level=5;phase='outside';app.classList.add('after');age=0;live=false;held.clear();resetDelay=0;whirr=.66;audio();hiss(.8,.91,424);tone(410,.92,.16,'triangle',0,53);tapes=[];masters=[];padOn=[false];open=0;pulse=[];inkdrops=[];water=false;
  store('outside',1);
  const first=estate(418,0);
  scene=paint(image(),()=>{ctx.filter='grayscale(100%) contrast(119%)';ctx.drawImage(first,0,0,W,H);ctx.filter='none';fade('#07242f',.68);let g=ctx.createLinearGradient(0,0,0,406);g.addColorStop(0,'#091520');g.addColorStop(1,'#0e212f00');square(0,0,W,436,g);disk(533,194,44,'#dde3cb');disk(529,190,43,'#23393b');
@@ -798,7 +1358,24 @@ function draw(){
  if(phase==='title')title();else if(phase==='outside')outside();else if(phase==='intercept')interception();else if(phase==='end')end();else{if(phase==='help'&&savedPhase==='outside')outside();else if(phase==='help'&&savedPhase==='title')title();else drawPlay();if(phase==='help')help()}
  texture()
 }
-let lag=0;
+// The simulation and all collision coordinates remain 1152 × 648 on resize.
+let lag=0,resizeJob;
+addEventListener('resize',()=>{
+ clearTimeout(resizeJob);
+ resizeJob=setTimeout(()=>{
+  let next=physical()<=1.02?1:1.5;
+  if(K===next)return;
+  K=next;screen.width=W*K;screen.height=H*K;
+  sprites.clear();stripCache=new WeakMap();
+  const active=phase==='help'?savedPhase:phase;
+  if(active==='title'){scene=estate(612,0,true);return}
+  if(active==='play'||active==='next'){
+   scene=estate(418+91*level,L.set??level);
+   if(L.film)scene=darkroom(scene);
+   slabs=concrete()
+  }
+ },140)
+});
 function frame(now){
  let dt=Math.min(.09,(now-lastTick)*.001);if(lastTick===0)dt=0;lastTick=now;wall+=dt;
  if(!document.hidden){update(dt);lag+=dt;while(lag>=DT){sim();lag-=DT}music();draw()}

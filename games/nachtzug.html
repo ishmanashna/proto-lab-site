@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>NACHTZUG • The Last Train to Dawn</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>NACHTZUG • The Last Tram</title>
 <style>
 :root {color-scheme:dark} * {box-sizing:border-box} html,body {width:100%;height:100%;margin:0;overflow:hidden;background:#0e0b0c} body {display:grid;place-items:center;user-select:none;touch-action:none} canvas {display:block;width:min(100vw,177.778vh);height:min(56.25vw,100vh);touch-action:none;outline:none;cursor:pointer;-webkit-tap-highlight-color:transparent}#turn {display:none;color:#f8dfaa;text-align:center;position:absolute;top:15vh;font:italic 18px Georgia} @media (orientation:portrait){#turn {display:block}} </style></head>
-<body><div id="turn">Turn your screen sideways to drive.</div><canvas tabindex="0" width="1280" height="720" aria-label="Nachtzug. Press Enter to start. A and D choose tracks. Hold Space to brake for passengers. Escape pauses. M mutes."></canvas>
+<body><div id="turn">Turn your screen sideways to drive.</div><canvas tabindex="0" width="1280" height="720" aria-label="Nachtzug. Press Enter for timed rescue, S for Shelter Line or N for Night Shift. Left and right change the timetable at briefing. A and D choose tracks. Hold Space to brake for passengers. Escape pauses. M mutes."></canvas>
 <script>
 'use strict';
 // A picture in three reels — all scenery, lettering and sound are made here.
@@ -27,8 +27,19 @@ const type={N:[[1,95,5,4,19,0,44,55,43,-2,58,4,56,96,44,99,16,40,20,100]],A:[[-3
 function lettering(s,x,y,w,h,col,rot=0){begin(x,y,rot,w/(s.length*66-6),h/100);for(let i=0;i<s.length;i++){const shapes=type[s[i]];if(!shapes)continue;let r=hash(919+i);begin(i*66,4*r-1,r*.07-.036,1,1.04-.08*r);c.beginPath();for(let shape of shapes){c.moveTo(shape[0],shape[1]);for(let k=2;k<shape.length;k+=2)c.lineTo(shape[k],shape[k+1]);c.closePath()}c.fillStyle=col;c.fill('evenodd');end()}end()}
 // Print stock and wood grain, drawn once.
 function layer(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;return a}
-const noise=layer(640,360),vign=layer(W,H);{let a=noise.getContext('2d'),d=a.createImageData(640,360);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=rand()>.42?9:241;d.data[i+3]=floor(rand()*21)}a.putImageData(d,0,0);a=vign.getContext('2d');const g=a.createRadialGradient(640,350,240,640,350,758);g.addColorStop(0,'rgba(9,7,9,0)');g.addColorStop(.8,'rgba(12,7,8,.14)');g.addColorStop(1,'rgba(5,1,2,.56)');a.fillStyle=g;a.fillRect(0,0,W,H)}
-function print(){c.drawImage(noise,-(frame%7)*4,-(frame%5)*7,1320,756);c.drawImage(vign,0,0);if(frame%29===2)rect('#fff7d41c',hash(frame)*1250,0,1.5,720);for(let i=0;i<16;i++)ell(i%3?'#1b140c55':'#f9e4ad55',hash(frame*21+i)*W,hash(frame*19+i)*H,1.7*hash(i),1.2*hash(i+1));}
+// Enlarge and develop grain into the falloff once. Small gate weave now
+// needs just one unscaled blit, not a resample and two translucent frames.
+const stock=layer(1292,732);
+{
+ const raw=layer(640,360),a=raw.getContext('2d'),d=a.createImageData(640,360);
+ for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=rand()>.42?9:241;d.data[i+3]=floor(rand()*21)}
+ a.putImageData(d,0,0);
+ const out=stock.getContext('2d'),g=out.createRadialGradient(646,356,240,646,356,758);
+ out.drawImage(raw,0,0,1292,732);
+ g.addColorStop(0,'rgba(9,7,9,0)');g.addColorStop(.8,'rgba(12,7,8,.14)');g.addColorStop(1,'rgba(5,1,2,.56)');
+ out.fillStyle=g;out.fillRect(0,0,1292,732);
+}
+function print(){c.drawImage(stock,-(frame%7)*2,-(frame%5)*3);if(frame%29===2)rect('#fff7d41c',hash(frame)*1250,0,1.5,720);for(let i=0;i<16;i++)ell(i%3?'#1b140c55':'#f9e4ad55',hash(frame*21+i)*W,hash(frame*19+i)*H,1.7*hash(i),1.2*hash(i+1));}
 // A silent film pit band. Schedule the piano on the rail pulse rather than a separate music clock.
 let ac,bus,beat=0,nextNote=0,noiseBuffer;
 function sound(){if(!ac)try{ac=new (window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.gain.value=mute?0:.46;bus.connect(ac.destination);noiseBuffer=ac.createBuffer(1,ac.sampleRate*.65,ac.sampleRate);let q=noiseBuffer.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}catch(e){}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
@@ -38,15 +49,95 @@ function bell(f=650,d=0){tone(f,1.2,.22,'sine',d);tone(f*2.7,.58,.055,'sine',d);
 function whistle(){tone(390,1.5,.1,'triangle',0,445);tone(499,1.2,.07,'triangle',.04,550);hiss(1900,.56,.11)}
 function music(dt){nextNote-=dt;if(nextNote>0)return;nextNote+=.32-speed*.00105;let k=beat++%32,base=[0,5,-2,-1][k>>3]+[0,-5,2][act],note=n=>55*pow(2,(n+base)/12);if(k%2===0){tone(note(k%8===4?7:0),.66,.25);tone(note((k%8===4?7:0)+12),.41,.12);hiss(470,.18,.1)}else{tone(note(15),.3,.084);tone(note(19),.38,.081);tone(note(24),.32,.05)}if(k%4===0||k>=24||act>0)tone(note([27,31,34,36,35,34,31,27,29,31,32,36,39,38,36,35,34,29,26,27,30,34,38,34,32,31,27,24,23,26,31,35][k]),.58,.11);}
 // Track plan. 1/2 = travellers, -1 = barrier, 3 = express, 0 = empty.
-const NEED=12, LIMIT=78, CHARGE=3;
+// Timetables are authored in groups of seven. A sign of 3 always means +3 seconds.
+const lines=[
+ {name:'Daybreak', record:'nachtzug-best', need:12, seconds:78, detail:['Save twelve. Beat the dawn.','Brake at 55 or less.'], reels:['THE SLEEPWALKERS','IRON CITY','THE MOUTH OF DAWN']},
+ {name:'Lamplighter', record:'nachtzug-lamp', need:30, seconds:74, detail:['Take +3 to light the arc lamp.','Double riders for two forks.'],
+  reels:['THE WICK','THE BLAST FURNACE','THE LAST LIGHT'], rule:'lamp', roads:[-1,0,1],
+  calls:[ [1,3],[2,-1],[1,1],[2,3],[1,-1],[2,0],[1,3],
+          [2,1],[1,3],[2,-1],[1,2],[0,3],[2,1],[2,-1],
+          [2,3],[2,-1],[1,2],[1,3],[1,-1],[2,1],[2,-1] ],
+  twists:[9,13,16,19], gaps:[434,326,308,375,350,312,338,416,350,327,326,320,359,338,417,363,350,320,360,338,312]},
+ {name:'Last Ferry', record:'nachtzug-ferry', need:18, seconds:72, detail:['Two manual stops in a row: +2s.','Splits break the pair. Signs swap!'],
+  reels:['THE DEPARTURE','THE BROKEN BRIDGE','HIGH WATER'], rule:'ferry', roads:[1,-1,1],
+  calls:[ [1,0],[1,3],[2,1],[2,-1],[1,3],[1,2],[1,-1],
+          [2,3],[1,-1],[2,1],[1,3],[1,-1],[2,-1],[2,1],
+          [2,-1],[1,3],[2,1],[2,3],[1,-1],[1,2],[2,-1] ],
+  twists:[2,5,7,9,10,12,14,15,16,18,19,20], gaps:[425,307,374,329,309,340,315,408,316,348,339,331,310,360,425,318,336,356,312,327,326]}
+];
+let NEED=12,LIMIT=78,CHARGE=3,line=0,edition=0,lamp=0,pair=0,rewards=0,routeRecord=0;
+function readRecord(key){try{return +localStorage.getItem(key)||0}catch{return 0}}
+function openLine(which){
+ sound();line=edition=0;rescue=which==='shelter';shift=which==='night';mode=shift?'extra':'help';
+}
+function timetable(step){
+ if(rescue)edition=1-edition;else line=(line+step+lines.length)%lines.length;
+ tone(step<0?292:391,.15,.13);
+}
+function getGoal(){return !shift&&!rescue?lines[line]:lines[0]}
+function routeName(){return rescue?services[edition].name:shift?'Night Shift':lines[line].name}
+function routeRecordKey(){return rescue?services[edition].key:getGoal().record}
+function tide(id){return ['','lamp','ferry',''][floor(id/7)%4]}
+function nextReward(q){
+ const lampOn=q?.rule==='lamp'&&lamp>0;
+ return lampOn?2:1;
+}
+// 3 = express, 4/5 = shelter gates. Only the buried lines have a
+// three-person platform; keep the two kinds of "three" distinct.
+const TRIO=6, waitingCount=k=>k===TRIO?3:(k===1||k===2?k:0);
+function arcadeCount(k,q){return waitingCount(k)*nextReward(q)}
+// Same number of forks and same distances whichever way the tram goes.
+// For each district: the street junction, two alternate signs, and whether
+// each platform changes sides. Mirror the passage from the run seed, without
+// consuming any of the street's random sequence. G can diverge and rejoin.
+const tunnels=[
+ [[4, [TRIO,1], [TRIO,3,true]], [10,[TRIO,3,true],[2,TRIO]], [17,[2,TRIO,true],[TRIO,2,true]]],
+ [[4, [TRIO,3], [TRIO,2,true]], [9,[3,2,true],[1,TRIO,true]], [18,[3,TRIO,true],[TRIO,2,true]]],
+ [[5, [TRIO,1], [2,TRIO,true]], [11,[2,TRIO,true],[TRIO,3]], [18,[TRIO,2,true],[TRIO,1,true]]]
+];
+const tunnelNames=['THE CATACOMBS','THE ENGINE ROOM','THE BLIND CHAPEL'];
+const goldStart=68,goldEnd=39;
+let passages=[],belowSaved=0;
+function layJunctions(){
+ tunnels[line].forEach(([stop,a,b],district)=>{
+   let gate=forks[stop-1];
+   gate.passage=district+1;
+   gate.below=[a,b].map(([l,r,twist=false],slot)=>{
+     if(hash(seed+district*149+slot*77)<.5)[l,r]=[r,l];
+     return {l,r,twist,road:0,rule:gate.rule,tunnel:district+1,part:slot+1};
+   });
+ });
+}
+function gold(gap){return gap>=goldEnd&&gap<=goldStart}
+function canSeeBelow(q){
+ return q.passage&&!doubled&&waitingCount(currentSide()<0?q.l:q.r)&&
+  (braking?gold(q.pull):q.d-dist>=goldEnd);
+}
+function openPassage(q){
+ const route={id:q.passage,stop:G+1,saved:0};
+ passages.push(route);
+ q.entered=true;
+ for(let i=0;i<2;i++)Object.assign(forks[G+i+1],q.below[i]);
+ tone(147,.8,.24,'triangle',0,73);bell(329,.14);bell(246,.28);
+}
+function reelName(){
+ return shift?(tide(G)==='lamp'?'LAMPLIGHTER   /   +3 LIGHTS THE LAMP':tide(G)==='ferry'?'FERRY   /   PAIR STOPS FOR +2s':stages[act]):getGoal().reels[act];
+}
+
 let shift=false,shiftBest=0,topSpeed=105,slip=0,countdown=0;
 try{shiftBest=+localStorage.getItem('nachtzug-shift')||0}catch(e){}
-function setShift(){if(mode!=='end'||finish<.42)return;shift=!shift;if(shift)mode='extra';else start(false)}
+function setShift(){if(mode!=='end'||finish<.42)return;shift=!shift;if(shift)mode='extra';else{line=0;start(false)}}
 function moreTrack(){
  let a=[[2,-1],[1,3],[2,1],[1,-1],[2,3],[2,0],[1,3],[1,-1],[1,2],[2,-1],[2,3]],z=forks.length?forks.at(-1).d:85;
  for(let i=0;i<9;i++){let id=forks.length,q=id<3?[[1,-1],[2,0],[1,3]][id]:a[floor(rand()*a.length)].slice();if(rand()<.52)q.reverse();
  z+=id?(315+rand()*36):393;let twist=id>=3&&id%5!==1&&rand()<min(.24+id*.015,.64);if(id===3)twist=true;
- forks.push({d:z,l:q[0],r:q[1],chosen:0,done:false,id,twist,changed:false})}
+ // Block one keeps the original learning curve. Later shifts visit both special timetables.
+ const rule=tide(id), slot=id%7;
+ if(rule){const route=lines[rule==='lamp'?1:2],pos=7*(floor(id/28)%3)+slot;
+   q=route.calls[pos].slice();if(rand()<.5)q.reverse();
+   twist=route.twists.includes(pos)||twist;
+ }
+ forks.push({d:z,l:q[0],r:q[1],chosen:0,done:false,id,twist,changed:false,rule,road:rule==='lamp'?-1:rule==='ferry'?1:0})}
 }
 function rightTime(){return 90+max(0,(topSpeed-105)*1.21)}
 function nightFare(){return max(1.42,2.52-max(0,G-7)*.034)}
@@ -63,28 +154,103 @@ function boarded(n,q){if(shift)left=min(26,left+n*nightFare());paid=n;boardingSi
 let forks=[],G=0,dist=0,speed=0,left=0,total=0,riders=0,stops=0,strikes=0,miss=0,selector=-1,braking=false,track=0,roll=0,
  message='',msgLife=0,msgColor=milk,clatter=0,bump=0,burst=0,pickup=0,banner=0,reason='',newBest=false,elapsed=0,wait=0,finish=0,run=0;
 const stages=['THE SLEEPWALKERS','IRON CITY','THE MOUTH OF DAWN'];
-function plan(){randomState=seed;forks=[];let d=60;if(shift){moreTrack();moreTrack();total=Infinity;return}
+function plan(){randomState=seed;forks=[];let d=60;if(rescue){routePlan();return}if(shift){moreTrack();moreTrack();total=Infinity;return}
+if(line){
+ const route=lines[line];
+ route.calls.forEach(([l,r],id)=>{
+  if(id&&rand()<.5)[l,r]=[r,l];
+  d+=route.gaps[id];
+  forks.push({d,l,r,chosen:0,done:false,id,twist:route.twists.includes(id),changed:false,road:route.roads[floor(id/7)],rule:route.rule});
+ });
+ total=d+240;return;
+}
 const pattern=[[1,0],[1,-1],[2,0],[1,3],[2,-1],[0,-1],[1,3], [2,0],[1,-1],[2,3],[1,-1],[0,3],[2,1],[1,-1], [1,3],[2,-1],[2,3],[1,-1],[2,0],[1,3],[2,-1]];
 for(let i=0;i<pattern.length;i++){let p=pattern[i].slice();if(i===1||i>1&&rand()>.5)p.reverse();d+=(i===0?410:i===7||i===14?416:306+rand()*55);forks.push({d,l:p[0],r:p[1],chosen:0,done:false,id:i})}total=d+240}
-function start(isShift=false,isPractice=false){practice=isPractice;panel='';sound();shift=isShift;slip=0;run++;seed=run===1?73:(Math.random()*1e8)|0;plan();G=dist=riders=stops=strikes=miss=bump=pickup=track=roll=burst=finish=beat=elapsed=wait=0;selector=-1;speed=82;left=shift?18:LIMIT;topSpeed=shift?110:105;act=0;mode='run';message='';msgLife=0;braking=false;nextNote=.28;banner=0;clatter=4;reason='';newBest=false;combo=dble=flash=paid=bal=chimeReady=dCount=0;doubled=false;whistle()}
+// A second take reuses the precise seed and options. Record at the gates,
+ // not on the animation clock: two drivers may reach a gate at different times.
+let ghostRun=null;
+function secondTake(){
+ if(mode!=='end'||rescue||shift||practice||finish<.42||!G)return;
+ const baseline={seed,count:riders,times:forks.slice(0,G).map(q=>q.splitTime)};
+ start(false,false,false,baseline);
+}
+function start(isShift=false,isPractice=false,isRescue=false,previous=null){rescue=isRescue;car=[];manifest=[];lost=rescued=departed=0;seats=5;retract=doorPause=0;CHARGE=rescue?RESCUE_CHARGE:3;practice=isPractice;panel='';sound();shift=isShift;slip=0;
+ if(shift||rescue)line=0;
+ shelterStops=services[edition].stops;landings=services[edition].docks;
+ NEED=getGoal().need;LIMIT=getGoal().seconds;
+ lamp=pair=rewards=0;
+ routeRecord=readRecord(routeRecordKey());if(rescue)shelterBest=routeRecord;
+ run++;ghostRun=previous;seed=previous?previous.seed:run===1?73:(Math.random()*1e8)|0;plan();
+ passages=[];belowSaved=0;if(!shift&&!rescue)layJunctions();
+ G=dist=riders=stops=strikes=miss=bump=pickup=track=roll=burst=finish=beat=elapsed=wait=0;selector=-1;speed=82;left=shift?18:LIMIT;topSpeed=shift?110:105;act=0;mode='run';message='';msgLife=0;braking=false;nextNote=.28;banner=0;clatter=4;reason='';newBest=false;combo=dble=flash=paid=bal=chimeReady=dCount=0;doubled=false;whistle()}
 function poke(s,col=milk,d=1.32){message=s;msgColor=col;msgLife=d}
-function ending(why){if(shift&&!practice){newBest=riders>shiftBest;shiftBest=max(riders,shiftBest);try{localStorage.setItem('nachtzug-shift',shiftBest)}catch(e){}}mode='end';reason=why;finish=0;braking=false;if(!why){if(!practice){newBest=riders>best;best=max(best,riders);try{localStorage.setItem('nachtzug-best',best)}catch(e){}}[220,261.63,329.63,440,523.26,659.26,880].forEach((n,i)=>bell(n,.12*i))}else{[131,116,98,87,82,65].forEach((n,i)=>tone(n,1.2,.37,'triangle',i*.17));hiss(330,.55,.44)}}
+function ending(why){if(rescue&&!practice){shelterBest=max(shelterBest,rescued);try{localStorage.setItem(routeRecordKey(),shelterBest)}catch(e){}}if(shift&&!practice){newBest=riders>shiftBest;shiftBest=max(riders,shiftBest);try{localStorage.setItem('nachtzug-shift',shiftBest)}catch(e){}}mode='end';reason=why;finish=0;braking=false;if(!why){if(!practice&&!rescue){newBest=riders>routeRecord;routeRecord=max(routeRecord,riders);if(!line)best=routeRecord;try{localStorage.setItem(routeRecordKey(),routeRecord)}catch(e){}}[220,261.63,329.63,440,523.26,659.26,880].forEach((n,i)=>bell(n,.12*i))}else{[131,116,98,87,82,65].forEach((n,i)=>tone(n,1.2,.37,'triangle',i*.17));hiss(330,.55,.44)}}
 function currentSide(){return forks[G]?.chosen||selector}
 function choose(dir){if(mode!=='run')return;let j=forks[G];if(!j||j.chosen||doubled)return;if(selector!==dir){selector=dir;hiss(1150,.15,.4);tone(162,.17,.16,'triangle',0,75);tone(220,.15,.08,'triangle',.055,90)}}
-function brake(on){if(on&&!braking&&mode==='run'){hiss(1800,.57,.45);tone(750,.46,.045,'triangle',0,345)}braking=on}
-function cross(q){let which=q.chosen<0?q.l:q.r;q.done=true;if(doubled){let n=(q.l>0&&q.l<3?q.l:0)+(q.r>0&&q.r<3?q.r:0);let extra=q.l===3||q.r===3?3:0;left+=extra;doubled=false;dble=1;flash=.72;if(n)boarded(n,q);if(extra)burst=1;poke((n?'+'+n+(n===1?' SOUL':' SOULS'):'')+(extra?(n?'   /   ':'')+'+3 SEC':'')||'THROUGH THE BARRIER',milk)}else if(which===-1){strikes++;bump=1;if(!practice)left-=6;speed=35;hiss(418,.63,.94);hiss(2000,.36,.83,.09);tone(150,.72,.5,'sawtooth',0,26);poke('BARRIER!   −6 SEC',scarlet)}else if(which===3){left+=3;burst=1;poke('EXPRESS   +3 SEC',milk);[312,417,624].forEach((n,i)=>tone(n,.54,.18,'triangle',.1*i))}else if(which>0){if(speed<=55.01){stops++;boarded(which,q);if(combo<CHARGE && ++combo===CHARGE){chimeReady=4;bell(1000,.26)}poke(riders>=NEED&&riders-which<NEED?'TWELVE ABOARD!   REACH DAWN':`+${which}  ${which===1?'SOUL':'SOULS'} ON BOARD`)}else{miss+=which;poke('TOO FAST!    BRAKE TO 55',scarlet);tone(303,.4,.18,'triangle',0,120)}}else{if(G<3)poke('EMPTY TRACK',milk)}
-if(shift){left=min(left,26);if(pickup>0)poke('+'+paid+' SOUL'+(paid===1?'':'S')+'   /   +'+(paid*nightFare()+(q.l===3||q.r===3?(!doubled&&dble===1?3:0):0)).toFixed(1)+' SEC');G++;if(forks.length-G<5)moreTrack();topSpeed=min(147,110+floor(G/4)*4);if(G%7===0){act=(act+1)%3;banner=2.65;whistle()}return}
-G++;if(G===7||G===14){act=G/7;banner=2.65;whistle()}}
-function tick(dt){if(panel)return;if(mode==='pause'||mode==='help'||mode==='extra')return;t+=dt;frame=floor(t*16);if(mode==='end'){finish+=dt;return}if(mode!=='run')return;
-let q=forks[G];elapsed+=dt;if(!practice)left-=dt;bump=max(0,bump-dt*1.65);msgLife-=dt;burst=max(0,burst-dt*.72);pickup=max(0,pickup-dt*1.4);banner-=dt;music(dt);dble=doubled?min(1,dble+dt*2):max(0,dble-dt*.91);flash=max(0,flash-dt*1.94);bal=max(0,bal-dt*.91);chimeReady-=dt;
+function brake(on){if(on&&!braking&&mode==='run'){
+ const q=forks[G];
+ if(q?.passage&&!doubled){
+  q.pull=q.d-dist;
+  if(gold(q.pull)&&waitingCount(currentSide()<0?q.l:q.r))bell(987);
+ }
+ hiss(1800,.57,.45);tone(750,.46,.045,'triangle',0,345)
+}braking=on}
+function cross(q){
+ if(rescue){rescueCross(q);return}
+ const kind=q.chosen<0?q.l:q.r, both=doubled, express=both?(q.l===3||q.r===3):kind===3;
+ const potential=both?arcadeCount(q.l,q)+arcadeCount(q.r,q):arcadeCount(kind,q);
+ const n=both||speed<=55.01?potential:0;
+ const winPair=q.rule==='ferry'&&!both&&n&&pair;
+ const bonus=(express?3:0)+(winPair?2:0);
+ const extra=shift?min(26-left,n*nightFare()+bonus):bonus;
+ if(q.rule==='lamp'){if(lamp&&n)rewards+=n/2;lamp=express?2:max(0,lamp-1)}
+ else lamp=0;
+ pair=q.rule==='ferry'&&!both&&n&&!pair?1:0;
+ if(winPair)rewards+=2;
+ q.done=true;q.boarded=n;q.split=both;q.express=express;q.paired=!!winPair;
+ if(q.passage&&n&&!both&&braking&&gold(q.pull))openPassage(q);
+ if(q.tunnel){passages.at(-1).saved+=n;belowSaved+=n}
+ if(both){doubled=false;dble=1;flash=.72}
+ if(n){
+  boarded(n,q);
+  if(!both){stops++;if(combo<CHARGE && ++combo===CHARGE){chimeReady=4;bell(1000,.26)}}
+ }
+ if(bonus){left+=bonus;burst=1;[312,417,624].forEach((f,i)=>tone(f,.54,.18,'triangle',.1*i))}
+ if(shift)left=min(left,26);
+ if(!both&&kind===-1){
+  strikes++;bump=1;if(!practice)left-=6;speed=35;hiss(418,.63,.94);hiss(2000,.36,.83,.09);tone(150,.72,.5,'sawtooth',0,26);poke(practice?'BARRIER!':'BARRIER!   −6 SEC',scarlet)
+ }else if(!n&&potential){
+  miss+=potential;poke('TOO FAST!    BRAKE TO 55',scarlet);tone(303,.4,.18,'triangle',0,120)
+ }else if(n||extra){
+  let s=n?'+'+n+(n===1?' SOUL':' SOULS'):q.rule==='lamp'?'LAMP LIT':'EXPRESS';
+  if(winPair)s+='   /   PAIR';
+  if(extra&&!practice)s+='   /   +'+(shift?extra.toFixed(1):extra)+' SEC';
+  if(!shift&&riders>=NEED&&riders-n<NEED&&!bonus)s=NEED+' ABOARD!   REACH DAWN';
+  if(q.entered)s='+'+n+'   /   '+tunnelNames[q.passage-1];
+  else if(q.passage&&!both&&n&&!bonus)s+='   /   '+(q.pull>goldStart?'EARLY':'LATE')+' FOR TUNNEL';
+  poke(s,milk);
+ }else poke('EMPTY TRACK',ash,.77);
+ // The brake trips after passing a platform. No need to drag it into the next fork.
+ if(!shift)q.splitTime={riders,left,entered:!!q.entered,tunnel:q.tunnel||0,boarded:n};
+ braking=false;G++;
+ if(shift){
+  if(forks.length-G<5)moreTrack();
+  topSpeed=min(147,110+floor(G/4)*4);
+  if(G%7===0){act=(act+1)%3;lamp=pair=0;banner=2.65;whistle()}
+  return;
+ }
+ if(G===7||G===14){act=G/7;banner=2.65;whistle()}
+}
+function tick(dt){if(panel)return;if(mode==='station'){t+=dt;frame=floor(t*16);doorPause-=dt;return}if(mode==='pause'||mode==='help'||mode==='extra')return;t+=dt;frame=floor(t*16);if(mode==='end'){finish+=dt;return}if(mode!=='run')return;
+let q=forks[G];elapsed+=dt;if(!practice&&!rescue)left-=dt;retract=max(0,retract-dt*.72);bump=max(0,bump-dt*1.65);msgLife-=dt;burst=max(0,burst-dt*.72);pickup=max(0,pickup-dt*1.4);banner-=dt;music(dt);dble=doubled?min(1,dble+dt*2):max(0,dble-dt*.91);flash=max(0,flash-dt*1.94);bal=max(0,bal-dt*.91);chimeReady-=dt;
 speed=clamp(speed+dt*(braking?-123:55),35,topSpeed);slip=max(0,slip-dt*3.9);let mv=speed*dt;dist+=mv;clatter-=mv;if(clatter<0){clatter+=19.5;hiss(550,.09,.16);hiss(980,.08,.105,.061);tone(87,.105,.18,'triangle',0,57)}
-if(q){let away=q.d-dist;if(q.twist&&!q.changed&&away<=244){q.changed=true;[q.l,q.r]=[q.r,q.l];slip=1;tone(580,.33,.15,'triangle',0,135);tone(145,.33,.19,'triangle',0,580);hiss(1500,.21,.23)}
+if(q){let away=q.d-dist;if(q.gate&&!q.sent&&away<=176){openGate(q);return}if(q.twist&&!q.changed&&away<=244){q.changed=true;[q.l,q.r]=[q.r,q.l];if(q.tickets)q.tickets.reverse();slip=1;tone(580,.33,.15,'triangle',0,135);tone(145,.33,.19,'triangle',0,580);hiss(1500,.21,.23)}
 if(!q.cue&&away<=rightTime()&&!doubled){
  const kind=(q.chosen||selector)<0?q.l:q.r;
- if(kind===1||kind===2){q.cue=true;tone(765,.13,.16,'triangle');tone(490,.19,.22,'triangle',.065)}
+ if(waitingCount(kind)&&(!rescue||car.length<seats)){q.cue=true;tone(765,.13,.16,'triangle');tone(490,.19,.22,'triangle',.065)}
 }
 if(away<=116&&!q.chosen){q.chosen=selector;hiss(530,.2,.3);tone(79,.18,.26);if(!doubled&&(q.chosen<0?q.l:q.r)===-1)tone(205,.66,.23,'sawtooth',0,94)}if(away<=0)cross(q)}
-if(left<=0&&!practice)ending('late');else if(dist>=total)ending(riders>=NEED?'':'few');
+if(left<=0&&!practice)ending('late');else if(dist>=total)ending((rescue?rescued>=quota:riders>=NEED)?'':'few');
 }
 // The city is a stage flat. Nothing here is at a right angle, including the horizon.
 let hx=640,hy=267,bank=0,nowFork=0;
@@ -94,11 +260,33 @@ function branch(z){for(let i=max(0,G-1);i<=min(forks.length-1,G+2);i++){let f=fo
 function proj(z,offset=0,y=0){let a=z-dist,p=740/(a+64);return [640+(curve(z)-curve(dist)+offset-track)*p,hy+(48-y)*p,p]}
 function eye(x,y,s,glance,blink=false){begin(x,y,0,s,blink?s*.06:s);poly(ink,-59,6,-14,-25,19,-21,56,-6,32,14,-16,21);poly(milk,-50,5,-11,-17,18,-15,47,-6,24,9,-14,15);ell(ink,glance,-1,14,17);ell(milk,glance+4,-7,3);poly(ink,-76,-8,-6,-37,37,-31,68,-11,19,-22,-9,-25);end()}
 function moon(x,y,r,look=0,face=1){begin(x,y,0,r/140);ell(paper,0,0,140);poly(ink,-115,-43,-64,-103,-6,-139,-26,-79,38,-96,4,-56,31,-54,-37,-21,-17,-39);poly(ink,-134,-10,-110,19,-52,32,-83,46,-45,72,-99,66);poly(dusk,116,-70,104,19,68,72,87,10,42,29,79,-18);poly(ink,3,-42,-14,57,25,48,-2,40);poly(wall,-18,55,-37,59,-10,62,18,55);eye(-58,-3,.815,look*10,(t%6.4)<.135);eye(54,-10,.86,look*10,(t%6.4)<.135);poly(ink,-51,74,-8,83,56,59,17,92,-14,96);poly(fire,-27,80,3,83,35,73,3,92);poly(ink,-37,107,-8,117,43,91,9,119);for(let i=0;i<36;i++){let a=hash(500+i)*TAU;begin(0,0,a);poly('#150d132c',-1,-137,1,-127,3,-101-hash(i)*24);end()}end()}
-function cityStrip(x,y,s,depth=0){begin(x,y,0,s);for(let i=-16;i<=15;i++){let r=hash(i+494),h=40+hash(i+100)*117,l=i*64,a=12-59*r,w=65+r*24,col=depth?ink:wall;poly(col,l,35,l+a,-h,l+a+22,-h-r*40,l+a+w,-h+23,l+w,30);rect(col,l+a+w*.7,-h-r*45,7,h);if(r>.32)poly(paper,l+a+12,-h+4,l+a+24,-h+3,l+20,-h*.4,l+a+13,-h*.61);if(r>.6)poly(ink,l+w*.5,-h-100*r,l+w*.2,-h+13,l+w*.71,-h+3)}end()}
+// Three reusable vector printing plates. The silhouette, windows and
+// steeples retain their current palette and resolution as the camera rolls.
+const town=new Path2D(),panes=new Path2D(),spires=new Path2D();
+for(let i=-16;i<=15;i++){
+ let r=hash(i+494),h=40+hash(i+100)*117,l=i*64,a=12-59*r,w=65+r*24;
+ town.moveTo(l,35);town.lineTo(l+a,-h);town.lineTo(l+a+22,-h-r*40);
+ town.lineTo(l+a+w,-h+23);town.lineTo(l+w,30);town.closePath();
+ town.rect(l+a+w*.7,-h-r*45,7,h);
+ if(r>.32){panes.moveTo(l+a+12,-h+4);panes.lineTo(l+a+24,-h+3);
+  panes.lineTo(l+20,-h*.4);panes.lineTo(l+a+13,-h*.61);panes.closePath()}
+ if(r>.6){spires.moveTo(l+w*.5,-h-100*r);spires.lineTo(l+w*.2,-h+13);
+  spires.lineTo(l+w*.71,-h+3);spires.closePath()}
+}
+function cityStrip(x,y,s,depth=0){
+ begin(x,y,0,s);c.fillStyle=depth?ink:wall;c.fill(town);
+ c.fillStyle=paper;c.fill(panes);c.fillStyle=ink;c.fill(spires);end()
+}
 function background(title=false){let mx=title?925:640+(curve(dist+440)-curve(dist))*.72-track*.55,my=title?235:142;rect(sky,-180,-220,1660,1230);
 for(let i=0;i<26;i++){let a=TAU*i/26+sin(.12*t)*.084,b=a+.014+hash(i)*.146,s=1800;poly(i%3?'#1b080e30':'#fcefcb41',mx+sin(a)*44,my+cos(a)*44,mx+sin(a)*s,my+cos(a)*s,mx+sin(b)*s,my+cos(b)*s)}
 if(act===1&&!title){for(let i=0;i<14;i++){let x=i*121-145+sin(t*.32+i)*69,y=102+79*hash(55+i);poly(ink,x-32,322,x-14,y,x+8,y-7,x+32,322);poly(ink,x-14,y-6,x+9,y-14,x+12,y,x-17,y+6);for(let j=0;j<4;j++){let q=((t*.62+j*.25)%1);poly('#110f1244',x,y,x+q*120,y-52*q,x+q*320,y-155*q,x+q*75,y-q*109)}}}
-moon(mx,my,title?211:act===2?151:107,title?-.86:selector*.66);
+if(!title&&forks[G]?.rule==='lamp'&&lamp){
+  for(let d=-1;d<=1;d+=2){
+   begin(mx+d*279,51,.24*d);poly('#fff1af57',-34,-228,60,-220,9,278,-6,276);
+   poly(ink,-27,296,-11,247,13,251,29,297);ell(amber,0,254,12);end()
+  }
+ }
+ moon(mx,my,title?211:act===2?151:107,title?-.86:selector*.66);
 for(let i=0;i<9;i++){let x=(181*i+t*(4+i*2))%2000-340,y=42+hash(i+113)*(title?260:149);poly(i%2?'#22160e6b':'#f9dfae6d',x,y,x+148,y-11,x+106,y+2,x+268,y+6,x+52,y+13)}
 cityStrip(title?726:mx,title?451:hy+15,title?1.1:.6);cityStrip(title?412:mx-40,title?499:hy+52,title?1.2:.69,1);
 }
@@ -137,7 +325,18 @@ end()}
 function works(x,y,p,side,n){begin(x,y,0,p*side,p);let h=120+hash(n)*75;poly(dark,-9,10,7,-112,31,-90,62,-117,74,-91,109,-117,125,10);poly(ink,-16,5,2,-99,17,-92,11,0,77,-28,99,-5);poly(ink,20,-90,15,-h,38,-h,43,-88);poly(ink,9,-h+6,12,-h-6,43,-h-8,43,-h+4);poly(wall,18,-h+15,20,-h+8,37,-h+8,38,-h+14);
 for(let k=0;k<4;k++){let j=19+k*22;poly(ink,j,-65,j+6,-79,j+23,-82,j+20,-19,j-4,-23);poly(k%2===0?scarlet:milk,j+3,-60,j+6,-74,j+20,-76,j+18,-36,j,-33);poly(ink,j+10,-75,j+12,-77,j+10,-28,j+8,-35)}
 gear(50,-49,41,t*.81+hash(n)*4);gear(99,-20,22,-t*1.52);end()}
-function gear(x,y,r,rot){begin(x,y,rot,r/40);ell(ink,0,0,32);for(let j=0;j<9;j++){c.rotate(TAU/9);poly(ink,-5,-29,-6,-40,6,-40,5,-26);poly(wall,-3,-12,-6,-26,5,-25,3,-14)}ell(sky,0,0,6);end()}
+// Both iron wheels on every factory and the tunnel dial share these dies.
+const teeth=new Path2D(),slots=new Path2D();
+teeth.arc(0,0,32,0,TAU);teeth.closePath();
+for(let j=0;j<9;j++){
+ const a=TAU*j/9,u=cos(a),v=sin(a);
+ function stamp(p,coords){
+  coords.forEach(([x,y],i)=>p[i?'lineTo':'moveTo'](x*u-y*v,x*v+y*u));p.closePath()
+ }
+ stamp(teeth,[[-5,-29],[-6,-40],[6,-40],[5,-26]]);
+ stamp(slots,[[-3,-12],[-6,-26],[5,-25],[3,-14]]);
+}
+function gear(x,y,r,rot){begin(x,y,rot,r/40);c.fillStyle=ink;c.fill(teeth);c.fillStyle=wall;c.fill(slots);ell(sky,0,0,6);end()}
 function jaws(x,y,p,side,n){let h=138+hash(n)*92;begin(x,y,0,p*side,p);
 poly(dark,-9,0,7,-47,-18,-h*.7,6,-h,23,-h*.8,66,-h-58,99,-h*.68,100,0);
 poly(ink,-10,0,-6,-74,14,-65,2,-33,17,-14,78,-24,102,-9,97,5);
@@ -155,110 +354,718 @@ for(let i=0;i<2;i++){let k=i?.73:1,x=i?1220:540;begin(x,i?648:746,i?.12:-.09,k,k
 posterTram(954,470+sin(t*3)*1.2,.92);
 poly(ink,-50,-33,611,-26,726,45,641,189,777,294,562,475,681,728,-40,747);poly(scarlet,-25,86,604,15,559,103,723,284,70,419);poly(ink,0,325,155,309,69,387,-3,411);
 lettering('NACHT',36,101,519,139,milk,-.111);lettering('ZUG',168,232,415,130,ink,-.107);begin(61,64,-.115);narrow('A   P I C T U R E   I N   T H R E E   R E E L S',0,0,16,milk,'left',.85);end();
-begin(56,433,-.047);txt('The last train to dawn.',0,0,42,milk,'left','bold italic');txt('Bring twelve souls out of the sleeping city.',0,51,24,milk,'left','normal');end();
-begin(59,541,-.047);poly(milk,-7,10,361,-4,345,68,0,72);narrow('START  THE  ENGINE',166,37,30,ink);poly(red,306,18,331,34,306,52);end();narrow('ENTER   /   CLICK TO DRIVE',64,655,18,milk,'left',.9);if(best){badge(1080,655,268,53,-.075);narrow('BEST   '+best+'   SOULS',1080,656,21,milk);}}
+begin(57,422,-.048);txt('The last tram.',0,0,45,milk,'left','bold italic');
+txt('Twelve souls. Seventy-eight seconds.',0,46,25,milk,'left','normal');end();
+begin(45,503,-.034);poly(milk,-7,4,498,-3,478,85,0,94);
+narrow('TIMED RESCUE',21,36,35,ink,'left',.9);
+narrow('ENTER   /   3 TIMETABLES',23,68,18,ink,'left',.9);
+poly(red,415,19,447,41,414,67);end();
+begin(44,616,-.022);
+poly(slate,-6,5,243,-4,232,70,0,80);poly(slate,252,-3,487,2,474,72,259,71);
+narrow('S   /   SHELTER LINE',115,29,22,amber);
+narrow('TICKETS   •   2 SERVICES',115,55,15,milk);
+narrow('N   /   NIGHT SHIFT',365,28,21,amber);
+narrow('ENDLESS',364,53,15,milk);end();
+if(best){badge(1080,655,268,53,-.075);narrow('BEST   '+best+'   ABOARD',1080,656,21,milk);}}
 function palette(){let a=act;paper=[milk,'#ffe7bc','#f9e3be'][a];sky=['#d7ad76','#bc5440','#c8bcaa'][a];dark=['#251c1c','#2b1d21','#182331'][a];dusk=['#987450','#932d24','#837c83'][a];wall=['#735245','#713227','#485269'][a];fire=['#b52119','#f93f2c','#c82a20'][a]}
-function world(){palette();track=position(dist)*branch(dist)*(1-smooth(dble*1.5));let progress=dist/total;bank=.06*sin(dist*.0058)+.065*branch(dist+55)*position(dist+55)/72;hy=249+sin(.01*dist)*6;
-begin(640,333,bank+.03*bump*sin(t*47));c.translate(-640,-333+sin(dist*.32)*1.5+bump*12*sin(t*46));background();
+// Project each cross-section once, then stroke adjacent rail segments in
+// perspective bands. Keep far-to-near order, including intersections.
+const railX=new Float64Array(98),railY=new Float64Array(98),railP=new Float64Array(98),
+      railFork=new Float64Array(98),railFace=new Int8Array(98);
+function drawRails(){
+ c.save();c.lineJoin='round';
+ const origin=curve(dist)+track;
+ let size=0;
+ for(let dz=760;dz>=-10;dz-=8){
+  const z=dist+dz,p=740/(dz+64),b=position(z);
+  railX[size]=640+(curve(z)-origin)*p;
+  railY[size]=hy+48*p;railP[size]=p;railFork[size]=b*p;
+  railFace[size]=b>3?(doubled?2:branch(z)):0;size++;
+ }
+ // No array allocations in the path builder. Preserve both rails even while
+ // they separate and reconnect. Superimposed branches on a straight are one.
+ for(let side=-1;side<=1;side+=2){
+  for(let n=-1;n<=1;n+=2){
+   for(let i=1;i<size;){
+    const face=railFace[i],lit=face===2||face===side,limit=railP[i]*1.18;
+    let j=i;
+    while(j+1<size && railP[j+1]<limit && railFace[j+1]===face)j++;
+    if(side<0||railFork[i-1]||railFork[j]||lit||railFork[(i+j)>>1]){
+     const p=(railP[i]+railP[j])*.5;
+     for(let k=0;k<2;k++){
+      const lateral=n*(14+k);
+      c.beginPath();
+      c.moveTo(railX[i-1]+railP[i-1]*lateral+side*railFork[i-1],railY[i-1]);
+      for(let m=i;m<=j;m++)c.lineTo(railX[m]+railP[m]*lateral+side*railFork[m],railY[m]);
+      c.lineWidth=p*(k?.66:lit?3.1:1.75);c.strokeStyle=k?'#100e11ab':lit?scarlet:paper;c.stroke()
+     }
+    }
+    i=j+1;
+   }
+  }
+ }
+ c.restore();
+}
+// The three buried sets share the same rails and vanishing point. Leave the
+// arch centre open so the switch and both silhouettes are always readable.
+function vault(which){
+ const deeps=['#10272b','#321320','#191534'],stones=['#205151','#74312e','#37336a'],
+       glows=['#71e6c6','#fe8034','#c1a8ff'];
+ const j=which-1,shine=glows[j];dark=deeps[j];wall=stones[j];paper=milk;dusk=shine;
+ sky=shine;
+ const [x,y]=proj(dist+530,0,56);
+ rect(dark,-240,-240,1800,1270);
+ for(let i=0;i<24;i++){
+  const a=i*TAU/24+.11*sin(t*.4);
+  poly(i%2?wall:ink,x,y,x+sin(a)*1270,y+cos(a)*1270,x+sin(a+.12)*1270,y+cos(a+.12)*1270)
+ }
+ begin(x,hy-105,.06*sin(t),1+.035*sin(t*3));
+ ell(ink,0,0,121);ell(shine,0,0,102);ell(ink,0,0,88);
+ if(which===1){
+  // The stationmaster, watchful even in death.
+  poly(milk,-69,-42,-23,-73,37,-61,64,-27,46,26,29,25,26,62,-29,58,-36,25,-57,16);
+  poly(ink,-59,-25,-7,-13,-23,10,-49,7);poly(ink,9,-14,50,-31,39,7,17,5);
+  poly(ink,1,-1,9,24,-7,22);
+  for(let i=-2;i<=2;i++)poly(ink,i*11-3,63,i*11+1,36+(i%2)*7,i*11+3,64);
+  for(const s of [-1,1])ell(shine,selector*5+31*s,-8,5,7);
+ }else if(which===2){
+  gear(0,0,83,dist/98);ell(shine,0,0,45);ell(ink,0,0,39);
+  begin(0,0,-dist/120);poly(milk,-29,-10,38,0,-31,8,-20,1);ell(scarlet,0,0,9);end();
+ }else{
+  for(let i=0;i<12;i++){
+   begin(0,0,i*PI/6);poly(i%3?wall:scarlet,-13,-58,0,-90,14,-63,0,-30);end()
+  }
+  eye(0,0,1.3,selector*9,(t%4)<.16);
+ }
+ end();
+ rect(ink,-240,hy+42,1800,785);
+ for(let i=floor(dist/156)+5;i>=floor(dist/156);i--){
+  const z=i*156+46;if(z<dist)continue;
+  for(let s=-1;s<=1;s+=2){
+   const [xp,yp,p]=proj(z,s*(132+position(z)*.67));
+   begin(xp,yp,0,s*p,p);
+   poly(ink,-9,16,-14,-89,-34,-151,-69,-179,26,-199,117,-51,105,14);
+   poly(wall,4,0,-4,-112,-38,-174,-21,-169,42,-121,70,-13);
+   poly(shine,-9,1,-10,-87,-7,-113,1,-12);
+   poly(wall,7,0,91,9,12,11,-108,0);
+   if(which===1){
+    for(let k=0;k<3;k++){
+     const a=20+k*21,b=-93+k*22;
+     poly(ink,a-6,b-18,a+5,b-30,a+17,b-15,a+14,b+20,a-6,b+19);
+     rect(milk,a,b+1,6,12);poly(shine,a-1,b,a+5*sin(6*t+i*k),b-15,a+7,b);
+    }
+   }else if(which===2){
+    ell(shine,45,-67,46);gear(45,-67,46,s*dist/84+i);
+    poly(shine,28,-14,73,-25,64,-12,32,-7);
+   }else{
+    poly(shine,51,-149,83,-89,67,-27,22,-32,10,-95);
+    poly(wall,48,-133,75,-92,59,-31,28,-37,14,-89);
+    poly(ink,45,-140,53,-140,49,-29,38,-30);eye(44,-82,.57,selector*6);
+   }
+   poly(ink,-15,-84,-33,-71,-29,-49,-10,-52);
+   poly(shine,-16,-77,-29,-68,-26,-55,-12,-58);
+   poly(which===1?'#73ffdf26':which===2?'#ff8b372e':'#c6adff29',-31,-66,-12,-65,-41,2,-105,-14);
+   end();
+  }
+ }
+}
+function world(){palette();
+const route=forks[G]?.road;
+if(route<0){sky=['#ebba62','#d07440','#edab5c'][act];dusk='#773d29';wall='#7a4538'}
+else if(route>0){sky=['#669caf','#5a7c92','#7196a7'][act];dusk='#204057';wall='#294756';paper='#d6e5cf';dark='#172736'}track=position(dist)*branch(dist)*(1-smooth(dble*1.5));let progress=dist/total;bank=.06*sin(dist*.0058)+.065*branch(dist+55)*position(dist+55)/72;hy=249+sin(.01*dist)*6;
+begin(640,333,bank+.03*bump*sin(t*47));c.translate(-640,-333+sin(dist*.32)*1.5+bump*12*sin(t*46));
+const tunnel=forks[G]?.tunnel;
+if(tunnel)vault(tunnel);else{
+background();
 rect(dark,-230,hy+40,1800,680);
-for(let i=0;i<34;i++){let a=i*50-175,x=proj(dist+490)[0];poly(i%3===0?wall:ink,x,hy+51,a,890,a+hash(i)*50,890)}
-for(let i=floor(dist/82)+11;i>=floor(dist/82);i--){let z=i*82+32;if(z<dist-14)continue;for(let side of [-1,1]){let n=i*36+side*7;let [x,y,p]=proj(z,(121+40*hash(n)+position(z)*.21)*side),height=(113+hash(241+n)*143)*p;if(x< -441||x>1721)continue;if(!act || (i%5===1)) house(x,y,p*(71+hash(n+41)*54),height,side,n,p<1.53);else if(act===1)works(x,y,p,side,n);else jaws(x,y,p,side,n)}}
+if(!route){const x=proj(dist+490)[0];for(let i=0;i<34;i++){let a=i*50-175;poly(i%3===0?wall:ink,x,hy+51,a,890,a+hash(i)*50,890)}}
+lineArt(route);for(let i=floor(dist/82)+11;i>=floor(dist/82);i--){let z=i*82+32;if(z<dist-14)continue;for(let side of [-1,1]){let n=i*36+side*7;let [x,y,p]=proj(z,(121+40*hash(n)+position(z)*.21)*side),height=(113+hash(241+n)*143)*p;if(x< -441||x>1721)continue;if(route===-1&&i%2===0)continue;if(route===1&&i%3===0)continue;if(!act || (i%5===1)) house(x,y,p*(71+hash(n+41)*54),height,side,n,p<1.53);else if(act===1)works(x,y,p,side,n);else jaws(x,y,p,side,n)}}
+}
 // Perspective ties, split and join. The point that was set remains physically under the locomotive.
-for(let i=floor((dist+770)/16);i>=floor(dist/16)-1;i--){let z=i*16,b=position(z);for(let side of b<.18?[1]:[-1,1]){let [x,y,p]=proj(z,side*b);let wide=23*p;poly(ink,x-wide,y,x+wide,y-2,x+wide*1.05,y+p*4,x-wide*1.05,y+p*5);poly(wall,x-wide,y,x+wide,y-2,x+wide,y+p*.8)}}
-for(let side of [-1,1])for(let n of [-1,1]){let px,py,ps;for(let z=dist+760;z>=dist-10;z-=8){let offset=position(z),[x,y,p]=proj(z,n*14+side*offset);if(px!==undefined){let active=(doubled||branch(z)===side)&&offset>3;if(active)ln(scarlet,p*3.1,px,py,x,y);else ln(paper,p*1.75,px,py,x,y);ln('#100e11ab',p*.66,px+n*ps,py,x+n*p,y)}px=x;py=y;ps=p}}
-for(let i=floor(dist/130)+5;i>=floor(dist/130);i--){let z=i*130+12;if(z<=dist)continue;let side=i%2===0?1:-1;let [x,y,p]=proj(z,side*112);begin(x,y,0,p*side,p);poly(ink,-2,0,-10,-114,-7,-116,4,0);poly(ink,-10,-115,-57,-100,-50,-99,-7,-108);ln(ink,1,-43,-105,-43,-97);poly(ink,-57,-91,-44,-99,-31,-93,-36,-78,-50,-78);poly(paper,-52,-91,-36,-93,-39,-82,-48,-81);end()}
-for(let i=min(G+1,forks.length-1);i>=max(0,G-1);i--){let q=forks[i],dz=q.d-dist;if(dz<0||dz>610)continue;for(let side of [-1,1]){let kind=side<0?q.l:q.r;let [x,y,p]=proj(q.d,side*72);
+// All sleepers lie beneath all the rails. Build each ink pass once.
+const grain=new Path2D(),origin=curve(dist)+track;
+c.beginPath();
+for(let i=floor((dist+770)/16);i>=floor(dist/16)-1;i--){
+ const z=i*16,b=position(z),p=740/(z-dist+64),wide=23*p,
+       mid=640+(curve(z)-origin)*p,y=hy+48*p;
+ for(let side=b<.18?1:-1;side<=1;side+=2){
+  const x=mid+side*b*p;
+  c.moveTo(x-wide,y);c.lineTo(x+wide,y-2);c.lineTo(x+wide*1.05,y+p*4);c.lineTo(x-wide*1.05,y+p*5);c.closePath();
+  grain.moveTo(x-wide,y);grain.lineTo(x+wide,y-2);grain.lineTo(x+wide,y+p*.8);grain.closePath()
+ }
+}
+c.fillStyle=ink;c.fill();c.fillStyle=wall;c.fill(grain);
+drawRails();
+if(!tunnel)for(let i=floor(dist/130)+5;i>=floor(dist/130);i--){let z=i*130+12;if(z<=dist)continue;let side=i%2===0?1:-1;let [x,y,p]=proj(z,side*112);begin(x,y,0,p*side,p);poly(ink,-2,0,-10,-114,-7,-116,4,0);poly(ink,-10,-115,-57,-100,-50,-99,-7,-108);ln(ink,1,-43,-105,-43,-97);poly(ink,-57,-91,-44,-99,-31,-93,-36,-78,-50,-78);poly(paper,-52,-91,-36,-93,-39,-82,-48,-81);end()}
+for(let i=min(G+1,forks.length-1);i>=max(0,G-1);i--){let q=forks[i],dz=q.d-dist;if(dz<0||dz>610)continue;
+if(i>G){
+ // No point drawing a transparent platform. Show a committed passage,
+ // not the old street signs, through the gap under the entrance.
+ if(forks[G].d-dist>=146)continue;
+ if(braking&&canSeeBelow(forks[G]))q={...q,...forks[G].below[0]};
+}
+for(let side of [-1,1]){let kind=side<0?q.l:q.r;let [x,y,p]=proj(q.d,side*72);
 if(q.changed&&i===G&&slip>0){x-=p*side*144*smooth(slip);y+=side*sin(slip*PI)*p*30;}
 let h=89,ss=p*clamp((dz+90)/220,.57,1.08);if(i>G)c.globalAlpha=.3*smooth((608-dz)/162)*smooth((146-(forks[G].d-dist))/114);
-if(kind>0&&kind<3){let [xx,yy,pp]=proj(q.d+68,side*109),[xx2,yy2,pp2]=proj(q.d-9,side*102);let pSide=side*pp2;
+if(waitingCount(kind)){let [xx,yy,pp]=proj(q.d+68,side*109),[xx2,yy2,pp2]=proj(q.d-9,side*102);let pSide=side*pp2;
 poly(paper,xx-25*pp*side,yy,xx+43*pp*side,yy,xx2+51*pSide,yy2,xx2-12*pSide,yy2);
 poly(scarlet,xx-24*pp*side,yy,xx-21*pp*side,yy,xx2-8*pSide,yy2,xx2-12*pSide,yy2);
 let [xp,yp,sp]=proj(q.d+28,side*110);let s=sp*.63;
-begin(xp,yp,side*.025*sin(t*5),s*side,s);poly(paper,-21,-119,56,-124,68,-7,-24,8);poly(red,-20,-6,57,-12,56,-3,-23,5);traveler(0,0,1,ink,-1,i,-.29+sin(t*7+i)*.51);if(kind===2)traveler(38,1,.95,ink,-1,i+1,-.38+sin(t*6.8+i*2)*.49);end()}
+begin(xp,yp,side*.025*sin(t*5),s*side,s);poly(paper,-21,-119,56,-124,68,-7,-24,8);poly(red,-20,-6,57,-12,56,-3,-23,5);
+if(kind===TRIO)for(let j=0;j<3;j++)traveler(-6+j*26,0,.78+j*.06,ink,-1,i+j,-.45+sin(t*6+i+j)*.5);
+else{traveler(0,0,1,ink,-1,i,-.29+sin(t*7+i)*.51);if(kind===2)traveler(38,1,.95,ink,-1,i+1,-.38+sin(t*6.8+i*2)*.49)}end()}
 if(kind===-1){begin(x,y,0,p);poly(ink,-27,1,-25,-48,-15,-33,-12,-39,-4,-24,13,-36,23,-25,27,0);ln(scarlet,4,-23,-17,24,-22);end()}
-if(dz<96)c.globalAlpha*=smooth((dz-25)/71);let signY=y-85*ss,x0=x+side*1*ss;ln(ink,3*ss,x0-29*ss*side,y,x0-27*ss*side,signY-29*ss,x0+24*ss*side,signY-26*ss,x0+31*ss*side,y);signal(x0,signY,ss,kind,side,i===G&&(doubled||(q.chosen||selector)===side));c.globalAlpha=1}}
+if(dz<96)c.globalAlpha*=smooth((dz-25)/71);let signY=y-85*ss,x0=x+side*1*ss;ln(ink,3*ss,x0-29*ss*side,y,x0-27*ss*side,signY-29*ss,x0+24*ss*side,signY-26*ss,x0+31*ss*side,y);signal(x0,signY,ss,kind,side,i===G&&(doubled||(q.chosen||selector)===side));
+if(q.passage&&waitingCount(kind)){
+ begin(x0,signY,.06*side,ss);poly(ink,-24,20,25,18,19,37,0,50,-19,39);
+ poly(amber,-20,22,22,21,17,35,0,46,-16,36);poly(ink,-5,24,5,24,4,33,12,31,0,43,-12,33,-5,33);end();
+}
+if(q.rule==='lamp'&&waitingCount(kind)&&i===G&&lamp){
+ begin(x0,signY,.06*side,ss);
+ ell(ink,side*27,-20,17);ell(amber,side*27,-20,14);narrow('×2',side*27,-19,18,ink);end()
+}
+if(q.tickets&&kind){let stamp=opportunity(q,side)[0];begin(x0,signY,.06*side,ss);poly(ink,-26,24,27,19,24,38,-24,41);narrow(stamp===q.last?'LAST':destination(stamp),0,31,12,stamp===q.last?scarlet:hue(stamp));ell(ink,side*27,-20,12);signet(side*27,-20,stamp,9.4);end()}
+c.globalAlpha=1}}
 if(G===forks.length){let [x,y,p]=proj(total);begin(x,y,0,p);poly(ink,-98,2,-80,-125,100,-129,95,2,54,1,43,-88,-42,-77,-57,0);poly(paper,-56,1,-42,-77,43,-88,54,1);narrow('DAWN',0,-105,26,paper);end()}
 end();}
 function signal(x,y,s,kind,side,lit){begin(x,y,.06*side,s);poly(ink,-31,-24,27,-29,33,23,-27,29);let col=kind===-1?scarlet:kind===3?'#f7b041':kind===0?'#98846b':paper;poly(col,-27,-20,24,-25,28,20,-24,25);if(kind===-1){poly(ink,-19,-10,-12,-17,20,10,14,16);poly(ink,15,-20,20,-14,-13,19,-19,12)}else if(kind===3){narrow('+3',1,1,28,ink);}
-else if(kind===0){poly(ink,-17,-2,19,-6,18,3,-16,6)}else{traveler(kind===1?-2:-10,19,.387,ink,1,0);if(kind===2)traveler(9,17,.39,ink,1,1)}
+else if(kind===4||kind===5){ell(ink,0,0,21);signet(0,0,kind===4?-1:1,18)}else if(kind===0){poly(ink,-17,-2,19,-6,18,3,-16,6)}else if(kind===TRIO){for(let j=0;j<3;j++)traveler(-16+j*15,16,.31,ink,1,j)}else{traveler(kind===1?-2:-10,19,.387,ink,1,0);if(kind===2)traveler(9,17,.39,ink,1,1)}
 if(lit){poly(ink,-17,-50,14,-52,1,-25);poly(scarlet,-11,-47,10,-49,0,-32)}end()}
 function badge(x,y,w,h,ang,c1=ink,c2=paper){begin(x,y,ang);poly(c1,-w/2,-h/2,w/2,-h*.43,w*.47,h*.43,-w*.46,h/2);ln(c2,1.3,-w*.43,h*.39,-w*.465,-h*.42,w*.44,-h*.36);end()}
 function muteButton(){begin(1225,45);poly(ink,-38,-24,36,-32,31,26,-32,29);poly(milk,-19,-6,-12,-6,-3,-14,-3,15,-12,6,-18,6);if(mute){ln(scarlet,4,4,-8,17,7);ln(scarlet,4,18,-9,4,9)}else{ln(milk,2,4,-8,8,0,4,9);ln(milk,2,11,-13,17,0,11,13)}end()}
-function cab(){let q=forks[G],what=q&&(currentSide()<0?q.l:q.r),gap=q?q.d-dist:0,waiting=what===1||what===2,ready=speed<=55.01,brakeNow=waiting&&gap<=rightTime()&&!ready,locked=!!q?.chosen;
+// A route card stays at the driver's left, away from platform silhouettes.
+// Read the next pair of signs while deciding whether this is a good split.
+function rewindHud(){
+ const prior=ghostRun.times[G-1];
+ const lead=prior?riders-prior.riders:0,delta=prior?leftAtGate()-prior.left:0;
+ const label=!G?'RETAKE   /   BEAT '+ghostRun.count:!prior?'PAST THE OLD RUN':
+  'VS LAST    '+(lead>0?'+':'')+lead+(abs(lead)===1?' SOUL':' SOULS')+'    '+(delta>=0?'+':'')+delta.toFixed(1)+'s';
+ badge(150,133,311,55,-.037);
+ narrow(label,148,132,19,lead<0?scarlet:ice);
+}
+function leftAtGate(){return forks[G-1].splitTime.left}
+function arcadeHud(q){
+ const below=canSeeBelow(q);
+ const n=below?q.below[0]:forks[G+1];
+ begin(167,573,-.048);poly(ink,-170,-56,189,-47,176,47,-163,35);
+ const c1=q.rule==='lamp'?amber:q.rule==='ferry'?ice:milk;
+ const caption=q.rule==='lamp'?(lamp?'LAMP ON   /   ×2 FOR '+lamp+' FORK'+(lamp>1?'S':''):'+3 LIGHTS 2 FORKS   /   ×2'):
+   q.rule==='ferry'?(doubled?'SPLIT   /   PAIR RESET':pair?'STOP NOW FOR +2 SEC':'PAIR 2 STOPS FOR +2 SEC'):
+   (shift?'NIGHT SHIFT':'DAYBREAK   /   '+(G+1)+' OF 21');
+ narrow(q.tunnel&&!q.rule?tunnelNames[q.tunnel-1]+'   /   '+q.part+' OF 2':caption,7,-24,20,q.tunnel?amber:c1);
+ if(n){const bonus=n.rule==='lamp'&&(lamp===2||(doubled?(q.l===3||q.r===3):(currentSide()<0?q.l:q.r)===3));
+  narrow((below?(braking?'BELOW':'IF GOLD'):'NEXT')+(n.twist?'   ⇄':''),-111,9,18,n.twist||below?amber:ash);
+  for(const s of [-1,1]){let k=s<0?n.l:n.r,x=42+54*s;
+   const count=waitingCount(k)*(bonus?2:1);narrow(k<0?'×':k===0?'—':k===3?'+3s':count+' '+(count===1?'soul':'souls'),x,9,waitingCount(k)?17:22,k<0?scarlet:k===3?amber:milk)}
+ }else narrow('DAWN AHEAD',2,9,21,amber);
+ end();
+}
+function cab(){let q=forks[G],what=q&&(currentSide()<0?q.l:q.r),gap=q?q.d-dist:0,waiting=waitingCount(what)&&(!rescue||car.length<seats),ready=speed<=55.01,brakeNow=waiting&&gap<=rightTime()&&!ready,locked=!!q?.chosen;
 poly(ink,0,518,281,619,522,634,565,622,741,626,790,643,1086,597,1280,537,1280,720,0,720);
 poly(wall,0,533,310,634,0,566);poly(wall,1013,620,1280,553,1280,581,1103,624);
 begin(640,687);ell(ink,0,0,126);ell(ash,0,0,115);ell(ink,0,0,112);let a=clamp((speed-35)/(topSpeed-35))*2.12-1.06;
 for(let i=0;i<15;i++){let b=i/14*2.12-1.06;begin(0,0,b);poly(i<=14*20/(topSpeed-35)?paper:slate,-7,-107,7,-107,5,-88,-5,-88);end()}
 begin(0,0,a);poly(scarlet,-5,4,0,-103,6,0);end();ell(ink,0,0,50);narrow(String(ready?min(55,ceil(speed)):ceil(speed)).padStart(2,'0'),0,-18,43,ready?milk:ash);narrow(ready?'DOORS OPEN':'KM / H',0,13,16,ready?milk:ash);end();
-let side=currentSide();for(let n of [-1,1]){let active=(doubled||n===side)&&q;begin(640+n*355,663,n*-.046);poly(active?paper:slate,-119,-30,120,-32,112,29,-112,35);narrow(locked?(active?'LOCKED':'—'):n===-1?'A    /    LEFT':'D    /    RIGHT',0,6,25,active?ink:milk);begin(93*n,4,0,n,1);poly(active?red:ash,-10,-15,12,0,-8,14);end();end()}
+let side=currentSide();for(let n of [-1,1]){let active=(doubled||n===side)&&q;begin(640+n*355,663,n*-.046);poly(active?paper:slate,-119,-30,120,-32,112,29,-112,35);let opt=rescue&&q?.tickets?opportunity(q,n):null;
+ if(opt?.length){let last=opt[0]===q.last;
+ let prefix=last?'LAST':locked?(active?'HERE':'—'):(n===-1?'A':'D');
+ narrow(prefix+'   '+opt.length+' '+destination(opt[0]),-n*6,5,last?21:24,last?(active?'#9b150f':'#ff967c'):active?ink:milk)}
+ else if(!rescue&&q){const k=n<0?q.l:q.r;
+  const label=k===-1?'BARRIER':k===3?'+3 SEC':k===0?'EMPTY':arcadeCount(k,q)+(arcadeCount(k,q)===1?' SOUL':' SOULS');
+  const tag=locked?(active?'✓':'–'):n<0?'A':'D';
+  if(q.passage&&waitingCount(k)){
+    narrow(tag+'   '+label,-n*7,-7,22,active?ink:milk);
+    narrow('TUNNEL',-n*7,15,16,active?'#912414':amber);
+  }else narrow(tag+'   '+label,-n*7,4,24,k===-1?(active?'#a21d14':'#ff967c'):k===3&&!active?amber:active?ink:milk);
+ }
+ else narrow(locked?(active?'LOCKED':'—'):n===-1?'A    /    LEFT':'D    /    RIGHT',0,6,25,active?ink:milk);begin(93*n,4,0,n,1);poly(active?red:ash,-10,-15,12,0,-8,14);end();end()}
 if(q){let selected=what===1?'1 SOUL':what===2?'2 SOULS':what===-1?'BARRIER':what===3?'EXPRESS':'EMPTY';let cap=doubled?'BOTH RAILS   /   FULL SPEED':braking&&(!waiting||gap>rightTime()+4)?'RELEASE THE BRAKE':waiting?(ready&&gap<=rightTime()+4?'KEEP HOLDING':brakeNow?(touch?'HOLD CENTRE NOW':'SPACE   /   BRAKE NOW!'):gap<rightTime()+70?'GET READY…':touch?'BRAKE AT THE PLATFORM':'BRAKE TO 55 AT PLATFORM'):selected;
-if(q.twist&&!q.changed&&!doubled)cap='WATCH FOR THE SWITCH!';
-if(slip>0&&!doubled)cap='SWITCHED!';let cl=doubled?'#ffc463':what===-1||brakeNow?scarlet:milk;
+if(waiting&&braking&&!doubled)cap='HOLD THROUGH THE STOP';
+if(rescue&&q.gate)cap=q.sent?'DOORS CLOSING':'APPROACHING SHELTER';
+if(rescue&&car.length===seats&&!q.gate)cap='CARRIAGE FULL';
+if(q.twist&&!q.changed&&!doubled&&(!rescue||car.length<seats))cap=q.ferry?'FERRY! WATCH THE SWITCH':'WATCH FOR THE SWITCH!';
+if(slip>0&&!doubled)cap='SWITCHED!';
+const late=waiting&&!doubled&&!ready&&gap<(speed*speed-55*55)/(2*123)-1;
+if(late)cap=combo===CHARGE?(touch?'TAP BELL TO SAVE':'LATE!   /   B TO SAVE'):'TOO FAST TO STOP';
+else if(what===-1&&locked&&!doubled&&combo===CHARGE)cap=touch?'TAP BELL TO ESCAPE':'B   /   ESCAPE BARRIER';
+let cl=doubled?'#ffc463':what===-1||brakeNow?scarlet:milk;
+const entry=q.passage&&waiting&&!doubled;
+if(entry&&!late&&(!q.twist||q.changed)&&slip<=0){
+ if(braking){cap=gold(q.pull)?'HOLD   /   TUNNEL OPEN':'HOLD   /   STREET STOP';cl=gold(q.pull)?amber:milk}
+ else if(gap>goldStart){cap='BRAKE ON GOLD FOR TUNNEL';cl=amber}
+ else if(gold(gap)){cap=touch?'HOLD CENTRE NOW!':'HOLD SPACE NOW!';cl=amber}
+}
 badge(639,537,420,58,-.025,ink,cl);narrow(cap,640,538,25,cl);
-let p=1-clamp(gap/325);begin(640,495,-.028);poly(ink,-158,-8,158,-8,154,6,-156,7);rect(wall,-150,-3,300,6);rect(cl,-150,-3,p*300,6);let danger=150-rightTime()*300/325;rect(scarlet,danger,-7,4,14);rect(milk,danger+26,-7,4,14);end();
-if(locked&&waiting&&!doubled){let r=clamp(1-gap/116);begin(640,422,-.026);poly(ink,-121,-27,121,-32,109,25,-118,29);for(let i=0;i<what;i++)traveler(-85+i*25,22,.43,ready?milk:ash,1,1+i);narrow(Math.ceil(gap/3.6)+' m',33,0,33,ready?milk:cl);end()}}
-if(q){begin(1117,591,-.097);let bellcol=doubled||combo===CHARGE?milk:ash;poly(ink,-167,-41,153,-31,137,19,-146,36);bellIcon(-115,-4,1.13,bellcol);if(combo===CHARGE||doubled){poly(doubled?red:paper,-87,-23,124,-27,118,12,-85,20);narrow(doubled?'GHOST TRAIN':touch?'TAP • BOTH RAILS':'B   /   BOTH RAILS',16,-3,20,doubled?milk:ink)}else{for(let k=0;k<CHARGE;k++){rect(k<combo?milk:slate,-74+k*58,-12,50,16)}narrow('BELL   /   '+combo+' OF '+CHARGE+' STOPS',10,16,15,ash)}end()}
-if(chimeReady>0&&msgLife<=0&&banner<=0&&combo===CHARGE&&!doubled){badge(640,80,655,61,.021);narrow(touch?'TAP BELL: RIDE BOTH RAILS AT FULL SPEED':'B  •  RIDE BOTH RAILS AT FULL SPEED',640,81,25,milk)}
+// The large white tab is the lever. Gold is the last chance to steer;
+ // the red stretch is the braking zone. The two markers need not coincide.
+ let p=1-clamp(gap/342),lockAt=178-116*356/342,early=178-rightTime()*356/342;
+ begin(640,490,-.028);poly(ink,-192,-12,193,-14,189,12,-187,13);
+ rect(wall,-178,-4,356,8);if(waiting&&!doubled)rect(ready?'#9dc9aa':red,early,-5,178-early,10);
+ rect(locked?ash:amber,lockAt-2,-10,4,20);
+ if(entry){
+  const ax=178-goldStart*356/342,bx=178-goldEnd*356/342;
+  rect(amber,ax,-10,bx-ax,20);poly(amber,ax,-26,bx,-26,(ax+bx)/2,-13);
+  if(braking&&q.pull<342)rect(ink,176-q.pull*356/342,-10,4,20);
+ }
+ rect(ink,-184+p*356,-12,12,24);rect(milk,-182+p*356,-10,8,20);
+ if(!locked&&!doubled&&!q.gate){poly(ink,-79,-41,90,-40,79,-8,-72,-10);
+ const distance=gap-116;
+ const toMax=(topSpeed-speed)/55,delta=(speed+topSpeed)*toMax*.5;
+ const lockIn=distance>delta?toMax+(distance-delta)/topSpeed:(sqrt(speed*speed+110*max(0,distance))-speed)/55;
+ narrow('LOCK   '+max(0,lockIn).toFixed(1)+'s',4,-24,20,amber)}
+ end();
+ if(locked&&waiting&&!doubled){begin(640,422,-.026);poly(ink,-121,-27,121,-32,109,25,-118,29);for(let i=0;i<waitingCount(what);i++)traveler(-85+i*25,22,.43,ready?milk:ash,1,1+i);narrow(Math.ceil(gap/3.6)+' m',33,0,33,ready?milk:cl);end()}}
+if(q){begin(1117,591,-.097);let bellcol=doubled||combo===CHARGE?milk:ash;poly(ink,-167,-41,153,-31,137,19,-146,36);bellIcon(-115,-4,1.13,bellcol);if(q.gate){narrow(q.sent?'DEPARTING':combo===CHARGE&&car.length?'BOTH SHELTERS READY':'SHELTER '+(q.act+1),16,-3,19,bellcol)}else if(rescue&&car.length===seats){narrow('BELL   '+combo+' / 4    •    FULL',15,-3,19,bellcol)}else if(combo===CHARGE||doubled){poly(doubled?red:paper,-87,-23,124,-27,118,12,-85,20);narrow(doubled?'GHOST TRAIN':touch?'TAP • BOTH RAILS':'B   /   BOTH RAILS',16,-3,20,doubled?milk:ink)}else{for(let k=0;k<CHARGE;k++){rect(k<combo?milk:slate,-74+k*174/CHARGE,-12,174/CHARGE-8,16)}narrow('BELL   /   '+combo+' OF '+CHARGE+' STOPS',10,16,15,ash)}end()}
+if(!rescue&&!q?.passage&&!q?.tunnel&&chimeReady>0&&msgLife<=0&&banner<=0&&combo===CHARGE&&!doubled){badge(640,80,655,61,.021);narrow(touch?'TAP BELL: RIDE BOTH RAILS AT FULL SPEED':'B  •  RIDE BOTH RAILS AT FULL SPEED',640,81,25,milk)}
 // Station order and clock
-begin(0,0);poly(ink,0,0,315,0,271,86,0,114);traveler(44,81,.62,milk,1,1);narrow(String(riders).padStart(2,'0'),92,51,48,riders>=NEED?'#ffc863':milk);narrow(shift?'SOULS':'/ 12 SOULS',187,57,23,milk);end();
-badge(1048,50,239,83,.047);begin(1048,50,.047);narrow((left<=12?'!  ':'')+max(0,left).toFixed(1),-26,1,45,left<=12?scarlet:milk);narrow('SEC',64,6,22,milk);end();
-begin(639,25);poly(ink,-283,-25,285,-25,251,8,-220,20);if(shift)narrow('NIGHT SHIFT     /     POINTS '+(G+1)+'     /     +'+nightFare().toFixed(1)+'s PER SOUL',0,-2,18,milk);else for(let i=0;i<21;i++){let x=(i-10)*20;poly(i<G?milk:i===G?scarlet:wall,x-6,-10,x+6,-13,x+5,2,x-6,5)}end();
-if(msgLife>0||banner>0){let s=msgLife>0?message:stages[act];let col=msgLife>0?msgColor:milk;begin(640,84,-.03);let w=max(292,s.length*15+44);poly(ink,-w/2,-25,w/2,-32,w/2-9,24,-w/2+12,31);narrow(s,0,0,28,col);end()}
+if(rescue)rescueHud(q);else{
+ if(q)arcadeHud(q);if(ghostRun)rewindHud();
+ if((q?.passage||q?.tunnel&&q.rule)&&msgLife<=0&&banner<=0&&gap>110){
+  const here=q.tunnel,known=ghostRun?.times[G];
+  const text=here?tunnelNames[here-1]+'    /    '+q.part+' OF 2':
+   doubled?'SPLIT   /   STREET LINE':known?'LAST RUN   /   '+(known.entered?'TUNNEL':'STREET'):'TUNNEL   /   EXTRA SOULS';
+  badge(640,68,363,49,-.023,ink,amber);
+  narrow(text,640,68,19,amber);
+ }
+begin(0,0);poly(ink,0,0,315,0,271,86,0,114);traveler(44,81,.62,milk,1,1);narrow(String(riders).padStart(2,'0'),92,51,48,riders>=NEED?'#ffc863':milk);narrow(shift?'SOULS':'/ '+NEED+' SOULS',187,57,23,milk);end();
+badge(1048,50,239,83,.047);begin(1048,50,.047);
+// Arrival margin if the driver releases the brake now and coasts to dawn.
+// No guesses about future collisions, boarding or express bonuses.
+const clockOnly=shift||practice;
+narrow((left<=12?'!  ':'')+max(0,left).toFixed(1),-27,clockOnly?1:-8,clockOnly?45:39,left<=12?scarlet:milk);narrow('SEC',64,clockOnly?6:-4,21,milk);
+if(!clockOnly){
+ const remaining=max(0,total-dist),rise=(topSpeed-speed)/55,delta=(speed+topSpeed)*rise*.5;
+ const margin=left-(remaining>=delta?rise+(remaining-delta)/topSpeed:(sqrt(speed*speed+110*remaining)-speed)/55);
+ narrow('NONSTOP   '+(margin>=0?'+':'')+margin.toFixed(1)+'s',-2,20,17,margin<0?scarlet:margin<3?amber:ice);
+}
+end();
+begin(639,25);poly(ink,-283,-25,285,-25,251,8,-220,20);if(shift)narrow('NIGHT SHIFT     /     POINTS '+(G+1)+'     /     +'+nightFare().toFixed(1)+'s PER SOUL',0,-2,18,milk);else for(let i=0;i<21;i++){let x=(i-10)*20,f=forks[i];poly(i===G?scarlet:f.entered||f.tunnel?amber:i<G?milk:wall,x-6,-10,x+6,-13,x+5,2,x-6,5);if(f.passage)poly(i<G&&!f.entered?ash:amber,x-7,-21,x+7,-21,x,-13)}end();
+}if(msgLife>0||banner>0){let s=msgLife>0?message:rescue?stages[act]:reelName();let col=msgLife>0?msgColor:milk;begin(640,84,-.03);let w=max(292,s.length*15+44);poly(ink,-w/2,-25,w/2,-32,w/2-9,24,-w/2+12,31);narrow(s,0,0,28,col);end()}
 if(bump>.01){c.globalAlpha=bump*.4;rect(red,0,0,W,H);c.globalAlpha=1}if(bal>0){let bp=smooth(bal);for(let i=0;i<paid;i++){let x=lerp(69,640+boardingSide*(328+i*65),bp),y=lerp(55,528,bp)-120*sin(bp*PI);flare(x,y,bp*.65,bal*.38);begin(x,y,boardingSide*.14*bp,(.44+1.02*bp)*bal);ell(ink,0,-38,30,58);traveler(0,0,1,milk,-boardingSide,G+i);end()}}
 if(pickup>0){c.globalAlpha=pickup;for(let i=0;i<13;i++){let a=hash(861+i)*TAU+.6*pickup;let d=129-65*pickup;let x=96+sin(a)*d,y=43+cos(a)*d;poly(milk,x-2,y,x+sin(a)*14,y+cos(a)*14,x+3,y+3)}c.globalAlpha=1}
 if(burst>0){c.globalAlpha=burst*.66;for(let i=0;i<22;i++){let k=i*79+hash(i)*41-160;poly(paper,k,720,k+9,720,lerp(k,640,.39),505); }c.globalAlpha=1}
 muteButton()}
-function intro(){rect(ink,0,0,W,H);poly(paper,0,0,731,0,444,720,0,720);poly(red,0,0,62,0,0,659);begin(76,92,-.081);lettering('NACHT',0,0,486,108,ink);lettering('ZUG',97,122,329,128,red);txt('Twelve souls.',-12,348,54,ink,'left','bold italic');txt('Seventy-eight seconds.',-8,407,41,ink,'left','bold italic');txt('Then the city closes.',-10,461,35,ink,'left','normal');end();
+function chooseTicket(){
+ const n=rescue?edition:line,count=rescue?services.length:lines.length;
+ begin(44,345,-.035);
+ narrow((rescue?'SERVICE':'TIMETABLE')+'   '+(n+1)+' / '+count+'     •     A / D  TO CHANGE',7,-23,18,ink,'left');
+ poly(ink,-6,-2,439,4,434,81,1,77);
+ poly(scarlet,16,39,43,18,43,58);
+ poly(scarlet,416,42,389,20,389,61);
+ narrow(routeName().toUpperCase(),216,40,33,milk,'center',.87);
+ const r=readRecord(routeRecordKey());
+ if(rescue){
+  txt('Five seats. Save 18.',4,123,36,ink,'left','bold italic');
+  const copy=edition?['Red LAST tickets must','get off at this shelter.']:['Sun: an extra seat.','Moon: a ferry and a bell pip.'];
+  txt(copy[0],5,173,23,ink,'left','normal');txt(copy[1],5,205,23,ink,'left','normal');
+ }else{
+  const {need,seconds,detail}=getGoal();
+  txt(need+' souls. '+seconds+' seconds.',4,123,36,ink,'left','bold italic');
+  txt(detail[0],5,173,24,ink,'left','normal');txt(detail[1],5,205,24,ink,'left','normal');
+ }
+ if(r)narrow('BEST    /    '+r+(rescue?' SAFE':' SOULS'),5,241,18,red,'left');
+ end();
+}
+function intro(){rect(ink,0,0,W,H);poly(paper,0,0,690,0,462,720,0,720);poly(red,0,0,62,0,0,589);
+ begin(76,65,-.081);lettering('NACHT',0,0,458,101,ink);lettering('ZUG',101,117,302,113,red);end();chooseTicket();
 narrow('SET THE POINTS',760,77,37,milk,'left');txt('A / D or ← / → to pick a rail.',744,132,27,milk,'left','normal');txt('The lever locks as the rails split.',726,170,25,ash,'left','italic');
 signal(716,263,1.35,2,-1,false);txt('Brake for the waiting souls.',782,239,28,milk,'left');txt('Hold SPACE until you pass at 55 or less.',782,280,22,milk,'left','normal');txt('Release to gather speed.',782,314,22,ash,'left','italic');
-signal(665,407,1.2,-1,-1,false);txt('Barrier. Lose six seconds!',732,405,25,milk,'left');signal(628,499,1.22,3,1,false);txt('Express. Gain three seconds.',698,497,25,milk,'left');
-begin(833,607,-.047);poly(red,-270,-26,304,-51,267,36,-293,43);narrow('ENTER   /   DEPART',0,3,33,milk);end();narrow('TOUCH: TAP EITHER SIDE TO STEER  •  HOLD CENTRE TO BRAKE',850,682,18,ash);
-begin(47,602,-.045);bellIcon(22,4,1.1,red);narrow('3 STOPS CHARGE THE BELL.',62,-7,22,ink,'left');narrow('B  /  RIDE BOTH RAILS AT SPEED.',62,25,21,ink,'left');end();muteButton()}
-function result(){let win=!reason;if(win){rect(paper,0,0,W,H);ell(red,1027,214,158);cityStrip(876,484,1.5);cityStrip(306,548,1.5,1);poly(ink,0,519,1301,455,1301,741,-21,741);for(let i=0;i<riders;i++){let k=i%8,r=floor(i/8),col=['#755848','#b69772','#dfc09b',milk][3-floor((riders-1)/8)+r];traveler(735+k*67+hash(i)*23,495+r*51+sin(.7*t+i)*4,.78+hash(i)*.45,col,1,i)}}else{background(true);poly(ink,0,539,1280,449,1280,720,0,720)}poly(ink,0,0,647,0,570,294,726,694,0,720);begin(56,102,-.065);narrow('E N D   O F   T H E   L I N E',0,-30,21,ash,'left');lettering(win?'ENDE':'HALT',0,13,479,136,win?milk:scarlet);txt(shift?'Dawn never came.':win?'Day broke.':reason==='late'?'The city shut its jaws.':'Too many left behind.',2,211,42,milk,'left','bold italic');txt(shift?('You passed '+G+' junctions in '+elapsed.toFixed(1)+' seconds.'):win?'Behind you, the rails went quiet.':reason==='late'?'Go easy on the brakes. Seek +3.':'Slow to 55 to let the souls aboard.',3,258,23,milk,'left','normal');narrow(shift?riders+'   SOULS':riders+' / '+NEED+'   SOULS',0,345,43,milk,'left');narrow(shift?(newBest?'NEW RECORD   /   ':'BEST   /   ')+shiftBest+'   SOULS':strikes+'  BARRIERS     •     '+max(0,left).toFixed(1)+'  SEC LEFT',4,392,23,ash,'left');poly(red,-4,473,441,459,419,529,9,541);narrow('ENTER   /   DRIVE AGAIN',211,501,27,milk);end();if(win&&newBest)narrow('NEW RECORD',1092,669,27,milk);
+signal(665,376,1.08,-1,-1,false);txt('Barrier. Lose six seconds!',732,375,25,milk,'left');signal(637,451,1.08,3,1,false);txt('Express. Gain three seconds.',704,449,25,milk,'left');
+poly(amber,576,502,622,501,618,517,600,530,582,520);poly(ink,595,504,605,504,605,514,612,512,600,524,588,514,595,514);
+txt('Brake on gold: two hidden stops.',670,516,25,amber,'left');
+begin(833,607,-.047);poly(red,-270,-26,304,-51,267,36,-293,43);narrow(touch?'TAP   /   DEPART':'ENTER   /   DEPART',0,3,33,milk);end();narrow('TOUCH: TAP EITHER SIDE TO STEER  •  HOLD CENTRE TO BRAKE',850,682,18,ash);
+begin(47,636,-.045);bellIcon(22,4,1.1,red);narrow('3 STOPS CHARGE THE BELL.',62,-7,22,ink,'left');narrow('B  /  RIDE BOTH RAILS AT SPEED.',62,25,21,ink,'left');end();muteButton()}
+function result(){let win=!reason;if(win){rect(paper,0,0,W,H);ell(red,1027,214,158);cityStrip(876,484,1.5);cityStrip(306,548,1.5,1);poly(ink,0,519,1301,455,1301,741,-21,741);// Make room for a lamplit (often 40+) crowd; the old four-row
+ // palette underflowed and the last survivors were below the frame.
+ const cols=max(8,ceil(riders/5)),rows=ceil(riders/cols);
+ for(let i=0;i<riders;i++){
+   const k=i%cols,r=floor(i/cols),col=['#766350','#98826c','#b69772','#dfc09b',milk][5-rows+r];
+   traveler(738+(k+hash(i)*.27)*(513/cols),514+r*47+sin(.7*t+i)*3,min(.89,10/cols)*(.78+hash(i)*.32),col,1,i)
+ }
+ }else{background(true);poly(ink,0,539,1280,449,1280,720,0,720)}poly(ink,0,0,647,0,570,294,726,694,0,720);begin(56,102,-.065);narrow('E N D   O F   T H E   L I N E',0,-30,21,ash,'left');lettering(win?'ENDE':'HALT',0,13,479,136,win?milk:scarlet);txt(shift?'Dawn never came.':win?'Day broke.':reason==='late'?'The city shut its jaws.':'Too many left behind.',2,211,42,milk,'left','bold italic');txt(shift?('You passed '+G+' junctions in '+elapsed.toFixed(1)+' seconds.'):win?'Behind you, the rails went quiet.':reason==='late'?'Go easy on the brakes. Seek +3.':'Slow to 55 to let the souls aboard.',3,258,23,milk,'left','normal');narrow(shift?riders+'   SOULS':riders+' / '+NEED+'   SOULS',0,345,43,milk,'left');narrow(shift?(newBest?'NEW RECORD   /   ':'BEST   /   ')+shiftBest+'   SOULS':strikes+'  BARRIERS     •     '+max(0,left).toFixed(1)+'  SEC LEFT',4,392,23,ash,'left');poly(red,-4,473,441,459,419,529,9,541);narrow('ENTER   /   DRIVE AGAIN',211,501,27,milk);end();if(!shift){
+ const note=line===1?'  /  '+rewards+' LAMP RIDERS':line===2?'  /  '+(rewards/2)+' PAIRS':'';
+ badge(955,306,492,55,-.031);narrow(routeName().toUpperCase()+'   /   '+(newBest?'NEW ':'')+'BEST '+routeRecord+note,954,306,18,amber);
+ begin(74,533,-.055);
+ for(let i=0;i<3;i++){const hit=passages.some(p=>p.id===i+1);
+  poly(hit?amber:wall,i*30,-10,i*30+24,-12,i*30+21,4,i*30+11,12,i*30+2,7)}
+ narrow(passages.length?'TUNNELS  '+passages.length+' / 3    •    '+belowSaved+' ABOARD BELOW':'BRAKE ON GOLD TO FIND THE TUNNELS',106,0,19,amber,'left');end();
+ if(!practice&&G){badge(955,392,484,77,-.032,ink,ice);
+  narrow('G   /   RETAKE THE SAME SIGNS',955,378,23,ice);
+  narrow('MATCH YOUR LAST RUN FORK BY FORK',954,405,16,milk)}
+}
 begin(756,103,-.042);poly(ink,-38,-36,468,-53,444,62,-8,84);ln(milk,1,-17,-25,441,-45,430,45);
-narrow(shift?'N    /    BACK TO DAWN':'N    /    NIGHT SHIFT',206,-1,30,milk);narrow(shift?'ORIGINAL RUN':'ENDLESS    •    FARES BUY TIME',207,39,19,ash);end();muteButton()}
+narrow(shift?'N    /    BACK TO DAWN':'N    /    NIGHT SHIFT',206,-1,30,milk);narrow(shift?'ORIGINAL RUN':'ENDLESS    •    FARES BUY TIME',207,39,19,ash);end();badge(961,232,305,55,-.03);narrow('ESC   /   MAIN TITLE',961,231,20,milk);muteButton()}
 const ghost=layer(1280,720),gc=ghost.getContext('2d');function doubleExposure(){if(dble>0){let ss=smooth(dble);gc.drawImage(canvas,0,0);begin(640,360,.05*ss,-1,1);c.globalAlpha=.43*ss;c.globalCompositeOperation='screen';c.drawImage(ghost,-640+sin(t*6)*69,-360);end();
 begin(640,360,-.055*ss);c.globalAlpha=.3*ss;c.globalCompositeOperation='multiply';c.drawImage(ghost,-640+cos(t*6)*120,-364);end();c.globalAlpha=.22*ss;poly(scarlet,0,0,171,0,468,720,0,720);poly(scarlet,1280,0,1177,0,1038,720,1280,720);c.globalAlpha=1}
 if(flash>0){c.globalAlpha=flash*.5;rect(milk,0,0,W,H);c.globalAlpha=1}}
 function extra(){rect(ink,0,0,W,H);poly(red,0,0,773,0,537,720,0,720);begin(56,143,-.098);lettering('NACHT',0,0,480,124,milk);lettering('ZUG',132,137,360,122,ink);txt('Night shift.',0,350,68,ink,'left','bold italic');txt('No terminus this time.',4,413,31,milk,'left','italic');end();
 narrow('EIGHTEEN SECONDS.',763,120,40,milk,'left');txt('Every soul buys time. The train gets faster.',734,195,25,milk,'left','normal');txt('The pay gets worse.',719,236,27,ash,'left','italic');
-txt('Some signs trade places.',687,340,36,milk,'left','bold');txt('Wait for the swap, then throw the lever.',671,390,25,milk,'left','normal');txt('Or ring your bell to ride both tracks.',659,431,25,milk,'left','normal');begin(856,585,-.069);poly(red,-204,-33,310,-25,277,43,-215,30);narrow('ENTER  /  WORK THE SHIFT',41,2,30,milk);end();muteButton()}
+txt('Some signs trade places.',687,340,36,milk,'left','bold');txt('Wait for the swap, then throw the lever.',671,390,25,milk,'left','normal');txt('Or ring your bell to ride both tracks.',659,431,25,milk,'left','normal');
+ narrow('AFTER 7 FORKS   /   LIGHT THE LAMP, THEN PAIR STOPS',656,492,19,amber,'left');begin(856,585,-.069);poly(red,-204,-33,310,-25,277,43,-215,30);narrow(touch?'TAP  /  WORK THE SHIFT':'ENTER  /  WORK THE SHIFT',41,2,30,milk);end();muteButton()}
+// The shelter line. Tickets are destinations, not points: Sun -1, Moon +1.
+// Each block is a district; each pair is a junction. The routes mirror on replay.
+const originalStops=[
+ {title:'The shuttered houses',speech:'“The moon took our street. Do you still go there?”',
+  calls:[['S',''],['M','S'],['MM','S']]},
+ {title:'The station under the river',speech:'“They have been waiting under the water for years.”',
+  calls:[['MM','S'],['S','M'],['M','SS']]},
+ {title:'The empty shift',speech:'“When the hooter sounds, the platforms trade places.”',
+  calls:[['SS','M'],['MM','S'],['S','MM']],twists:[1]},
+ {title:'The clock factory',speech:'“One hand goes to the sun, the other to the moon.”',
+  calls:[['S','MM'],['SS','M'],['M','S']],twists:[0,2]},
+ {title:'The forgotten quarter',speech:'“I have the right ticket. I know I do.”',
+  calls:[['MM','S'],['M','SS'],['MM','S']],twists:[0,1]},
+ {title:'The mouth of dawn',speech:'“Open the doors. We can see the sea.”',
+  calls:[['SS','MM'],['M','S'],['S','MM']],twists:[1,2]}
+];
+const quota=18, RESCUE_CHARGE=4, amber='#ffc147',ice='#96deed';
+let rescue=false, car=[], manifest=[], rescued=0, lost=0, seats=5, shelterBest=0, retract=0, departed=0, doorPause=0;
+try{shelterBest=+localStorage.getItem('nachtzug-shelter-v2')||0}catch(e){}
+const hue=d=>d===-1?amber:ice,destination=d=>d===-1?'SUN':'MOON';
+function signet(x,y,d,r,bg=ink){
+ begin(x,y,0,r/20);let col=hue(d);
+ if(d===-1){for(let j=0;j<9;j++){c.rotate(TAU/9);poly(col,-3,-12,0,-22,3,-12)}ell(col,0,0,10)}else{ell(col,0,0,18);ell(bg,7,-6,16);poly(col,5,0,7,-5,13,-7,8,-9,6,-14,4,-9,0,-7,4,-6)}end();
+}
+function routePlan(){
+ let z=65;
+ shelterStops.forEach((stage,a)=>{
+  stage.calls.forEach(([one,two],idx)=>{
+    let options=[one,two].map(s=>[...s].map(k=>k==='S'?-1:1));
+    if((a||idx)&&rand()>.5)options.reverse();
+    z+=idx===0?408:340+rand()*18;
+    forks.push({id:forks.length,d:z,act:a,l:options[0].length,r:options[1].length,tickets:options,last:stage.last?.[0]===idx?stage.last[1]:0,chosen:0,done:false,twist:!!stage.twists?.includes(idx),changed:false});
+  });
+  z+=358;
+  forks.push({id:forks.length,d:z,act:a,l:4,r:5,gate:true,chosen:0,done:false});
+ });
+ total=z+138;
+}
+function beginRescue(demo=false){
+ start(false,demo,true);
+}
+function opportunity(q,d){return q.tickets[d===-1?0:1]}
+function distribution(side,final=forks[G]?.act===5){
+ let off=car.filter(p=>!side||p.d===side),missed=car.filter(p=>side&&p.d!==side);
+ let taken=missed.filter(p=>p.old||final),ride=missed.filter(p=>!p.old&&!final);
+ return {off,taken,ride};
+}
+function openGate(q){
+ mode='station';braking=false;doorPause=.18;speed=35;msgLife=0;doubled=false;dble=0;bal=0;
+ tone(61,1.4,.42);bell(328);bell(493,.17);hiss(1720,.43,.28);
+}
+function dispatch(side){
+ if(mode!=='station'||doorPause>0||(!side&&(!car.length||combo<RESCUE_CHARGE)))return;
+ const q=forks[G],{off,taken,ride}=distribution(side),last=q.act===5;
+ setNextRoute(q,side);
+ manifest.push({station:q.act,side,road:q.road||0,saved:off.map(p=>p.d),taken:taken.map(p=>p.d),staying:ride.map(p=>p.d)});
+ if(side===0){combo=0;doubled=true;dble=1;dCount++;flash=.72;bell(439);bell(553,.095);bell(657,.18)}
+ else if(side===1&&!last)combo=min(RESCUE_CHARGE,combo+1);
+ seats=max(ride.length,side===-1&&!last?6:5);
+ for(const p of ride)p.old=true;
+ car=ride;lost+=taken.length;rescued+=off.length;
+ q.chosen=side||-1;q.helped=off.length;q.sent=true;selector=q.chosen;
+ mode='run';speed=62;departed=off.length;retract=1;whistle();
+ if(off.length)for(let i=0;i<off.length;i++)bell(293*pow(2,i/6),i*.155);
+ if(taken.length)tone(146,1.3,.24,'sawtooth',.16,28);
+ let outcome=off.length+' SAFE'+(taken.length?'    /    '+taken.length+' LOST':'')+(ride.length?'    /    '+ride.length+' STAY':'');
+ poke(outcome,taken.length?scarlet:milk,2.1);
+}
+function rescueSplit(){
+ if(!rescue||mode!=='run'||doubled||combo<RESCUE_CHARGE||!forks[G]||forks[G].gate)return;
+ if(car.length>=seats){poke('NO EMPTY SEATS',scarlet);return}
+ split();
+}
+function rescueCross(q){
+ q.done=true;
+ if(q.gate){
+  if(q.act===1||q.act===3){act++;banner=2.65}
+  G++;doubled=false;return;
+ }
+ const both=doubled, first=opportunity(q,q.chosen),offer=both?[...first,...opportunity(q,-q.chosen)]:first;
+ const empty=seats-car.length;
+ doubled=false;
+ if(offer.length===0)poke('EMPTY PLATFORM',ash);
+ else if(!empty)poke('CARRIAGE FULL',amber);
+ else if(speed>55.01&&!both){miss+=offer.length;poke('TOO FAST    /    BRAKE TO 55',scarlet);tone(303,.4,.18,'triangle',0,120)}
+ else {
+  let aboard=offer.slice(0,empty);
+  aboard.forEach((d,i)=>car.push({d,old:d===q.last,id:riders+i}));
+  boarded(aboard.length,q);stops++;
+  if(!both&&combo<RESCUE_CHARGE&&++combo===RESCUE_CHARGE){bell(1000,.26);chimeReady=2.6}
+  poke('+'+aboard.length+' ABOARD'+(car.length===seats?'    /    FULL':'')+(combo===RESCUE_CHARGE?'    /    BELL READY':''),milk,1.48);
+ }
+ // The automatic door trip returns the brake lever after every platform.
+ braking=false;G++;
+}
+function rescueTicket(x,y,p,scale=1){
+ begin(x,y,0,scale);
+ poly(!p?slate:p.old?scarlet:hue(p.d),-24,-29,26,-32,23,29,-25,31);
+ poly(ink,-20,-24,22,-28,19,25,-21,27);
+ if(p){
+  signet(0,p.old?-6:0,p.d,p.old?15:19);
+  if(p.old)narrow('LAST',0,16,13,scarlet);
+ }else ln(ash,2.2,-6,0,6,0);
+ end();
+}
+function rescueHud(q){
+ const block=min(6,1+floor(G/4));
+ poly(ink,0,0,338,0,312,87,0,99);
+ narrow(String(rescued).padStart(2,'0'),66,47,51,rescued>=quota?amber:milk);
+ narrow('/ 18  SAFE',165,48,26,milk);narrow('LOST '+lost,268,48,17,lost?scarlet:ash);
+ begin(639,22);poly(ink,-281,-25,280,-25,257,17,-255,23);
+ narrow('SHELTER  '+block+' / 6     •     '+shelterStops[block-1].title.toUpperCase(),0,1,19,milk);end();
+ begin(1044,64,.018);poly(ink,-147,-75,144,-72,132,48,-133,41);
+ narrow('ABOARD   '+car.length+' / '+seats,0,-39,19,milk);
+ for(let i=0;i<seats;i++)rescueTicket((i-(seats-1)/2)*41,1,car[i],.725);end();
+ if(q&&!q.gate){
+  let a=q.act,offset=q.id%4;
+  begin(162,578,-.05);poly(ink,-156,-58,176,-49,173,38,-166,33);
+  narrow(roadName(q.road)+'    /    NEXT STOPS',0,-32,17,q.road?hue(q.road):ash);
+  for(let i=0;i<3;i++){
+   let f=forks[a*4+i],x= -111+i*70;
+   if(i<offset){narrow('✓',x,4,26,ash);continue}
+   if(i===offset)poly(wall,x-32,-17,x+29,-20,x+30,22,x-32,21);
+   for(let j=0;j<2;j++){let opts=f.tickets[j];
+    if(!opts.length)narrow('–',x+(-1+j*2)*15,5,21,ash);
+    else{if(f.last===opts[0])ell(scarlet,x+(-1+j*2)*15,0,14);signet(x+(-1+j*2)*15,0,opts[0],10,i===offset?wall:ink);if(opts.length===2)narrow('2',x+(-1+j*2)*15,15,12,milk)}
+   }
+  }
+  narrow('›',67,0,34,milk);narrow('HOME',120,0,19,milk);end()
+ }
+ if(retract>0&&departed){
+  let k=1-smooth(retract);
+  for(let i=0;i<departed;i++){
+    let d=manifest.at(-1).saved[i];
+    begin(640+d*(130+i*48+135*k),490-360*k-25*i,0,1-k*.42);
+    c.globalAlpha=clamp(retract*3);let col=hue(d);
+    traveler(0,0,1,col,d,i,.6*sin(t*8+i));signet(0,-126,d,16);end()
+  }
+ }
+}
+function stationScene(){
+ const q=forks[G],stage=shelterStops[q.act],last=q.act===5;
+ palette();rect(ink,0,0,W,H);
+ // The tram has stopped. A cut-paper cross section replaces the windscreen.
+ poly(sky,0,0,627,0,454,396,-8,536);poly(dusk,650,0,1280,0,1280,459,712,321);
+ begin(0,0);c.save();c.beginPath();c.rect(0,0,W,405);c.clip();
+ cityStrip(234,364,1.5,0);cityStrip(1004,339,1.4,1);
+ if(act===1){works(89,359,1.18,1,4);works(1163,341,1.13,-1,6)}
+ if(act===2){jaws(0,350,1.22,1,7);jaws(1255,358,1.13,-1,18)}
+ moon(1118,139,92,-.8);c.restore();end();
+ poly(ink,88,-12,1133,-15,993,146,265,154);
+ narrow('S H E L T E R   '+(q.act+1)+'  /  6      •      '+rescued+' SAFE     •     '+lost+' LOST',638,26,18,ash);
+ txt(stage.title,640,68,46,milk,'center','bold italic');
+ txt(stage.speech,640,116,22,milk,'center','italic');
+ begin(642,251,-.018);
+ poly(ink,-454,-91,-420,-104,412,-94,452,-69,410,111,-448,113);
+ poly(red,-431,-79,422,-72,408,82,-425,92);
+ for(let i=0;i<seats;i++){
+  const p=car[i],x=(i-(seats-1)/2)*(790/seats),w=357/seats;
+  poly(ink,x-w-1,-65,x+w,-62,x+w-5,58,x-w,64);
+  if(p){let col=hue(p.d);poly(col,x-w+7,-57,x+w-7,-55,x+w-10,52,x-w+6,53);
+   traveler(x-10,54,.96,ink,1,p.id,.35*sin(t*2+i));
+   ell(ink,x+w-28,-33,20);signet(x+w-28,-33,p.d,15);
+   if(p.old){rect(ink,x-w+3,24,w*2-5,30);narrow('LAST CALL',x,38,19,scarlet)}
+  }else narrow('EMPTY',x,0,18,ash);
+ }
+ for(let i of [-1,1]){ell(ink,i*321,101,28);ell(slate,i*321,101,14)}
+ end();
+ poly(ink,0,366,1280,363,1280,720,0,720);
+ let label=last?'Last shelter. Everyone left aboard will be lost.':'Unmatched riders get one more shelter. Red tickets expire here.';
+ txt(label,640,393,24,milk,'center','italic');
+ for(let s of [-1,1]){
+  const res=distribution(s),x=s<0?316:964;begin(x,503,s*.014);
+  poly(hue(s),-288,-81,288,-89,277,76,-277,83);
+  poly(ink,-282,-75,282,-83,271,70,-271,77);
+  signet(-227,-16,s,34);narrow((touch?'TAP':s<0?'A':'D')+'   /   '+destination(s)+' SHELTER',18,-45,27,hue(s));
+  narrow(res.off.length+' SAFE     '+res.ride.length+' STAY     '+res.taken.length+' LOST',23,-4,25,res.taken.length?scarlet:milk);
+  let preview=last?'END OF THE LINE':s<0?'VIADUCT    /    6 SEATS    •    FIXED SIGNS':'CANAL    /    +1 '+destination(landings[q.act+1][1])+' RIDER    •    '+(combo>=RESCUE_CHARGE?'FULL BELL':'+1 BELL')+'    •    SWAPS';
+  narrow(preview,10,39,19,milk);
+  end()
+ }
+ const ready=combo===RESCUE_CHARGE&&car.length>0;
+ begin(640,642,-.014);poly(ready?red:slate,-414,-35,408,-39,398,33,-405,38);
+ bellIcon(-351,0,1.08,ready?milk:ash);
+ narrow(!car.length?'EMPTY CAR     /     CHOOSE THE NEXT LINE':ready?(touch?'TAP':'B')+'   /   SPLIT THE TRAIN     •     SAVE ALL '+car.length+' ABOARD':'BELL   '+combo+' / 4     •     FOUR STOPS TO SPLIT THE TRAIN',29,0,24,ready?milk:'#cfb493');end();
+ narrow(last?'ONE LAST CHOICE.':ready?'SPLITTING SPENDS THE BELL. RETURN TO THE CITY LINE WITH 5 SEATS.':'THE SHELTER YOU CHOOSE SETS THE NEXT ROUTE.',640,699,16,milk);muteButton();
+}
+function rescueBrief(){
+ rect(ink,0,0,W,H);poly(paper,0,0,595,0,449,720,0,720);poly(red,0,0,60,0,0,528);
+ begin(66,69,-.085);lettering('NACHT',0,0,399,98,ink);lettering('ZUG',100,116,282,104,red);end();
+ chooseTicket();
+ narrow('SUN     /     SAFE VIADUCT',46,633,19,ink,'left');
+ narrow('MOON     /     CROWDED CANAL',46,662,19,ink,'left');
+ narrow('THE SHELTER LINE',616,74,41,milk,'left');txt('Three platforms, then a choice.',610,126,29,milk,'left','italic');
+ signal(627,215,1.24,2,-1,true);txt('Choose a rail with A / D or ← / →.',694,187,27,milk,'left');
+ txt('Hold SPACE through the stop to board.',694,228,24,milk,'left','normal');
+ txt('Slow to 55. Release after each platform.',694,266,23,ash,'left','italic');
+ signet(551,354,-1,26);signet(603,354,1,26);
+ txt('Sun and Moon tickets go to different homes.',655,328,24,milk,'left');
+ txt('At the shelter, choose who gets off.',655,366,24,milk,'left','normal');
+ txt('Miss twice and the city takes them.',655,403,23,ash,'left','italic');
+ bellIcon(536,491,1.38,amber);txt('Four pickups charge the bell.',596,470,27,milk,'left');
+ txt('Press B to take both rails or open both shelters.',596,511,23,milk,'left','normal');
+ begin(832,608,-.042);poly(red,-270,-26,304,-51,267,36,-293,43);narrow(touch?'TAP   /   DEPART':'ENTER   /   DEPART',0,3,33,milk);end();
+ narrow('TOUCH: TAP A SIDE TO STEER  •  HOLD CENTRE TO BRAKE',832,681,18,ash);muteButton()
+}
+function shelterEnding(){
+ const win=rescued>=quota;rect(win?paper:'#5f2220',0,0,W,H);ell(win?red:ink,1027,210,157);
+ if(!win)eye(1027,211,1.97,-11);
+ cityStrip(827,410,1.24);cityStrip(705,493,1.27,1);poly(ink,0,498,1280,420,1280,720,0,720);
+ const all=manifest.flatMap(g=>g.saved);for(let i=0;i<rescued;i++){let k=i%9,r=floor(i/9);traveler(710+k*59+hash(i)*20,500+r*47+sin(t+i)*4,.65+.2*hash(i+3),hue(all[i]),1,i)}
+ poly(ink,0,0,608,0,587,267,716,720,0,720);
+ begin(61,88,-.055);narrow('S H E L T E R   L I N E   /   E N D E',0,-19,20,ash,'left');lettering(win?'ENDE':'HALT',0,24,463,132,win?milk:scarlet);
+ txt(win?'Day broke.':'The city kept its due.',0,227,42,milk,'left','bold italic');
+ narrow(rescued+' / 18   SAFE     •     '+lost+'   LOST',1,304,35,milk,'left');
+ narrow('SUN   '+manifest.filter(g=>g.side===-1).length+'      MOON   '+manifest.filter(g=>g.side===1).length+'      BOTH   '+manifest.filter(g=>g.side===0).length,2,350,23,ash,'left');
+ narrow('BEST   '+shelterBest+' SAFE',2,404,21,amber,'left');
+ poly(red,-3,465,440,454,421,521,8,537);narrow('ENTER   /   RESCUE AGAIN',208,498,26,milk);end();
+ badge(975,172,301,52,-.03);narrow('ESC   /   MAIN TITLE',975,173,20,milk);badge(975,69,435,73,-.032);narrow('T   /   TIMED RUN      N   /   NIGHT SHIFT',976,69,20,milk);muteButton();
+}
+
+// Shelter choice also lays the next mile of track. Each ferry joins a particular queue.
+// The relief tram calls at six other shelters. The passenger marked LAST
+// has already missed an earlier tram and MUST alight at this district's shelter.
+const services=[
+ {name:'First service',key:'nachtzug-shelter-v2',stops:originalStops,docks:[null,[1,-1],[1,-1],[2,1],[0,-1],[1,1]]},
+ {name:'Relief tram',key:'nachtzug-relief',docks:[null,[1,1],[2,-1],[0,1],[2,-1],[1,-1]],stops:[
+  {title:'The dying streetlamp',speech:'“I missed the first tram. Will you take me home?”',calls:[['S','MM'],['SS','M'],['M','S']],last:[0,-1]},
+  {title:'A pier without a ship',speech:'“The water follows us up the stairs.”',calls:[['S','MM'],['SS','M'],['S','M']],last:[2,1],twists:[0]},
+  {title:'The broken whistle',speech:'“By the time I heard it, the train had already gone.”',calls:[['MM','S'],['M','SS'],['S','MM']],last:[1,1],twists:[1,2]},
+  {title:'The button works',speech:'“Two of us left. Not even enough for a coat.”',calls:[['SS','M'],['M','S'],['SS','MM']],last:[1,-1],twists:[0,1]},
+  {title:'A bell under the stones',speech:'“Please, not another night in this place.”',calls:[['M','SS'],['S','MM'],['S','MM']],last:[0,1],twists:[0,1,2]},
+  {title:'The last tenement',speech:'“You can sleep now, driver. We are here.”',calls:[['SS','MM'],['S','MM'],['MM','SS']],twists:[0,2]}
+ ]}
+];
+let shelterStops=originalStops,landings=services[0].docks;
+const roadName = route=>route<0?'SUN VIADUCT':route>0?'MOON CANAL':'CITY LINE';
+function setNextRoute(q,route){
+ if(q.act===5)return;
+ const [dock,stamp]=landings[q.act+1];
+ for(let i=0;i<4;i++){
+  const stop=forks[q.id+1+i];
+  stop.road=route;
+  if(i===3)continue;
+  if(route===-1)stop.twist=false; // open viaduct: the lever can be set immediately
+  if(route===1&&i===dock){
+    const fromFerry=stop.tickets.find(group=>group[0]===stamp);
+    fromFerry.push(stamp);
+    stop.l=stop.tickets[0].length;stop.r=stop.tickets[1].length;
+    stop.twist=true;stop.ferry=stamp;
+  }
+ }
+}
+function lineArt(road){
+ if(!road)return;
+ // The flat of a flooded street or the iron ribs of the elevated.
+ if(road>0){
+  rect('#15303a',-250,hy+40,1860,700);
+  let mx=640+(curve(dist+440)-curve(dist))*.72-track*.55;
+  for(let i=0;i<67;i++){
+    let f=(i/67+dist*.0017)%1,x=mx+(hash(i*79)-.5)*f*365+12*sin(t*4+i),y=hy+42+f*f*499;
+    let w=(7+f*165)*hash(i*67+25);
+    poly(i%4===0?'#f9e6b694':'#96deed55',x-w,y,x+w,y+1,x+w*.4,y+1+f*6);
+    x=-170+hash(i+449)*1650;
+    poly('#93c4d34c',x,y,x+180*f,y+3,x+125*f,y+7);
+  }
+  // Ferries cross the canal on the shore opposite the next platform.
+  for(let i=floor(dist/600)+1;i>=floor(dist/600);i--){
+   const z=i*600+400;if(z<dist)continue;
+   const d=i%2?1:-1,[x,y,p]=proj(z,d*(163+13*sin(t*.4)));
+   begin(x,y+3*sin(t*3+i),.045*sin(t*2),p*d,p);
+   poly(ink,-46,-26,45,-23,34,-4,-27,3);poly(ice,-35,-16,39,-17,37,-12,-29,-10);
+   poly(ink,-22,-25,-14,-44,27,-42,33,-23);poly(ink,-7,-43,-10,-61,2,-63,4,-42);
+   for(let j=0;j<4;j++)rect(j===2?scarlet:milk,j*9-11,-38,5,8);
+   poly('#96deed55',-31,7,37,2,49,11,-89,20);end();
+  }
+  for(let i=floor(dist/85)+8;i>=floor(dist/85);i--){
+    let z=i*85+79;
+    if(z<dist)continue;
+    for(let d of [-1,1]){
+     let [x,y,p]=proj(z,d*106);begin(x,y,0,d*p,p);
+     poly(ink,-4,4,-3,-37,4,-40,6,6);rect(ice,-3,-34,6,4);end()
+    }
+  }
+ }else{
+   rect('#4b2824',-245,hy+40,1860,700);
+   for(let i=floor(dist/116)+7;i>=floor(dist/116);i--){
+    let z=i*116+43;
+    if(z<dist-10)continue;
+    for(let side of [-1,1]){
+     let [x,y,p]=proj(z,111*side);
+     begin(x,y,0,p*side,p);
+     poly(ink,-8,12,-7,-142,3,-171,8,-130,9,38);
+     poly('#bd753f',-5,6,-5,-135,0,-148,-2,4);
+     poly(ink,0,-121,-63,-151,-76,-150,-4,-111);
+     poly(ink,-1,-104,-38,-138,-26,-136,1,-115);
+     poly(ink,-11,-19,8,-22,13,43,-5,50);end();
+     let [tx,ty,pp]=proj(z+116,111*side);
+     ln(ink,p*1.6,x,y-134*p,(tx+x)/2,(y+ty)*.5-53*(p+pp),tx,ty-134*pp);
+    }
+   }
+ }
+}
+
 let panel='',practice=false;
 function studioPanel(){
  rect('#100f12d9',0,0,W,H);badge(640,350,868,484,-.019,ink,ash);
  const dev=panel==='practice';
  narrow(dev?'PROJECTION BOOTH':'DRIVER’S CARD',640,171,45,milk);
- let lines=dev?['1     Normal run from the start',
+ let lines=dev?['1     Classic timed run from the start',
  '2     Night Shift from the start',
  '3     Practice run: no time limit or records',
- '4     Charge the bell (during practice only)']:
+ '4     Charge bell in practice     •     5     Shelter practice']:
  ['A / D or ← / →     Pick a track before it locks',
  'SPACE     Hold through the platform at 55 or less',
- 'B     Ride both tracks after three successful stops',
+ rescue?'B     Four pickups: split at a platform or shelter':'B     Ride both tracks after three successful stops',
  'ESC     Pause     •     R     Restart     •     M     Mute',
  'P     Save frame + state     •     TAB     Projection booth'];
+ if(!dev&&!rescue&&!shift){
+  narrow('TUNNEL: TAKE THE SOULS. START BRAKING IN THE GOLD STRIPE. HOLD.',640,481,20,amber);
+  narrow('NONSTOP: SECONDS TO SPARE IF YOU SKIP ALL FURTHER STOPS.',640,510,18,ice);
+ }
  lines.forEach((v,i)=>txt(v,640,244+i*51,28,milk,'center','normal'));
  narrow('ESC  OR  CLICK   /   CLOSE',640,542,22,ash);
 }
 function setPanel(v){panel=panel===v?'':v;brake(false)}
 function saveFrame(){
- const info={game:'NACHTZUG',version:1,mode,screen:panel||null,shift,practice,seed,run,act,elapsed,dist,left,speed,topSpeed,selector,braking,riders,strikes,stops,miss,combo,doubled,dCount,best,shiftBest,junction:G,junctions:forks,randomState,finish,reason,mute};
+ const info={game:'NACHTZUG',version:4,passages,belowSaved,ghostRun,service:routeName(),line,edition,lamp,pair,rewards,routeRecord,NEED,LIMIT,rescue,car,manifest,rescued,lost,seats,shelterBest,mode,screen:panel||null,shift,practice,seed,run,act,elapsed,dist,left,speed,topSpeed,selector,braking,riders,strikes,stops,miss,combo,doubled,dCount,best,shiftBest,junction:G,junctions:forks,randomState,finish,reason,mute};
  const png=canvas.toDataURL('image/png');const html='<!doctype html><meta charset="utf-8"><title>NACHTZUG capture</title><style>body{background:#100f12;color:#f9e6b6;margin:24px auto;width:95%;max-width:1280px;font-family:system-ui} img{max-width:100%;height:auto} pre{white-space:pre-wrap}</style><h1>NACHTZUG / frame &amp; state</h1><a download="nachtzug.png" href="'+png+'"><img alt="Captured frame" src="'+png+'"></a><p>Click the image to save the PNG separately.</p><details><summary>Game state</summary><pre>'+JSON.stringify(info,null,2).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></details>';
  const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));let link=document.createElement('a');link.href=url;link.download='nachtzug-'+new Date().toISOString().replaceAll(':','-')+'.html';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
-function render(){if(mode==='extra')extra();else if(mode==='title'){titleScene();muteButton()}else if(mode==='help')intro();else if(mode==='end')result();else{world();doubleExposure();cab();if(mode==='pause'){rect('#100e11ac',0,0,W,H);badge(640,355,704,211,-.04);txt('The projector is still.',640,321,47,milk,'center','bold italic');narrow('ENTER   /   RESUME         R   /   RESTART',640,396,24,ash)}}if(practice&&(mode==='run'||mode==='end'))narrow('PRACTICE  /  NO RECORDS',640,35,20,milk);if(panel)studioPanel();print()}
-function advance(){sound();if(mode==='title')mode='help';else if(mode==='help'||mode==='extra'||mode==='end'&&finish>.42)start(shift);else if(mode==='pause')mode='run'}
+function render(){if(mode==='station')stationScene();else if(mode==='extra')extra();else if(mode==='title'){titleScene();muteButton()}else if(mode==='help')rescue?rescueBrief():intro();else if(mode==='end')rescue?shelterEnding():result();else{world();doubleExposure();cab();if(mode==='pause'){rect('#100e11ac',0,0,W,H);badge(640,355,704,211,-.04);txt('The projector is still.',640,321,47,milk,'center','bold italic');narrow('ENTER   /   RESUME         R   /   RESTART',640,396,24,ash)}}if(practice&&(mode==='run'||mode==='end')){badge(471,693,143,32,.008);narrow('PRACTICE',471,694,17,milk)};if(mode==='help'||mode==='extra'){poly(ink,0,0,157,0,142,39,0,49);narrow('‹   TITLE',69,20,20,milk)}
+ if(panel)studioPanel();print()}
+function advance(){sound();if(mode==='title'){openLine('timed')}else if(mode==='help'||mode==='extra'||mode==='end'&&finish>.42){if(rescue)beginRescue();else start(shift)}else if(mode==='pause')mode='run'}
 function pause(){if(mode==='run'){mode='pause';brake(false)}else if(mode==='pause')mode='run'}
 function toggle(){mute=!mute;if(bus)bus.gain.setTargetAtTime(mute?0:.46,ac.currentTime,.01)}
 window.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;let k=e.code;if(['Space','ArrowLeft','ArrowRight','ArrowDown','KeyA','KeyD','Enter','Escape'].includes(k))e.preventDefault();if(e.repeat)return;touch=false;
 if(['KeyC','KeyP','Tab'].includes(k))e.preventDefault();
 if(k==='KeyC'||k==='Tab'){setPanel(k==='KeyC'?'controls':'practice');return}
 if(k==='KeyP'){saveFrame();return}
-if(panel){if(k==='Escape'){panel='';return}if(panel==='practice'){if(k==='Digit1')start(false);if(k==='Digit2')start(true);if(k==='Digit3')start(false,true);if(k==='Digit4'&&practice&&(mode==='run'||mode==='pause')){combo=CHARGE;panel=''}}return}
-if(k==='KeyM'){toggle();return}if(k==='Escape'){if(mode==='help'||mode==='extra'){mode='title';shift=false}else pause();return}if(k==='KeyN'&&mode==='end'){setShift();return}if(k==='KeyR'&&mode!=='title'&&mode!=='help'){start(shift,practice);return}if(mode!=='run'){if(k==='Space'||k==='Enter')advance();return}if(k==='KeyB'||k==='ArrowUp'||k==='KeyW')split();if(k==='KeyA'||k==='ArrowLeft')choose(-1);if(k==='KeyD'||k==='ArrowRight')choose(1);if(k==='Space'||k==='ArrowDown'||k==='KeyS')brake(true)});
+if(panel){if(k==='Escape'){panel='';return}if(panel==='practice'){if(k==='Digit1'){line=0;start(false)}if(k==='Digit2')start(true);if(k==='Digit3')start(false,true);if(k==='Digit5')beginRescue(true);if(k==='Digit4'&&practice&&(mode==='run'||mode==='pause')){combo=CHARGE;panel=''}}return}
+if(k==='KeyM'){toggle();return}
+if(k==='KeyG'&&mode==='end'){secondTake();return}
+if((mode==='title'||(mode==='end'&&rescue))&&['KeyT','KeyN','KeyS'].includes(k)){openLine(k==='KeyT'?'timed':k==='KeyN'?'night':'shelter');return}
+if(mode==='help'&&['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(k)){timetable(k==='ArrowLeft'||k==='KeyA'?-1:1);return}
+if(k==='KeyR'&&mode!=='title'&&mode!=='help'&&rescue){beginRescue(practice);return}
+if(mode==='station'){if(k==='KeyA'||k==='ArrowLeft')dispatch(-1);if(k==='KeyD'||k==='ArrowRight')dispatch(1);if(k==='KeyB'||k==='ArrowUp'||k==='KeyW')dispatch(0);return}if(k==='Escape'){if(mode==='help'||mode==='extra'||mode==='end'){mode='title';shift=rescue=practice=false}else pause();return}if(k==='KeyN'&&mode==='end'){setShift();return}if(k==='KeyR'&&mode!=='title'&&mode!=='help'){start(shift,practice,false,ghostRun);return}if(mode!=='run'){if(k==='Space'||k==='Enter')advance();return}if(k==='KeyB'||k==='ArrowUp'||k==='KeyW')rescue?rescueSplit():split();if(k==='KeyA'||k==='ArrowLeft')choose(-1);if(k==='KeyD'||k==='ArrowRight')choose(1);if(k==='Space'||k==='ArrowDown'||k==='KeyS')brake(true)});
 window.addEventListener('keyup',e=>{if(['Space','ArrowDown','KeyS'].includes(e.code))brake(false)});
-let bp=-1;canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(panel){panel='';return}touch=e.pointerType==='touch';canvas.setPointerCapture(e.pointerId);let b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;if(x>1180&&y<90){toggle();return}if(mode==='end'&&x>=700&&y<=206){setShift();return}if(mode!=='run'){advance();return}if(y<76&&x>=320&&x<960){pause();return}if(x>944&&y>524&&y<633&&combo===CHARGE){split();return}if(x<470)choose(-1);else if(x>810)choose(1);else {brake(true);bp=e.pointerId}});
+let bp=-1;canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(panel){panel='';return}touch=e.pointerType==='touch';canvas.setPointerCapture(e.pointerId);let b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;if(x>1180&&y<90){toggle();return}if(mode==='station'){if(y>586&&y<690&&x>=209&&x<=1075)dispatch(0);else if(y>410&&y<586&&Math.abs(x-640)>24)dispatch(x<640?-1:1);return}
+if(mode==='title'&&y>=602&&x<553){openLine(x>=295?'night':'shelter');return}
+if(mode==='help'&&y>=295&&y<=443&&x<520){timetable(x<260?-1:1);return}
+if((mode==='help'||mode==='extra')&&x<208&&y<55){mode='title';shift=rescue=practice=false;return}
+if(mode==='end'&&rescue&&x>=754&&x<=1195&&y<=135){openLine(x>=975?'night':'timed');return}
+if(mode==='end'&&rescue&&x>=754&&x<=1195&&y>=136&&y<220){mode='title';shift=rescue=practice=false;return}
+if(mode==='end'&&!rescue&&!shift&&!practice&&G&&x>=718&&x<=1207&&y>345&&y<441){secondTake();return}
+if(mode==='end'&&!rescue&&x>=700&&y>206&&y<272){mode='title';shift=rescue=practice=false;return}if(mode==='end'&&!rescue&&x>=700&&y<=206){setShift();return}if(mode!=='run'){advance();return}if(y<76&&x>=320&&x<960){pause();return}if(x>944&&y>524&&y<633&&combo===CHARGE){rescue?rescueSplit():split();return}if(x<470)choose(-1);else if(x>810)choose(1);else {brake(true);bp=e.pointerId}});
 for(let k of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(k,e=>{if(bp===e.pointerId){bp=-1;brake(false)}});
 window.addEventListener('blur',()=>{if(mode==='run')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pause()});
-let prev=0;function loop(now){let dt=prev?min(.12,(now-prev)/1000):0;prev=now;while(dt>.000001){let d=min(dt,.0167);tick(d);dt-=d}render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+// Pause and intertitles don't move. Keep RAF alive for input but never
+// repaint identical frames (including title film jitter frozen by a modal).
+let cachedPlate='',prev=0;function loop(now){let dt=prev?min(.12,(now-prev)/1000):0;prev=now;while(dt>.000001){let d=min(dt,.0167);tick(d);dt-=d}
+ const plate=(panel||mode==='pause'||mode==='help'||mode==='extra')
+   ?[mode,panel,practice,mute,line,edition,touch,run,rescue,shift,combo].join('|'):'';
+ if(!plate||plate!==cachedPlate)render();
+ cachedPlate=plate;
+ requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script></body></html>
