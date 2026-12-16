@@ -1,10 +1,20 @@
 [
   {
-    "name": "More games",
-    "note": ""
+    "name": "Aesthetics First",
+    "id": "aesthetics-first",
+    "label": "AESTHETIC-LED BATCH",
+    "note": "Six games that started with a look and a feeling instead of a genre. The mechanics came after."
+  },
+  {
+    "name": "Standalone prototypes",
+    "id": "standalone-prototypes",
+    "label": "INDIVIDUAL EXPERIMENTS",
+    "note": "One-off ideas, from a haunted municipal bath to an entire desktop built around ranked queue."
   },
   {
     "name": "Ten genres, one formula",
+    "id": "ten-genres-one-formula",
+    "label": "FORMULA LAB",
     "note": "Ten classic genres that mostly play themselves. At each checkpoint you pick one power-up, and levels, money or equipment carry over to the next run."
   }
 ]

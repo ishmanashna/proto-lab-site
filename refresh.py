@@ -42,12 +42,13 @@ PAGE = Template("""<!doctype html>
 <body id="top">
   <header class="masthead wrap">
     <span class="wordmark"><span class="mark" aria-hidden="true"></span>The Prototype Lab</span>
-    <a class="jump" href="#games">Browse games</a>
+    <a class="jump" href="#games">Browse all $total games</a>
   </header>
   <main class="wrap">
     <section class="hero" aria-labelledby="gallery-title">
       <div>
         <h1 id="gallery-title"><span>Play</span> the lab.</h1>
+        <p class="eyebrow">DONT WORK / BROWSER PROTOTYPES</p>
         <p class="lede">$description</p>
       </div>
 $feature
@@ -87,8 +88,9 @@ def game_card(game, featured=False):
     heading = "h2" if featured else "h3"
     image_loading = 'fetchpriority="high"' if featured else 'loading="lazy"'
     play_label = "Play" if featured else ""
+    link_label = f"Featured: {title}" if featured else f"Play {title}"
     indent = "      " if featured else "        "
-    markup = f"""<a class="{style}" href="games/{slug}.html" aria-label="Play {title}">
+    markup = f"""<a class="{style}" href="games/{slug}.html" aria-label="{link_label}">
   <img src="shots/{slug}.webp" width="960" height="540" alt="" {image_loading}>
   <div class="game__body">
     <div>
@@ -109,28 +111,58 @@ def load_groups():
 
 
 def render_shelves(games, groups):
-    shelves = []
-    for number, group in enumerate(groups):
-        name = group["name"]
-        members = [g for g in games[1:] if g.get("group", groups[0]["name"]) == name]
+    by_name = {group["name"]: {**group, "games": []} for group in groups}
+    default_name = "Standalone prototypes" if "Standalone prototypes" in by_name else groups[0]["name"]
+    for game in games:
+        name = game.get("group") or default_name
+        by_name.setdefault(name, {"name": name, "games": []})["games"].append(game)
+
+    used = {"top", "games", "games-1", "gallery-title"}
+    shelves, nav = [], []
+    for group in by_name.values():
+        members = group["games"]
         if not members:
             continue
-        anchor = "games" if not shelves else f"games-{number}"
-        note = f'\n      <p class="shelf__note">{escape(group["note"])}</p>' if group.get("note") else ""
+        name = group["name"]
+        stem = re.sub(r"[^a-z0-9]+", "-", group.get("id", name).lower()).strip("-") or "batch"
+        anchor = stem
+        number = 2
+        while anchor in used:
+            anchor = f"{stem}-{number}"
+            number += 1
+        used.add(anchor)
+        label = f'<p class="eyebrow">{escape(group["label"])}</p>' if group.get("label") else ""
+        note = f'<p class="shelf__note">{escape(group["note"])}</p>' if group.get("note") else ""
         cards = "\n".join(game_card(game) for game in members)
-        shelves.append(f"""    <section class="shelf" id="{anchor}" aria-labelledby="{anchor}-title">
-      <h2 id="{anchor}-title">{escape(name)}</h2>{note}
+        alias = '<span id="games-1"></span>' if name == "Ten genres, one formula" else ""
+        count = len(members)
+        nav.append(f'<a href="#{anchor}">{escape(name)} <span>{count}</span></a>')
+        shelves.append(f"""    {alias}<section class="shelf" id="{anchor}" aria-labelledby="{anchor}-title">
+      <div class="shelf__head">
+        {label}
+        <h2 id="{anchor}-title">{escape(name)}</h2>
+        {note}
+      </div>
       <div class="grid">
 {cards}
       </div>
     </section>""")
-    return "\n".join(shelves)
+    links = "\n      ".join(nav)
+    sections = "\n".join(shelves)
+    return f"""    <div id="games">
+      <nav class="shelf-nav" aria-label="Prototype collections">
+      {links}
+      </nav>
+{sections}
+    </div>"""
 
 
 def render_index(games):
+    feature = next((game for game in games if game["slug"] == "backtrack"), games[0])
     page = PAGE.substitute(
-        description="A collection of browser games, from a haunted municipal bath to a brass band of geese.",
-        feature=game_card(games[0], featured=True),
+        description="Play small experiments from the Dont Work studio. Pick a collection or jump straight into a game.",
+        total=len(games),
+        feature=game_card(feature, featured=True),
         shelves=render_shelves(games, load_groups()),
     )
     return page.encode("utf-8")
@@ -263,9 +295,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lab", type=Path, default=DEFAULT_LAB, help="path to the proto-burn checkout")
     parser.add_argument("--shots", action="store_true", help="recapture game screenshots in Chromium")
+    parser.add_argument("--index-only", action="store_true", help="regenerate the catalog without copying builds or shots")
     args = parser.parse_args()
     try:
-        refresh(args.lab.resolve(), args.shots)
+        if args.index_only:
+            index = render_index(load_games())
+            check_brand(index, "index.html")
+            (SITE / "index.html").write_bytes(index)
+        else:
+            refresh(args.lab.resolve(), args.shots)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Refresh failed: {error}\n")
 

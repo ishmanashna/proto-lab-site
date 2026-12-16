@@ -219,3 +219,13 @@ a:focus-visible { outline: 3px solid #6035cc; outline-offset: 5px; }
 @media (prefers-reduced-motion: reduce) {
   .game { transition: none; }
 }
+
+/* Collection navigation keeps the archive and latest batch one jump away. */
+.eyebrow { color: var(--muted); font: 700 .75rem/1.35 "Courier New", monospace; letter-spacing: .12em; margin: .65rem 0 0; }
+.hero .eyebrow { margin-top: 1.15rem; }
+.shelf-nav { display: flex; flex-wrap: wrap; gap: .55rem; padding: 0 0 1.15rem; }
+.shelf-nav a { display: inline-flex; align-items: center; gap: .6rem; padding: .5rem .85rem; border: 1px solid var(--ink); border-radius: 2rem; background: var(--card); text-decoration: none; font-size: .875rem; font-weight: 700; }
+.shelf-nav a:first-child, .shelf-nav a:hover { background: var(--lime); }
+.shelf-nav span { font: 700 .75rem "Courier New", monospace; }
+.shelf { scroll-margin-top: 1rem; }
+.shelf__head .eyebrow { margin: 0 0 .45rem; }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A collection of browser games, from a haunted municipal bath to a brass band of geese.">
+  <meta name="description" content="Play small experiments from the Dont Work studio. Pick a collection or jump straight into a game.">
   <meta name="theme-color" content="#f3f0e8">
   <title>The Prototype Lab</title>
   <link rel="stylesheet" href="gallery.css">
@@ -11,29 +11,137 @@
 <body id="top">
   <header class="masthead wrap">
     <span class="wordmark"><span class="mark" aria-hidden="true"></span>The Prototype Lab</span>
-    <a class="jump" href="#games">Browse games</a>
+    <a class="jump" href="#games">Browse all 28 games</a>
   </header>
   <main class="wrap">
     <section class="hero" aria-labelledby="gallery-title">
       <div>
         <h1 id="gallery-title"><span>Play</span> the lab.</h1>
-        <p class="lede">A collection of browser games, from a haunted municipal bath to a brass band of geese.</p>
+        <p class="eyebrow">DONT WORK / BROWSER PROTOTYPES</p>
+        <p class="lede">Play small experiments from the Dont Work studio. Pick a collection or jump straight into a game.</p>
       </div>
-      <a class="game game--feature" href="games/ghosting.html" aria-label="Play Ghosting">
-        <img src="shots/ghosting.webp" width="960" height="540" alt="" fetchpriority="high">
+      <a class="game game--feature" href="games/backtrack.html" aria-label="Featured: Backtrack">
+        <img src="shots/backtrack.webp" width="960" height="540" alt="" fetchpriority="high">
         <div class="game__body">
           <div>
-            <p class="genre">Time-loop action</p>
-            <h2>Ghosting</h2>
-            <p class="pitch">A masked soloist and every one of their past performances take a seven-night subscription at a paper theatre.</p>
+            <p class="genre">Cassette Futurism</p>
+            <h2>Backtrack</h2>
+            <p class="pitch">Skim a flooded industrial world in a flying tape deck. Rewind out of a crash, but the delivery clock won’t rewind with you.</p>
           </div>
           <span class="play" aria-hidden="true">Play</span>
         </div>
       </a>
     </section>
-    <section class="shelf" id="games" aria-labelledby="games-title">
-      <h2 id="games-title">More games</h2>
+    <div id="games">
+      <nav class="shelf-nav" aria-label="Prototype collections">
+      <a href="#aesthetics-first">Aesthetics First <span>6</span></a>
+      <a href="#standalone-prototypes">Standalone prototypes <span>12</span></a>
+      <a href="#ten-genres-one-formula">Ten genres, one formula <span>10</span></a>
+      </nav>
+    <section class="shelf" id="aesthetics-first" aria-labelledby="aesthetics-first-title">
+      <div class="shelf__head">
+        <p class="eyebrow">AESTHETIC-LED BATCH</p>
+        <h2 id="aesthetics-first-title">Aesthetics First</h2>
+        <p class="shelf__note">Six games that started with a look and a feeling instead of a genre. The mechanics came after.</p>
+      </div>
       <div class="grid">
+        <a class="game" href="games/nachtzug.html" aria-label="Play Nachtzug">
+          <img src="shots/nachtzug.webp" width="960" height="540" alt="" loading="lazy">
+          <div class="game__body">
+            <div>
+              <p class="genre">German Expressionism</p>
+              <h3>Nachtzug</h3>
+              <p class="pitch">Drive the last tram through a city cut from black paper. Switch tracks and slow down long enough to carry lost souls into dawn.</p>
+            </div>
+            <span class="play" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="game" href="games/sacred-pool.html" aria-label="Play Sacred Pool">
+          <img src="shots/sacred-pool.webp" width="960" height="540" alt="" loading="lazy">
+          <div class="game__body">
+            <div>
+              <p class="genre">Angelcore</p>
+              <h3>Sacred Pool</h3>
+              <p class="pitch">Bank a winged pearl around a gilded billiards table and crack the seals on an angel’s eye.</p>
+            </div>
+            <span class="play" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="game" href="games/repeats.html" aria-label="Play Repeats">
+          <img src="shots/repeats.webp" width="960" height="540" alt="" loading="lazy">
+          <div class="game__body">
+            <div>
+              <p class="genre">Hauntology</p>
+              <h3>Repeats</h3>
+              <p class="pitch">An after-school broadcast from an abandoned estate. Record yourself and use the repeats to get out.</p>
+            </div>
+            <span class="play" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="game" href="games/backtrack.html" aria-label="Play Backtrack">
+          <img src="shots/backtrack.webp" width="960" height="540" alt="" loading="lazy">
+          <div class="game__body">
+            <div>
+              <p class="genre">Cassette Futurism</p>
+              <h3>Backtrack</h3>
+              <p class="pitch">Skim a flooded industrial world in a flying tape deck. Rewind out of a crash, but the delivery clock won’t rewind with you.</p>
+            </div>
+            <span class="play" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="game" href="games/shove-club.html" aria-label="Play SHOVE CLUB!">
+          <img src="shots/shove-club.webp" width="960" height="540" alt="" loading="lazy">
+          <div class="game__body">
+            <div>
+              <p class="genre">Kidcore</p>
+              <h3>SHOVE CLUB!</h3>
+              <p class="pitch">Flick your duck and knock the others off the table. Play the five-round Recess League or a secret-aim, same-room duel.</p>
+            </div>
+            <span class="play" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="game" href="games/slipdisc.html" aria-label="Play Slipdisc">
+          <img src="shots/slipdisc.webp" width="960" height="540" alt="" loading="lazy">
+          <div class="game__body">
+            <div>
+              <p class="genre">Y2K</p>
+              <h3>Slipdisc</h3>
+              <p class="pitch">Race on a compact-disc highway. Graze the pack for boost, then burn it to cut ahead.</p>
+            </div>
+            <span class="play" aria-hidden="true"></span>
+          </div>
+        </a>
+      </div>
+    </section>
+    <section class="shelf" id="standalone-prototypes" aria-labelledby="standalone-prototypes-title">
+      <div class="shelf__head">
+        <p class="eyebrow">INDIVIDUAL EXPERIMENTS</p>
+        <h2 id="standalone-prototypes-title">Standalone prototypes</h2>
+        <p class="shelf__note">One-off ideas, from a haunted municipal bath to an entire desktop built around ranked queue.</p>
+      </div>
+      <div class="grid">
+        <a class="game" href="games/lol-simulator.html" aria-label="Play 36-LOLsimulator">
+          <img src="shots/lol-simulator.webp" width="960" height="540" alt="" loading="lazy">
+          <div class="game__body">
+            <div>
+              <p class="genre">Ranked-life simulator · Español</p>
+              <h3>36-LOLsimulator</h3>
+              <p class="pitch">You play the person at the keyboard, not the champion. Queue up, manage tilt and energy, and try to keep the rest of your life from falling apart.</p>
+            </div>
+            <span class="play" aria-hidden="true"></span>
+          </div>
+        </a>
+        <a class="game" href="games/ghosting.html" aria-label="Play Ghosting">
+          <img src="shots/ghosting.webp" width="960" height="540" alt="" loading="lazy">
+          <div class="game__body">
+            <div>
+              <p class="genre">Time-loop action</p>
+              <h3>Ghosting</h3>
+              <p class="pitch">A masked soloist and every one of their past performances take a seven-night subscription at a paper theatre.</p>
+            </div>
+            <span class="play" aria-hidden="true"></span>
+          </div>
+        </a>
         <a class="game" href="games/tourist-defense.html" aria-label="Play Postcard Patrol">
           <img src="shots/tourist-defense.webp" width="960" height="540" alt="" loading="lazy">
           <div class="game__body">
@@ -146,9 +254,12 @@
         </a>
       </div>
     </section>
-    <section class="shelf" id="games-1" aria-labelledby="games-1-title">
-      <h2 id="games-1-title">Ten genres, one formula</h2>
-      <p class="shelf__note">Ten classic genres that mostly play themselves. At each checkpoint you pick one power-up, and levels, money or equipment carry over to the next run.</p>
+    <span id="games-1"></span><section class="shelf" id="ten-genres-one-formula" aria-labelledby="ten-genres-one-formula-title">
+      <div class="shelf__head">
+        <p class="eyebrow">FORMULA LAB</p>
+        <h2 id="ten-genres-one-formula-title">Ten genres, one formula</h2>
+        <p class="shelf__note">Ten classic genres that mostly play themselves. At each checkpoint you pick one power-up, and levels, money or equipment carry over to the next run.</p>
+      </div>
       <div class="grid">
         <a class="game" href="games/formula-jrpg.html" aria-label="Play Lantern Vault">
           <img src="shots/formula-jrpg.webp" width="960" height="540" alt="" loading="lazy">
@@ -262,6 +373,7 @@
         </a>
       </div>
     </section>
+    </div>
   </main>
   <footer class="footer wrap">
     <a class="jump" href="#top">Back to top</a>

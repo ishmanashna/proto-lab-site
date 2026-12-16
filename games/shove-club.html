@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>SHOVE CLUB! • Recess League</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#47c9ef;overflow:hidden;touch-action:none;user-select:none;display:grid;place-items:center;height:100dvh}canvas{display:block;width:min(100vw,153.846dvh);height:auto;touch-action:none;outline:none;cursor:grab}canvas:active{cursor:grabbing}#studio{position:fixed;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-1deg);width:min(90vw,540px);max-height:90dvh;overflow:auto;touch-action:pan-y;padding:24px;border:4px solid #191238;border-radius:20px;box-shadow:8px 8px #191238;background:#fffcf0;color:#191238;font:700 16px/1.35 Arial,sans-serif}
+#studio h2{margin:0 40px 12px 0;font:1000 29px/1 "Arial Black",Arial,sans-serif}
+#studio button{background:#ffdf41;color:#191238;font:inherit;border:2px solid #191238;border-radius:9px;padding:8px 10px;margin:3px;cursor:pointer}
+#studio button:focus-visible{outline:3px solid #4a57ff}
+#studio .close{position:absolute;right:13px;top:12px;background:white}
+</style></head>
+<body><canvas width="1200" height="780" tabindex="0" aria-label="Shove Club. Drag back from the yellow duck then release to launch. Knock all other caps off and stay on. R retries, M mutes."></canvas><section id=studio role=dialog aria-modal=true aria-labelledby=studio-heading hidden></section>
+<script>
+'use strict';
+const c=document.querySelector('canvas'),g=c.getContext('2d'),PI=Math.PI,T=2*PI,sin=Math.sin,cos=Math.cos,dist=Math.hypot,choice=a=>a[Math.floor(Math.random()*a.length)],rand=(a,b)=>a+(b-a)*Math.random(),clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),W=1200,H=780,X=600,Y=392,R=307,ink='#191238',white='#fffcf0',pink='#ff4192',yellow='#ffde21',lime='#adf444',aqua='#21e0e5',red='#ff5343',blue='#4a57ff';
+const cast=[['DUCK',yellow],['BUNNY',pink],['FROG',lime],['GHOST','#b18dff'],['CRAB',red],['BEAR','#ff9236']];
+const levels=[
+['THE NEW KID',[1,2],[]],
+['PIN PANIC',[3,1,3],[[-118,10],[118,10]]],
+['BUBBLE TROUBLE',[4,5,4],[]],
+['HALL PASS',[2,3,1,4],[]],
+['LAST BELL',[1,4,5,2,3],[[-97,-35],[97,-35]]]];
+let compact=false;
+function resize(){
+compact=innerWidth/innerHeight<1.12;c.width=compact?736:1200;c.height=compact?1050:780;
+c.style.width=Math.floor(Math.min(innerWidth,innerHeight*c.width/c.height))+'px';if(drag)cancel()}
+window.addEventListener('resize',resize);
+let duel=false,duelScore=[0,0],duelRound=0,firstSide=0,aimSide=0,queued=[],duelResult='';
+const playerNames=['Duck','Bunny'];
+function startDuel(reset){
+ if(reset){duelScore=[0,0];duelRound=0}
+ duel=true;begin(0);turn=0;caps=caps.slice(0,2);caps[0].x=X;caps[0].y=Y+165;caps[1].x=X;caps[1].y=Y-165;
+ caps[1].r=45;caps[1].mass=caps[0].mass;const palettes=[[],[[-104,0],[104,0]],[[0,-63],[0,63]]];
+ pins=palettes[duelRound%3].map(([x,y])=>({x:X+x,y:Y+y,r:29,bump:0}));
+ nextPair()
+}
+function nextPair(){
+ queued=[];preview=null;firstSide=(duelRound+turn)%2;aimSide=firstSide;hero=caps[aimSide];
+ caps.forEach(b=>b.ax=b.ay=0);mode='aim'
+}
+
+function playShot(){
+ drag=null;mode='go';turn++;shots++;spent++;resolveTime=0;bt=0;
+ caps.forEach(b=>{if(b.gone)return;b.vx=b.ax;b.vy=b.ay;b.ax=b.ay=0;b.spin=(b.vx>0?1:-1)*rand(1,3)});
+ tone(200,850,.185,.12,'triangle');tone(160,41,.25,.19)
+}
+function duelSwitch(){if(duel){duel=false;begin(0)}else startDuel(true)}
+function duelFinish(){
+ const kept=caps.findIndex(b=>!b.gone);
+ if(kept>=0){duelScore[kept]++;duelResult=playerNames[kept].toUpperCase()+' WINS!'}
+ else duelResult='DOUBLE WIPEOUT!';
+ mode='win';bt=.32;
+ if(kept>=0){chime([523,659,784,1047]);spark(X,Y-92,cast[caps[kept].id][1],75,360)}
+ else chime([392,330,294,196])
+}
+let gum=[],eraser=null,quack=false,wave=null,preview=null;
+const notes=['ARROWS SHOW WHERE YOUR RIVALS WILL GO.','BLUE STARS KICK YOU BACK!','PINK GUM GRABS THE FIRST CAP TO TOUCH IT.','THE ERASER RACES ACROSS ON EVERY FLICK.','TAP MID-FLICK TO QUACK ONCE THIS ROUND!'];
+let time=0,mode='aim',round=0,turn=0,rim=R,caps=[],pins=[],hero,drag,fx=[],shake=0,freeze=0,banner='',bt=0,shots=0,spent=0,fails=0,last=0,ac,mute=false,aimTime=0,resolveTime=0;
+function audio(){if(!ac&&window.AudioContext)ac=new AudioContext();if(ac?.state==='suspended')ac.resume()}
+function tone(f,end,len,vol=.09,type='sine',delay=0){if(!ac||mute)return;let t=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+len);v.gain.setValueAtTime(.001,t);v.gain.exponentialRampToValueAtTime(vol,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+len+.01)}
+function chime(notes){notes.forEach((f,i)=>{tone(f,f,.27,.11,'triangle',i*.085);tone(f*2,f*2,.12,.02,'square',i*.085)})}
+function begin(n){if(n>=levels.length){n=shots=fails=0}round=n;turn=spent=0;rim=R;mode='aim';drag=null;caps=[];fx=[];bt=0;aimTime=0;shake=freeze=0;let list=levels[n][1];
+function cap(id,x,y,rad){return {id,x:X+x,y:Y+y,r:rad,vx:0,vy:0,ax:0,ay:0,spin:0,ang:0,mass:Math.pow(rad/41,2),bump:0,gone:0}}
+hero=cap(0,0,166,45);caps.push(hero);
+list.forEach((id,i)=>{let a=1.5*PI+((i/(list.length-1))-.5)*[1.32,2.7,2.55,3.8,4.2][n];caps.push(cap(id,193*cos(a),193*sin(a),id===5?53:40))});
+gum=n===2?[{x:X-112,y:Y+32,r:46,live:true},{x:X+112,y:Y+32,r:46,live:true}]:[];
+eraser=n===3?{x:X-171,y:Y-43,r:34,bump:0,vx:0,vy:0}:null;wave=null;quack=n===4;
+pins=levels[n][2].map(([x,y])=>({x:X+x,y:Y+y,r:29,bump:0}));plan()}
+function left(){return caps.filter(b=>b!==hero&&!b.gone)}
+function plan(){aimTime=0;preview=null;for(let b of caps)b.stuck=false;
+if(eraser){eraser.x=X+(turn%2?171:-171);eraser.vx=turn%2?-380:380}left().forEach((b,i)=>{let a=Math.atan2(hero.y-b.y,hero.x-b.x);a+=sin(2.4*turn+3.1*round+i*5+1)*(.51-.046*round);let speed=[0,544,463,488,584,392][b.id]*(.88+.044*round+.12*sin(2*turn+i*3));b.ax=speed*cos(a);b.ay=speed*sin(a)})}
+function slide(b,dt){
+let v=dist(b.vx,b.vy),f=Math.max(0,1-(.84+329/(v||1))*dt);
+b.vx*=f;b.vy*=f;b.x+=b.vx*dt;b.y+=b.vy*dt}
+function glide(e,dt){if(!e)return;e.x+=e.vx*dt;if(Math.abs(e.x-X)>=171){e.x=X+Math.sign(e.x-X)*171;e.vx=0}}
+function project(){
+const a=(duel?[hero]:caps.filter(b=>!b.gone)).map(b=>({...b,vx:b.ax,vy:b.ay})),p=a[0],rub=eraser&&{...eraser},gum2=gum.map(h=>({...h})),path=[];
+const dt=1/144;
+let type='STOP';
+for(let t=0;t<270;t++){
+glide(rub,dt);for(let b of a){if(!b.dead)slide(b,dt)}
+let stop=false;
+for(let i=0;i<a.length;i++){let b=a[i];if(b.dead)continue;
+for(let u of gum2)if(u.live&&dist(b.x-u.x,b.y-u.y)<u.r){u.live=false;b.vx=b.vy=0;if(!i){type='STUCK';stop=true}}
+if(dist(b.x-X,b.y-Y)>rim){if(!i){type='OUT!';stop=true}b.dead=true;continue}
+for(let j=i+1;j<a.length+pins.length+(rub?1:0);j++){
+let q=a[j]||pins[j-a.length]||rub;if(q.dead)continue;
+let dx=b.x-q.x,dy=b.y-q.y,d=dist(dx,dy)||.01;
+if(d>=b.r+q.r)continue;
+if(!i){type='HIT';stop=true;break}
+let w=q.mass?q.mass/(q.mass+b.mass):1,v=((b.vx-(q.vx||0))*dx+(b.vy-(q.vy||0))*dy)/d;
+if(v<0){let force=-v*(q.mass?1.93:2.12);b.vx+=dx/d*force*w;b.vy+=dy/d*force*w;if(q.mass){q.vx-=dx/d*force*(1-w);q.vy-=dy/d*force*(1-w)}}}}
+if(t%3===0)path.push([p.x,p.y]);if(stop||dist(p.vx,p.vy)<1)break}
+return {x:p.x,y:p.y,type,path}}
+function squawk(){if(mode!=='go'||!quack||hero.gone)return;quack=false;wave={x:hero.x,y:hero.y,t:0};shake=9;
+for(let b of left()){let x=b.x-hero.x,y=b.y-hero.y,d=dist(x,y)||1,force=Math.max(0,980-d*3.35);b.vx+=x/d*force;b.vy+=y/d*force}
+hero.vx*=.25;hero.vy*=.25;hero.bump=.21;spark(hero.x,hero.y,yellow,22);tone(300,631,.13,.1,'sawtooth');tone(490,192,.27,.11,'square',.095)}
+function point(e){let z=c.getBoundingClientRect();return {x:(e.clientX-z.left)*c.width/z.width+(compact?232:0),y:(e.clientY-z.top)*c.height/z.height-(compact?117:0)}}
+function move(e){if(!drag||drag.id!==e.pointerId)return;let p=point(e),dx=drag.x-p.x,dy=drag.y-p.y,l=dist(dx,dy);let v=Math.min(930,l*5.25);hero.ax=dx*v/(l||1);hero.ay=dy*v/(l||1);preview=v>=65?project():null;if(Math.floor(v/165)!==drag.tick){drag.tick=Math.floor(v/165);tone(300+v,280+v,.065,.037,'triangle')}}
+function cancel(){drag=null;preview=null;hero.ax=hero.ay=0}
+function advance(){if(duel&&mode==='pass'){hero=caps[aimSide];mode='aim';tone(440,920,.15);return}if(duel&&mode==='win'){duelRound++;startDuel(duelScore.includes(3));return}if(mode==='win'){begin(round+1);chime([523,784])}else if(mode==='loss'){begin(round);tone(460,675,.18)}}
+c.onpointerdown=e=>{if(studioMode||drag)return;audio();c.focus();let p=point(e);if(mode!=='go'&&(duel||round!==4||compact)&&(compact?p.y>=785&&p.x>=276&&p.x<=924:p.y>=611&&p.y<=686&&p.x>=918)){duelSwitch();return}if(compact?p.y<0&&p.x>816:p.y<80&&p.x>1080){mute=!mute;tone(780,800,.1);return}if(compact?p.y<0&&p.x<384:p.y<80&&p.x<120){if(duel)startDuel(false);else begin(round);return}if(mode==='pass'){advance();return}if(mode==='win'||mode==='loss'){if(bt<.08)advance();return}if(mode==='go'){squawk();return}if(mode!=='aim')return;c.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:p.x,y:p.y,tick:0};move(e)};
+c.onpointermove=move;c.onpointercancel=cancel;c.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;move(e);if(dist(hero.ax,hero.ay)<65){cancel();return}if(duel){queued[aimSide]=[hero.ax,hero.ay];cancel();if(queued.length<2||!queued[0]||!queued[1]){aimSide=1-aimSide;mode='pass';tone(600,280,.18,.1,'triangle');return}caps.forEach((b,i)=>[b.ax,b.ay]=queued[i])}playShot()};
+const panel=document.querySelector('#studio');
+let studioMode='';
+function closeStudio(){studioMode='';panel.hidden=true;c.focus()}
+function openStudio(kind){
+ if(studioMode===kind){closeStudio();return}
+ cancel();studioMode=kind;panel.hidden=false;
+ panel.innerHTML='<button class="close" type="button" aria-label="Close">×</button><h2 id="studio-heading">'+(kind==='help'?'HOW TO SHOVE':'PRACTICE BENCH')+'</h2>'+
+ (kind==='help'?'<p><b>Mouse or touch</b> · Drag anywhere opposite where you want to go. Release to launch all caps. The dotted ghost shows the first predicted event, not the next bounce.</p><p><b>Space</b> · Advance, or Quack once mid-flick in Last Bell.<br><b>D</b> · Switch between Solo League and 2P Duel.<br><b>R</b> · Retry. <b>M</b> · Mute. <b>Esc</b> · Cancel aim.<br><b>Tab</b> · Practice. <b>P</b> · Download a frame and state.</p>':'<p>Jump directly into a solo round, or switch to two players.</p>'+levels.map((l,i)=>'<button data-round="'+i+'">'+(i+1)+' · '+l[0]+'</button>').join('')+'<button data-duel>2P Duel</button>');
+ panel.querySelector('.close').onclick=closeStudio;
+ for(let button of panel.querySelectorAll('[data-round]'))button.onclick=()=>{duel=false;begin(+button.dataset.round);closeStudio()};
+ const b=panel.querySelector('[data-duel]');if(b)b.onclick=()=>{startDuel(true);closeStudio()};
+ panel.querySelector('.close').focus()
+}
+function saveFrame(){
+ const exposed={game:'SHOVE CLUB!',league:duel?'2P Duel':'Solo League',round:duel?duelRound+1:round+1,phase:mode,flick:turn,rim,points:duel?duelScore:undefined,soloFlicks:duel?undefined:shots,soloFalls:duel?undefined:fails,caps:caps.map(b=>({id:cast[b.id][0],x:Math.round(b.x-X),y:Math.round(b.y-Y),out:!!b.gone})),stars:pins.map(p=>[p.x-X,p.y-Y]),activeGum:gum.filter(p=>p.live).map(p=>[p.x-X,p.y-Y]),quackReady:quack};
+ const html='<!doctype html><meta charset="utf-8"><title>SHOVE CLUB! · frame</title><body style="color:#191238;background:#fffcf0;font:16px system-ui;margin:1.5rem"><h1>SHOVE CLUB! · frame</h1><img style="max-width:min(100%,900px)" alt="Captured game frame" src="'+c.toDataURL('image/png')+'"><pre>'+JSON.stringify(exposed,null,2)+'</pre></body>';
+ const a=document.createElement('a'),u=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.href=u;a.download='Shove Club - frame.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)
+}
+window.onblur=cancel;window.onkeydown=e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+const key=e.key.toLowerCase();
+if(key==='c'){e.preventDefault();openStudio('help');return}
+if(key==='p'){e.preventDefault();saveFrame();return}
+if(key==='tab'&&!studioMode){e.preventDefault();openStudio('practice');return}
+if(studioMode){if(key==='escape')closeStudio();return}
+let k=e.key.toLowerCase();if(k==='escape')cancel();if(k==='r'){if(duel)startDuel(false);else begin(round)}if(k==='d')duelSwitch();if(k==='m')mute=!mute;if(k===' '||k==='enter'){e.preventDefault();audio();if(mode==='go')squawk();else advance()}};
+function spark(x,y,color,n=10,s=160){for(let i=0;i<n;i++){let a=rand(0,T),v=rand(.3,1.3)*s;fx.push({x,y,vx:v*cos(a),vy:v*sin(a),life:rand(.32,.68),color:choice([color,white,yellow,pink]),size:rand(4,11),star:i%4===0})}}
+function hit(a,b,pin=false){let dx=a.x-b.x,dy=a.y-b.y,d=dist(dx,dy)||.01,over=a.r+b.r-d;if(over<=0)return;dx/=d;dy/=d;let w=pin?1:b.mass/(a.mass+b.mass);a.x+=dx*over*w;a.y+=dy*over*w;if(!pin){b.x-=dx*over*(1-w);b.y-=dy*over*(1-w)}
+let speed=(a.vx-(b.vx||0))*dx+(a.vy-(b.vy||0))*dy;if(speed>=0)return;if(speed<-80){a.stuck=false;if(!pin)b.stuck=false}let push=-speed*(pin?2.12:1.93);a.vx+=dx*push*w;a.vy+=dy*push*w;if(!pin){b.vx-=dx*push*(1-w);b.vy-=dy*push*(1-w)}
+if(speed<-68){a.bump=b.bump=.18;spark(a.x-dx*a.r,a.y-dy*a.r,cast[a.id][1],Math.ceil(-speed/57));if(pin){tone(880,1740,.21,.11,'triangle');tone(660,1220,.18,.06,'square')}else{tone(350,82,.12,.16,'triangle');tone(122,42,.14,.19);tone(600,180,.05,.035,'square')}shake=Math.min(10,-speed/120);if(speed<-520)freeze=.027;a.spin=rand(-6,6);if(!pin)b.spin=-a.spin}}
+function exit(b){b.gone=.001;b.spin=rand(-11,11);spark(b.x,b.y,cast[b.id][1],29,220);tone(b.id?810:315,57,.44,.115,'triangle');if(b.id&&!duel){let count=caps.length-1-left().length;tone(400+count*120,820+count*150,.23,.08,'sine',.065);banner=left().length?choice(['BYE!','YOINK!','SPLAT!','SEE YA!']):'CLEAN SWEEP!';bt=.55}}
+function update(dt){time+=dt;if(wave&&(wave.t+=dt)>.39)wave=null;bt=Math.max(0,bt-dt);shake*=Math.exp(-12*dt);for(let f of fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=413*dt;f.life-=dt}fx=fx.filter(f=>f.life>0);for(let b of caps.concat(pins)){b.bump=Math.max(0,b.bump-dt);if(b.gone){b.gone+=dt;b.x+=b.vx*dt*.36;b.y+=b.vy*dt*.36;b.ang+=b.spin*dt}}
+if(mode==='aim'){aimTime+=dt;return}if(mode!=='go')return;if(freeze>0){freeze-=dt;return}resolveTime+=dt;let fast=0;
+let moving=caps.filter(b=>!b.gone);
+glide(eraser,dt);if(eraser&&eraser.vx)fast=10;
+for(let b of moving){let v=dist(b.vx,b.vy);slide(b,dt);for(let u of gum)if(u.live&&dist(b.x-u.x,b.y-u.y)<u.r){u.live=false;b.vx=b.vy=0;b.stuck=true;spark(b.x,b.y,pink,16);tone(330,690,.23,.09,'triangle');tone(790,225,.1,.07,'square',.16);bt=.5;banner='STUCK!'}b.spin*=Math.exp(-3.3*dt);b.ang+=b.spin*dt;b.ang*=Math.exp(-2.6*dt);fast=Math.max(v,fast)}
+for(let i=0;i<moving.length;i++){let a=moving[i];if(eraser)hit(a,eraser,true);for(let p of pins)hit(a,p,true);for(let j=i+1;j<moving.length;j++)hit(a,moving[j])}
+for(let b of moving)if(dist(b.x-X,b.y-Y)>rim)exit(b);
+if((fast<3&&resolveTime>.28)||resolveTime>4){
+if(duel){if(turn>=2&&rim>100){rim-=23;for(let b of moving)if(!b.gone&&dist(b.x-X,b.y-Y)>rim)exit(b)}
+if(caps.some(b=>b.gone))duelFinish();else nextPair();return}
+if(!hero.gone&&left().length&&turn>=3&&rim>199){rim-=22;tone(155,91,.18,.065,'triangle');for(let b of moving)if(!b.gone&&dist(b.x-X,b.y-Y)>rim)exit(b)}
+if(hero.gone){mode='loss';bt=.32;fails++;chime([392,330,294,196])}else if(!left().length){mode='win';bt=.32;chime([523,659,784,1047,784,1047]);spark(X,Y-92,yellow,88,410)}else{mode='aim';plan()}}}
+function save(x=0,y=0,a=0,s=1){g.save();g.translate(x,y);g.rotate(a);g.scale(s,s)}
+const pop=()=>g.restore();
+function paint(fill,stroke,l){if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=l;g.stroke()}}
+function oval(x,y,r,h,fill,stroke,l=3,a=0){g.beginPath();g.ellipse(x,y,r,h,a,0,T);paint(fill,stroke,l)}
+function circ(x,y,r,fill,stroke,l){oval(x,y,r,r,fill,stroke,l)}
+function rect(x,y,w,h,rr,fill,stroke,l=4){g.beginPath();g.roundRect(x,y,w,h,rr);paint(fill,stroke,l)}
+function line(x,y,u,v,col,l){g.beginPath();g.moveTo(x,y);g.lineTo(u,v);paint(null,col,l)}
+function arc(x,y,r,a,b,col,l){g.beginPath();g.arc(x,y,r,a,b);paint(null,col,l)}
+function star(x,y,r,col,stroke=null,n=5,depth=.54,a=-PI/2,l=3){g.beginPath();for(let i=0;i<2*n;i++){let d=i%2?r*depth:r;g.lineTo(x+d*cos(a+i*PI/n),y+d*sin(a+i*PI/n))}g.closePath();paint(col,stroke,l)}
+function label(str,x,y,sz,col,outline=null,l=3,max=1100){g.font='1000 '+sz+'px "Arial Black","Arial",sans-serif';g.textAlign='center';g.textBaseline='middle';if(outline){g.strokeStyle=outline;g.lineWidth=l;g.strokeText(str,x,y,max)}g.fillStyle=col;g.fillText(str,x,y,max)}
+function flower(x,y,r,col){save(x,y,0,r/30);for(let i=0;i<6;i++)circ(cos(i*PI/3)*18,sin(i*PI/3)*18,12,col,ink,2);circ(0,0,14,yellow,ink,2);circ(-4,-3,1.8,ink);circ(4,-3,1.8,ink);arc(0,0,7,.2,PI-.2,ink,2);pop()}
+function face(id,x,y,r,ouch=false,angle=0){let color=cast[id][1];save(x,y,angle,r/44);
+circ(0,4,44,ink);circ(0,0,44,white,ink,3.5);circ(0,0,38,color,ink,2);arc(0,0,34,3.77,4.58,'#ffffffaa',3.3);
+if(id===1){for(let i of [-1,1]){oval(i*12,-23,7,13,white,ink,2.2,i*.2);oval(i*12,-23,3,8,pink,null,0,i*.2)}oval(0,6,26,21,white,ink,2.4)}
+if(id===2)for(let i of [-1,1])circ(i*14,-12,12,white,ink,2.3);
+if(id===3){g.beginPath();g.moveTo(-25,22);g.lineTo(-25,0);g.bezierCurveTo(-25,-36,25,-36,25,0);g.lineTo(25,22);for(let i=4;i>=0;i--)g.lineTo(-25+i*10,i%2?22:14);g.closePath();paint(white,ink,2.5)}
+if(id===4)for(let i of [-1,1]){line(i*12,6,i*24,-7,ink,3);circ(i*23,-10,8,white,ink,2);line(i*23,-19,i*23,-10,ink,2)}
+if(id===5){for(let i of [-1,1]){circ(i*21,-20,10,color,ink,2.5);circ(i*21,-20,5,ink)}oval(0,10,19,14,'#ffe5b5',ink,2)}
+for(let i of [-1,1]){let ey=[-6,4,-12,-2,-2,-4][id],ex=i*[13,12,14,10,9,10][id];if(ouch){line(ex-4,ey-4,ex+4,ey+4,ink,3);line(ex+4,ey-4,ex-4,ey+4,ink,3)}else{oval(ex,ey,4,6,ink);circ(ex+1,ey-2,1.5,white)}if(id===4||id===5)line(ex,ey-6,ex+i*6,ey-10,ink,3.6);if(id!==4)oval(i*21,ey+9,4.5,2.8,'#ff746d')}
+if(!id){if(drag){line(-21,-16,-7,-12,ink,3);line(7,-12,21,-16,ink,3)}oval(0,9,17,9,'#ff8131',ink,2.8);line(-13,10,13,10,ink,1.9);for(let i of [-1,1])circ(i*4,5,1.2,ink)}
+if(id===1){oval(0,9,3.7,2.6,pink,ink,1.8);arc(-4,10,4,0,PI,ink,1.8);arc(4,10,4,0,PI,ink,1.8)}
+if(id===2){arc(0,-2,19,.25,PI-.25,ink,3.5);oval(6,17,6,4,pink,ink,2)}
+if(id===3)oval(0,9,4,6,ink);
+if(id===4)rect(-12,10,24,8,4,white,ink,2);
+if(id===5){oval(0,6,6,4,ink);line(0,10,0,14,ink,2);line(-6,14,6,14,ink,2)}pop()}
+function background(){g.fillStyle=duel?'#ff8b67':['#58cfee','#7497ff','#f092bb','#80d7b3','#ae92f2'][round];g.fillRect(-20,-150,W+40,H+350);
+for(let j=-4;j<24;j++)for(let i=0;i<30;i++)if((i+j)%2===0)g.fillStyle='#ffffff31',g.fillRect(i*42,j*42,42,42);
+for(let i=0;i<40;i++){let x=i*347%1210,y=(i+1)*193%780;save(x,y,i*4);rect(-9,-3,19,6,3,[white,pink,yellow,blue,lime][i%5]);pop()}
+if(compact){
+save(600,-52,-.035);label('SHOVE CLUB!',0,4,62,ink,white,14,390);label('SHOVE CLUB!',0,0,62,yellow,ink,8,390);pop();
+for(let [x,s] of [[315,'RETRY'],[887,mute?'SFX OFF':'SFX ON']]){rect(x-66,-90,132,69,32,ink);rect(x-66,-96,132,69,32,white,ink,4);label(s,x,-60,24,ink)}
+label(duel?'DUCK '+duelScore[0]+' — '+duelScore[1]+' BUNNY':(round+1)+' / 5   •   '+levels[round][0]+'   •   FLICK '+(turn+(mode==='aim'||mode==='pass'?1:0)),600,36,32,ink,white,6,666);
+rect(276,799,648,112,14,white,ink,5);
+label(duel?'TAP HERE FOR SOLO LEAGUE':'TAP HERE FOR 2P DUEL',600,834,31,ink,null,0,617);
+label(duel?'Same screen. First to 3.':'Or pull back anywhere to play solo.',600,876,28,ink);return}
+flower(221,62,32,white);label('C: CONTROLS',135,597,13,ink,white,3);flower(1125,726,49,pink);flower(83,690,45,white);flower(960,77,32,'#ff815e');star(181,715,29,yellow,ink);star(1095,111,29,lime,ink);star(266,554,20,pink,ink);
+save(139,189,-.16);g.transform(1,0,-.12,1,0,0);
+for(let [col,w,n] of [[ink,21,6],[white,20,0],[ink,10,0],[pink,1,0]]){label('SHOVE',0,-32+n,72,col,col,w,234);label('CLUB!',0,37+n,85,col===pink?yellow:col,col===pink?yellow:col,w,232)}
+pop();save(141,272,-.1);rect(-104,-18,208,36,2,ink);label('RECESS LEAGUE',0,1,20,white);pop();
+save(143,444,.048);rect(-109,-117,225,249,13,ink);rect(-112,-124,224,248,13,white,ink,4);for(let y=-62;y<120;y+=31)line(-108,y,108,y,'#b1daff',1.8);
+rect(-46,-136,93,26,2,'#ffdf41dd');label(duel?'TWO PLAYERS':['HOW TO SHOVE','BOUNCE HOUSE','GUM ALERT!','HEADS UP!','POWER MOVE'][round],0,-90,22,ink,ink,.6,195);
+const noteLines=duel?['Aim one at a time.','Launch together.','First to three!']:[['Pull back anywhere','& release. All caps','move at once!'],['Bank off the stars.','They bounce you','extra hard.'],['Gum stops a cap','in its tracks.','One use per blob!'],['Watch the eraser.','It swaps direction','after every flick!'],['Tap or hit SPACE','mid-flick to blast','nearby rivals!']][round];
+noteLines.forEach((s,i)=>label(s,0,-46+i*31,19,ink,null,0,198));
+label(duel?'No peeking!':'Bump them OFF.',0,62,21,'#c41665');label(duel?'Then KNOCK IT OFF.':'Keep Duck ON.',0,93,21,ink);pop();
+save(1059,250,.062);rect(-103,-98,210,226,16,ink);rect(-108,-104,210,226,16,yellow,ink);label(duel?'SCORE':'RIVALS',-4,-75,29,ink,ink,1);line(-89,-53,83,-53,ink,3);
+if(duel){face(0,-57,-10,28);face(1,50,-10,28);label(duelScore[0]+'    —    '+duelScore[1],-3,60,37,ink)}else for(let i=1;i<caps.length;i++){let b=caps[i],x=-63+(i-1)%3*60,y=-12+Math.floor((i-1)/3)*61;g.globalAlpha=b.gone?.39:1;face(b.id,x,y,25);g.globalAlpha=1;if(b.gone){line(x-16,y-16,x+16,y+16,ink,6);line(x-16,y+16,x+16,y-16,ink,6)}}
+label(duel?'FIRST TO THREE':left().length+' STILL IN',-3,94,19,ink);pop();
+save(1052,494,-.074);star(3,5,111,ink,ink,16,.87);star(0,0,111,pink,ink,16,.87);label('FLICK',0,-38,24,white,ink,5);label(String(turn+(mode==='aim'||mode==='pass'?1:0)).padStart(2,'0'),0,14,76,white,ink,7);label(duel?'BOUT '+(duelRound+1):'NO. '+(round+1)+' / 5',0,58,18,white,ink,3);pop();
+save(X,47,-.025);rect(-182,-25,364,55,26,ink);rect(-182,-29,364,55,26,white,ink);label(duel?'2P   /   CAP CLASH':(round+1)+'  /  '+levels[round][0],0,0,29,ink,ink,1,328);pop();
+for(let [x,s] of [[66,'RETRY'],[1133,mute?'SFX OFF':'SFX ON']]){rect(x-50,22,100,37,18,ink);rect(x-50,18,100,37,18,white,ink,3);label(s,x,38,16,ink)}
+}
+function duelButton(){
+ if(compact||(!duel&&round===4))return;
+ save(1040,650,-.08);
+ rect(-121,-29,241,61,29,ink);rect(-124,-35,241,61,29,duel?white:lime,ink,4);
+ label(duel?'SOLO LEAGUE':'2P DUEL',-2,-4,25,ink);pop()
+}
+function arena(){circ(X,Y+17,R+10,ink);circ(X,Y+12,R+8,'#da2075',ink,4);circ(X,Y,R+9,white,ink,5);circ(X,Y,R+1,pink,ink,3);
+for(let i=0;i<72;i++){let a=i*T/72;line(X+(R-7)*cos(a),Y+(R-7)*sin(a),X+(rim+1)*cos(a),Y+(rim+1)*sin(a),'#fa76a1',9)}
+circ(X,Y,rim,white,ink,4);g.save();g.clip();for(let i=0;i<20;i++){save(X,Y,i*T/20);g.beginPath();g.moveTo(0,0);g.lineTo(-27,-350);g.lineTo(27,-350);g.closePath();paint('#ffeabc');pop()}
+circ(X,Y,rim-13,null,'#ff676b',5);g.setLineDash([6,14]);circ(X,Y,rim-25,null,'#ff8269',3);g.setLineDash([]);
+circ(X,Y,110,null,'#f8cb93',4);star(X,Y,98,'#ffda82','#ffca78');oval(X-16,Y-7,5,12,'#ffc164');oval(X+16,Y-7,5,12,'#ffc164');arc(X,Y+1,28,.26,PI-.26,'#ffc164',5);pop();
+for(let u of gum){save(u.x,u.y);if(!u.live)g.globalAlpha=.21;for(let i=0;i<9;i++)circ(cos(i*T/9)*34,sin(i*T/9)*34,17,'#e31e81');for(let i=0;i<9;i++)circ(cos(i*T/9)*34,sin(i*T/9)*34,14,'#ff73bf');circ(0,0,38,'#ff73bf');arc(0,0,31,3.8,5.2,white,5);oval(18,12,10,7,pink);circ(-27,-24,3,white);pop()}
+if(eraser){if(mode==='aim'){let dir=Math.sign(eraser.vx);for(let x=-130;x<=130;x+=45){save(X+x,eraser.y,dir>0?0:PI);line(-7,-8,2,0,'#e19040',5);line(-7,8,2,0,'#e19040',5);pop()}}
+save(eraser.x,eraser.y,-.11);rect(-32,-26,68,61,11,ink);rect(-35,-30,68,61,11,pink,ink,3);rect(-34,-13,66,33,1,blue,ink,2);label('OOPS!',0,4,16,white);pop()}
+for(let p of pins){save(p.x,p.y,time*.67,1+p.bump);circ(2,3,31,ink);circ(0,0,30,blue,ink,3);star(0,0,25,yellow,white);pop()}}
+function arrow(b){let v=dist(b.ax,b.ay);if(v<65)return;let duck=b===hero;let length=v*.16;let l=duck?Math.min(v*.193,Math.max(28,dist((preview?.x??X)-b.x,(preview?.y??Y)-b.y)-b.r-26)):Math.max(33,v*.12);let f=duck?yellow:cast[b.id][1];
+save(b.x,b.y,Math.atan2(b.ay,b.ax));g.translate(b.r-1,0);if(duck){line(-b.r*2,0,-b.r*2-length,0,ink,10);line(-b.r*2,0,-b.r*2-length,0,pink,5);circ(-b.r*2-length,0,11,white,ink,4)}
+g.beginPath();for(let [x,y] of [[-5,-6],[l-16,-6],[l-16,-15],[l+5,0],[l-16,15],[l-16,6],[-5,6]])g.lineTo(x,y);g.closePath();paint(f,ink,3);if(duck){for(let i=14;i<l-20;i+=18)line(i,-4,i,4,ink,2)}pop()}
+function drawPreview(){
+if(!preview||!drag)return;
+let {x,y,path,type}=preview,color=type==='OUT!'?'#d70c44':blue;
+for(let i=0;i<path.length;i+=2){let p=path[i];circ(p[0],p[1],3,color)}
+g.setLineDash([6,7]);circ(x,y,hero.r,null,color,3);g.setLineDash([]);
+if(type==='HIT')star(x,y,17,white,ink,9,.52);
+if(type==='OUT!'){line(x-8,y-8,x+8,y+8,color,6);line(x-8,y+8,x+8,y-8,color,6)}
+}
+function draw(){g.lineJoin=g.lineCap='round';save(rand(-shake,shake)-(compact?232:0),rand(-shake,shake)+(compact?117:0));background();arena();
+if(mode==='go')for(let b of caps)if(!b.gone){let v=dist(b.vx,b.vy);if(v>200){
+save(b.x,b.y,Math.atan2(b.vy,b.vx));for(let i=-1;i<=1;i++){let d=Math.min(104,v*.12)*(i?.7:1);line(-b.r-d,21*i,-20,21*i,white,8);line(-b.r-d,21*i,-20,21*i,cast[b.id][1],4)}pop()}}
+if(mode==='aim'){let b=hero;circ(b.x,b.y,b.r+10+sin(time*6)*3,null,blue,4);if(duel)arrow(hero);else caps.forEach(b=>!b.gone&&arrow(b));drawPreview()}
+for(let b of caps){if(b.gone>.42)continue;save(b.x,b.y,b.ang,1-b.gone/.42);g.scale(1+b.bump,1-b.bump);face(b.id,0,0,b.r,b.bump>.05||b.gone);pop()}
+if(mode==='aim'&&!drag){let x=hero.x,y=hero.y;if(turn===0&&!duel){save(x,y+76+sin(5*time)*4);rect(-94,-17,188,34,17,blue,ink,3);label('PULL BACK!',0,1,19,white);pop()}else{save(x,y-hero.r-24);rect(-30,-12,60,24,12,blue);label(duel?playerNames[aimSide].toUpperCase():'YOU',0,0,15,white);pop()}}
+if(wave){save(wave.x,wave.y);g.globalAlpha=1-wave.t/.39;circ(0,0,54+wave.t*656,null,yellow,15);circ(0,0,45+wave.t*656,null,white,8);label('QUACK!',0,-60,46,yellow,ink,7);pop()}
+if(round===4&&!compact){save(1039,641,-.08);rect(-117,-26,235,56,28,ink);rect(-117,-32,235,56,28,quack?yellow:white,ink,4);label(quack?'QUACK!   × 1':'QUACK SPENT',0,-3,21,ink);pop()}
+duelButton();
+let note=drag?(dist(hero.ax,hero.ay)<65?'PULL FURTHER':Math.round(dist(hero.ax,hero.ay)/9.3)+'%  •  '+({STOP:'PROJECTED STOP',HIT:'FIRST CONTACT','OUT!':'WATCH OUT! OVER THE EDGE',STUCK:'GUM CATCH'}[preview?.type]||'RELEASE TO FLICK')):duel?mode==='aim'?playerNames[aimSide].toUpperCase()+': PULL BACK TO AIM':mode==='go'?'BOTH CAPS LIVE!':'2P DUEL  •  FIRST TO 3':mode==='go'&&bt?banner:turn>=2&&rim>199?'WATCH IT!  THE RING SHRINKS AFTER EACH FLICK.':round===4&&!quack?'THE RING DOESN’T COUNT A DRAW.':notes[round];
+save(600,compact?750:749);rect(-338,-25,676,50,24,ink);label(note,0,1,compact?26:19,white,null,0,639);pop();
+if(duel&&(mode==='pass'||mode==='win')){
+ const pass=mode==='pass',champ=duelScore.includes(3);
+ save(X,Y,-.065,1+bt*.5);rect(-237,-133,483,281,29,ink);rect(-243,-140,483,280,29,pass?cast[caps[aimSide].id][1]:lime,ink,6);
+ label(pass?'PASS TO '+playerNames[aimSide].toUpperCase():champ?playerNames[duelScore.indexOf(3)].toUpperCase()+' IS CHAMP!':duelResult,0,-74,49,white,ink,8,445);
+ label(pass?'FIRST SHOT LOCKED AND HIDDEN.':'DUCK '+duelScore[0]+'  /  '+duelScore[1]+' BUNNY',0,-7,22,ink,null,0,441);
+ rect(-153,41,306,65,33,ink);rect(-153,35,306,65,33,white,ink);
+ label(pass?'READY':champ?'REMATCH':'NEXT BOUT',0,70,26,ink);pop()
+}else if(mode==='loss'||mode==='win'){let won=mode==='win',done=round===4&&won;save(X,Y,-.065,1+bt*.5);rect(-220,-132,450,280,29,ink);rect(-226,-140,450,280,29,won?lime:pink,ink,6);label(done?'RECESS CHAMP!':won?'RING CLEAR!':'DUCK OUT!',0,-74,53,white,ink,8,418);label(done?shots+' FLICKS  /  '+fails+' FALLS':won?spent+' FLICK'+(spent===1?'':'S')+'  •  NEXT: '+levels[round+1][0]:!left().length?'LAST ONE ON THE TABLE WINS!':'TRY A DIFFERENT ANGLE.',0,-7,22,ink,null,0,407);rect(-153,41,306,65,33,ink);rect(-153,35,306,65,33,white,ink);label(done?'PLAY AGAIN':won?'NEXT ROUND':'TRY AGAIN',0,70,26,ink);pop()}
+for(let f of fx){save(f.x,f.y,f.life*10,Math.min(1,f.life*4));if(f.star)star(0,0,f.size,f.color,ink,5,.5,0,1.3);else rect(-f.size/2,-3,f.size,6,1,f.color);pop()}pop()}
+function frame(ms){let dt=Math.min(.05,(ms-last)/1000);last=ms;while(!studioMode&&dt>.00001){let t=Math.min(dt,1/144);update(t);dt-=t}draw();requestAnimationFrame(frame)}
+begin(0);resize();requestAnimationFrame(frame);
+</script></body></html>

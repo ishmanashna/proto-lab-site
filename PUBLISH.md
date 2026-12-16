@@ -16,7 +16,9 @@ The site is ready to serve from the root of `main`. The suggested public reposit
 
 ## Update the games
 
-Run from the site folder. The default lab checkout is the sibling `proto-burn` folder. Use `--lab PATH` if it moves. Edit `games.json` to change titles, pitches, genres, or order. Its first entry is the featured game.
+For shelf, order, or copy changes only, run python refresh.py --index-only. This does not rebuild or recapture any game.
+
+Run from the site folder. The default lab checkout is the sibling `proto-burn` folder. Use `--lab PATH` if it moves. Edit `games.json` to change titles, pitches, genres, or order. The featured game is selected in render_index. Set a game’s group to place it on a shelf. Edit groups.json to set a shelf’s order, navigation anchor, and intro. Unlisted named shelves are picked up automatically.
 
 ```powershell
 python refresh.py
@@ -27,7 +29,7 @@ To refresh the pictures from the latest builds too, use `python refresh.py --sho
 After setting up the remote, open `index.html` and check the updated cards and games. Commit and push the refresh with these commands.
 
 ```powershell
-git add games.json index.html games shots licenses
+git add games.json groups.json index.html games shots licenses
 git commit -m "Refresh the lab gallery"
 git push
 ```
