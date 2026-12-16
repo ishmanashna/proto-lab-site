@@ -51,13 +51,18 @@ PAGE = Template("""<!doctype html>
         <p class="eyebrow">DONT WORK / BROWSER PROTOTYPES</p>
         <p class="lede">$description</p>
       </div>
+      <div class="headliner">
 $feature
+        <button id="shuffle-headliner" class="shuffle" type="button" aria-controls="headliner-game" hidden><span aria-hidden="true">⤨</span> Shuffle headliner</button>
+        <span id="headliner-status" class="visually-hidden" role="status"></span>
+      </div>
     </section>
 $shelves
   </main>
   <footer class="footer wrap">
     <a class="jump" href="#top">Back to top</a>
   </footer>
+  <script src="headliner.js" defer></script>
 </body>
 </html>
 """)
@@ -90,7 +95,8 @@ def game_card(game, featured=False):
     play_label = "Play" if featured else ""
     link_label = f"Featured: {title}" if featured else f"Play {title}"
     indent = "      " if featured else "        "
-    markup = f"""<a class="{style}" href="games/{slug}.html" aria-label="{link_label}">
+    feature_id = ' id="headliner-game"' if featured else ""
+    markup = f"""<a{feature_id} class="{style}" href="games/{slug}.html" aria-label="{link_label}">
   <img src="shots/{slug}.webp" width="960" height="540" alt="" {image_loading}>
   <div class="game__body">
     <div>

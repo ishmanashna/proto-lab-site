@@ -6,10 +6,16 @@
     "note": "Six games that started with a look and a feeling instead of a genre. The mechanics came after."
   },
   {
+    "name": "ProtoBurn",
+    "id": "protoburn",
+    "label": "ORIGINAL PROTOTYPE BATCH",
+    "note": "Ten games from the studio’s original prototype run, from a haunted municipal bath to a brass band of geese."
+  },
+  {
     "name": "Standalone prototypes",
     "id": "standalone-prototypes",
     "label": "INDIVIDUAL EXPERIMENTS",
-    "note": "One-off ideas, from a haunted municipal bath to an entire desktop built around ranked queue."
+    "note": "Individual experiments published outside the batches."
   },
   {
     "name": "Ten genres, one formula",

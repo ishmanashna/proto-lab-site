@@ -18,7 +18,7 @@ The site is ready to serve from the root of `main`. The suggested public reposit
 
 For shelf, order, or copy changes only, run python refresh.py --index-only. This does not rebuild or recapture any game.
 
-Run from the site folder. The default lab checkout is the sibling `proto-burn` folder. Use `--lab PATH` if it moves. Edit `games.json` to change titles, pitches, genres, or order. The featured game is selected in render_index. Set a game’s group to place it on a shelf. Edit groups.json to set a shelf’s order, navigation anchor, and intro. Unlisted named shelves are picked up automatically.
+Run from the site folder. The default lab checkout is the sibling `proto-burn` folder. Use `--lab PATH` if it moves. Edit `games.json` to change titles, pitches, genres, or order. The default headliner is selected in render_index. Visitors can shuffle to any other game without leaving the catalog. Set a game’s group to place it on a shelf. Edit groups.json to set a shelf’s order, navigation anchor, and intro. Unlisted named shelves are picked up automatically.
 
 ```powershell
 python refresh.py
