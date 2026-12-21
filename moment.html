@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>See the moment | The Prototype Lab</title><style>
+*{box-sizing:border-box}html{background:#161310;color:#f5efdf;font:15px system-ui,sans-serif}
+body{margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100dvh;overflow:hidden}
+header{height:43px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid #61584b;white-space:nowrap}a,button{background:#211c15;color:#f5efdf;border:1px solid #867960;border-radius:4px;padding:5px 8px;min-height:32px;display:inline-flex;align-items:center;font:700 13px system-ui;text-decoration:none;cursor:pointer}a:hover,button:hover,a:focus-visible,button:focus-visible{background:#daf471;color:#161310}
+#name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}#full{background:#daf471;color:#161310}#mount{width:100%;height:100%;overflow:hidden;min-width:0;min-height:0}iframe{display:block;width:100%;height:100%;border:0}p{padding:10px 20px}
+</style></head>
+<body><header><a id="lab" href="./#games">← Lab</a><span id="name">Signature moment</span><a id="full" hidden>Full game</a><button type="button" id="replay" aria-label="Replay this moment" hidden>↻</button></header><main id="mount"><p>Select a game from the gallery.</p></main>
+<script>
+const titles={"ultimo-bloque": "El \u00daltimo Bloque", "the-page-has-teeth": "The Page Has Teeth", "the-weight-below": "The Weight Below", "crooked-floor": "Crooked Floor", "vostok-null": "Vostok Null", "the-peacock-fold": "The Peacock Fold", "last-ferry": "Last Ferry", "kiss-the-static": "Kiss the Static", "the-last-catafalque": "The Last Catafalque", "the-gilded-wake": "The Gilded Wake", "ink-riot": "Ink Riot", "the-last-sounding": "The Last Sounding"};
+const key=new URLSearchParams(location.search).get('game');
+if(key && Object.hasOwn(titles,key)){
+  const title=titles[key], file='games/'+key+'.html', full=document.querySelector('#full'), name=document.querySelector('#name'), replay=document.querySelector('#replay'), mount=document.querySelector('#mount');
+  document.title=title+' | See the moment';name.textContent=title;
+  document.querySelector('#lab').href='./#'+(Object.keys(titles).indexOf(key)<6?'aesthetics-final-cut':'after-hours');
+  full.href=file;full.removeAttribute('hidden');replay.removeAttribute('hidden');
+  let current;
+  function launch(){
+    const frame=document.createElement('iframe');current=frame;
+    frame.title=title;frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('allow','autoplay *');
+    frame.addEventListener('load',()=>{if(current===frame){frame.focus();frame.contentWindow.postMessage('aesthetics:highlight','*')}},{once:true});
+    frame.src=file;mount.replaceChildren(frame);
+  }
+  replay.onclick=launch;launch();
+}
+</script></body></html>

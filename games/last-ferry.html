@@ -1,0 +1,671 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Last Ferry / 末班船</title>
+<style>
+:root{color-scheme:dark;--cream:#fff1cf;--gold:#ffbf69;--jade:#6fe6c3;--pink:#ff687f}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#100e18;color:var(--cream);font:500 16px system-ui,sans-serif;overscroll-behavior:none}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}button{font:800 14px system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;color:var(--cream);background:#201c2b;border:1px solid #987785;padding:13px 15px;touch-action:none}button:focus-visible{outline:2px solid white;outline-offset:3px}#hud{position:fixed;top:max(15px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(920px,calc(100% - 24px));display:flex;gap:12px;align-items:stretch;pointer-events:none}#hud>*{background:#12101ded;border:1px solid #644754;padding:9px 13px}#hud button{pointer-events:auto;font-size:12px;min-width:42px;padding:8px}#objective{flex:1;min-width:0}small{display:block;color:#f8ac82;letter-spacing:.16em;font:700 10px monospace;margin-bottom:4px}#clock,#task{font:800 15px monospace}#clock{font-size:21px;color:var(--gold)}#exposure{display:block;height:4px;background:#4f2336;margin-top:5px;width:100%;overflow:hidden}#exposure b{display:block;background:var(--pink);height:100%;width:0}#pitch{position:fixed;inset:0;display:grid;align-items:center;justify-items:start;background:linear-gradient(90deg,#100d18f2 4%,#130e1bd6 33%,#130e1b54 75%);padding:100px max(6vw,22px) 90px}#pitch[hidden],#touch[hidden],#note[hidden]{display:none}#card{width:min(605px,100%);filter:drop-shadow(0 10px 24px #100914)}.stamp{font:800 12px monospace;letter-spacing:.26em;color:var(--gold);border:1px solid #ffbf6970;padding:7px 10px;display:inline-block}h1{font:900 clamp(60px,10vw,141px)/.77 Georgia,serif;letter-spacing:-.088em;margin:28px 0 17px;text-shadow:4px 3px #8f2748}h1 span{display:block;color:#f78882;font:900 clamp(29px,5vw,62px)/1.2 system-ui,sans-serif;letter-spacing:.14em;margin-top:12px;text-shadow:none}.dek{color:#ffdcbb;font:500 16px/1.45 system-ui;max-width:345px;margin:17px 0}.help{font:700 12px/1.45 monospace;color:#c5dbc8;letter-spacing:.05em;margin:16px 0}.primary{background:#f8ad71;color:#160f1d;border:0;min-width:154px;box-shadow:4px 4px 0 #773247}#note{position:fixed;left:50%;transform:translateX(-50%);bottom:27px;background:#130f1dec;border:1px solid #926370;padding:10px 13px;font:700 12px/1.3 monospace;text-align:center;width:max-content;max-width:calc(100% - 26px);pointer-events:none;color:#f8debf}#touch{display:none;position:fixed;inset:auto 16px max(15px,env(safe-area-inset-bottom));justify-content:space-between;align-items:end;pointer-events:none}#touch>*{pointer-events:auto}#pad{width:128px;height:128px;background:#181322cd;border:1px solid #f4a58087;border-radius:50%;position:relative;touch-action:none;box-shadow:inset 0 0 0 12px #752b3c26}#pad:before{content:'＋';position:absolute;inset:0;display:grid;place-items:center;font-size:52px;color:#ffaf8a50}#nub{position:absolute;background:#d18481;border:1px solid #ffedd5;border-radius:50%;width:39px;height:39px;left:calc(50% - 19.5px);top:calc(50% - 19.5px);pointer-events:none}#vault{width:88px;height:78px;border:1px solid #f4b783;border-radius:10px;background:#722c4ae8;font-size:13px;letter-spacing:.11em}#vault:active{background:#ad542e}@media(max-width:720px),(pointer:coarse){#touch:not([hidden]){display:flex}#note{bottom:155px}#pitch{align-items:center;padding-top:90px;padding-bottom:50px}#hud>*{padding:7px 8px}#hud{gap:6px}#task{font-size:13px}.dek{font-size:15px}h1{line-height:.81}}@media(max-width:420px){#hud>*{padding:7px 6px}#hud{gap:4px}#hud button{min-width:36px;font-size:10px;padding:5px}#objective small{letter-spacing:.055em;font-size:9px}#objective #task{font-size:11px;line-height:1.02;display:block}#clock{font-size:19px}}@media(max-height:500px){#pitch{padding-top:72px;padding-bottom:12px}h1{font-size:54px;margin:12px 0}h1 span{font-size:25px}#pad{width:100px;height:100px}#note{bottom:12px}}
+
+#reelControls{position:fixed;z-index:5;right:max(15px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom))}
+#reelControls[hidden],.reeling #hud,.reeling #note{display:none}
+#skip{border:1px solid #d5ab865c;background:#13111bd9;color:#eed4ad;font-size:10px;padding:8px 10px}
+
+#pitch{overflow:auto;align-items:safe center}
+#fieldTip{max-width:39ch;color:#fff1cf;font:600 13px/1.35 system-ui;margin:0 0 13px}
+#fieldTip[hidden]{display:none}
+#hud button{min-height:44px}
+#newRun{margin:0 0 0 11px;min-height:44px}
+@media(max-height:520px){#pitch{padding-block:76px 24px}#card{margin:auto 0}#pitch h1{font-size:clamp(42px,12vh,65px)}}
+</style>
+<canvas id="scene" aria-label="Last Ferry rooftop chase and harbor map"></canvas>
+<div id="hud"><div><small>DEPARTURE</small><span id="clock">01:10</span></div><div id="objective"><small id="phase">01 / THE TAKE</small><span id="task">Find the cinema reel</span><i id="exposure"><b></b></i></div><button id="sound" aria-label="Toggle sound" aria-pressed="false" title="Toggle sound">MUTE</button><button id="pause" aria-label="Pause" title="Pause">Ⅱ</button></div>
+<div id="note" hidden></div><div id="reelControls" hidden><button id="skip" aria-label="Skip the ferry finale">SKIP SHOT</button></div>
+<div id="touch" hidden><div id="pad" aria-label="Move"><i id="nub"></i></div><button id="vault" aria-label="Vault">VAULT<br>翻越</button></div>
+<div id="pitch"><div id="card"><div class="stamp" id="stamp">KOWLOON / 00:17 / 1994</div><h1 id="title">LAST<br>FERRY<span lang="zh-Hant">末班船</span></h1><p class="dek" id="dek">Two ways into Golden Voice. Once you take the reel, the projector goes dark and a guard comes after you. Lose him on Tram 17, then board the last ferry.</p><p class="help" id="help">WASD / ARROWS · MOVE<br>SPACE · VAULT &nbsp; / &nbsp; P · PAUSE</p><p id="fieldTip">Face your landing before you vault. Follow the gold chevrons. At the tram shelter, wait for the green marker.</p><button class="primary" id="go">HIT THE ROOFS</button><button id="newRun" hidden>START OVER</button></div></div>
+<script>
+'use strict';
+const q=s=>document.querySelector(s), c=q('#scene'), g=c.getContext('2d'), hold=new Set(), TAU=Math.PI*2;
+const roofs=[[110,1166,548,234,'#392c42','新世界'],[133,1018,168,95,'#323f4d','雨棚'],[438,1018,181,95,'#563746','霓虹'],[42,781,678,190,'#433049','金聲戲院'],[425,359,280,245,'#3a3b46','夜市'],[499,275,90,99,'#3a4149',''],[164,140,536,151,'#353a45','天星碼頭']];
+const blocks=[[295,1175,165,73],[215,1044,59,38],[503,1046,82,21],[239,827,248,23],[505,897,139,17],[505,857,139,17],[475,472,67,54],[598,390,76,57],[323,193,99,60]];
+const cuts=[{x:174,a:1166,b:1113},{x:475,a:1166,b:1113},{x:175,a:1018,b:971},{x:475,a:1018,b:971}];
+const stops=[175,532], duration=70;
+const shelterX=x=>stops.some(c=>Math.abs(x-c)<36);
+const inShelter=()=>stage===1&&!p.rode&&p.y<818&&p.y>=781&&shelterX(p.x);
+const PONTOON=[142,55,244,56], QUAY={x:236,y:148};
+const ferryAt=time=>265+137*Math.sin(time*TAU/7.8+.28);
+const onFerry=(x,y,time,pad=4)=>inside(x,y,[ferryAt(time)-64,-49,128,63],pad);
+const reel={x:360,y:882}, spawn={x:375,y:1305}, wait={x:532,y:791};
+const routes=[[[610,1290],[530,1327],[495,1270],[590,1245]],[[130,854],[155,920],[213,916],[213,855]],[[570,554],[663,511],[556,385]],[[627,238],[470,237],[471,169]]];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(x,y,a,b)=>Math.hypot(x-a,y-b), inside=(x,y,r,p=0)=>x>=r[0]+p&&x<=r[0]+r[2]-p&&y>=r[1]+p&&y<=r[1]+r[3]-p;
+let width,height,dpr,z=1,camX=400,camY=1040,t=0,hour=0,last=0,mode='intro',p,tram,guards,beam,alarm=0,bags=false,stage=0,misses=0,msg='',msgEnd=0,stick={x:0,y:0,id:null},queued=false,fx=[],flash=0,muted=false,audio,noise,endTime=0,trail=[],chaser=null,take=-99,choice='',escapePath='',aim=null,sceneName='',sceneAt=-99,moving=false;
+function reset(){p={...spawn,dx:0,dy:-1,cd:0,air:null,rode:false,foot:0};t=0;alarm=0;bags=false;stage=0;misses=0;msg='';msgEnd=0;camX=375;camY=1200;trail=[];chaser=null;take=-99;choice='';escapePath='';sceneName='';sceneAt=-99;aim=null;moving=false;tram=tramAt(t);guards=routes.map((r,i)=>guardAt(i,t));beam=beamAt(t);fx=[];flash=0;sync()}
+function tramAt(t){return 400-305*Math.cos(t*TAU/9.6)}
+function beamAt(t){return .51*Math.sin(t*.72)+Math.PI/2}
+function guardAt(i,time){let r=routes[i], t=time*(i===0? .29:.37)+i*.42, n=Math.floor(t), f=t-n, a=r[n%r.length], b=r[(n+1)%r.length];return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,a:Math.atan2(b[1]-a[1],b[0]-a[0])}}
+function solid(x,y,n=8){return blocks.some(r=>inside(x,y,r,-n))}
+function onTram(x,y,time,pad=4){return inside(x,y,[tramAt(time)-74,642,148,74],pad)}
+function land(x,y,time,pad=5){return !solid(x,y)&& (roofs.some(r=>inside(x,y,r,pad))||onTram(x,y,time,pad)||(stage>=2&&(inside(x,y,PONTOON,pad)||onFerry(x,y,time,pad))))}
+function nearEdge(x,y){return y>755&&y<824||y>630&&y<728}
+function cast(a,b,arr){return arr.some(r=>{for(let i=1;i<13;i++)if(inside(a.x+(b.x-a.x)*i/14,a.y+(b.y-a.y)*i/14,r))return true;return false})}
+function seen(x,y,sx,sy,dir,len,wide){let a=Math.atan2(y-sy,x-sx)-dir;return dist(x,y,sx,sy)<len&&Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<wide&&!cast({x:sx,y:sy},{x,y},blocks)}
+function say(s,sec=3){msg=s;msgEnd=t+sec;sync()}
+function sync(){let tt=Math.max(0,Math.ceil(duration-t)), phase=[p.y>985?'01 / TWO WAYS IN':'02 / GOLDEN VOICE','03 / REEL IN HAND','04 / STAR FERRY PIER','05 / THE LAST BOAT'][stage];
+ q('#clock').textContent=('0'+Math.floor(tt/60)).slice(-2)+':'+('0'+tt%60).slice(-2);q('#phase').textContent=phase;q('#task').textContent=[p.y>985?'Pick a roof. Vault north.':'Take the reel below the screen',p.rode?'Vault to the green landing':inShelter()?'Green marker means vault':'Reach either tram shelter','Vault off the quay','Vault north onto the ferry'][stage];q('#exposure b').style.width=alarm*100+'%';q('#note').hidden=mode!=='run'||(!msg||msgEnd<t);q('#note').textContent=msg}
+function sfx(freq,dur=.17,type='sine',v=.08){if(!audio||muted)return;let o=audio.createOscillator(), a=audio.createGain();o.type=type;o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.54,audio.currentTime+dur);a.gain.value=v;a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(a);a.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
+function initAudio(){if(!audio&&(window.AudioContext||window.webkitAudioContext)){audio=new (window.AudioContext||window.webkitAudioContext)();let b=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate), data=b.getChannelData(0);let n=0;for(let i=0;i<data.length;i++){n=(n+(.045*(Math.random()*2-1)))*.98;data[i]=n*3}let source=audio.createBufferSource(), gain=audio.createGain();source.buffer=b;source.loop=true;gain.gain.value=muted?0:.095;source.connect(gain);gain.connect(audio.destination);source.start();noise=gain}audio?.resume()}
+function launchTarget(x,y){
+ let tx=p.x+x*122,ty=p.y+y*122,td=t+.32,reason='';
+ const cut=cuts.find(c=>Math.abs(p.x-c.x)<46&&p.y-c.a>=0&&p.y-c.a<=43&&y<-.63);
+ let crossing=false;
+ if(cut){ty=cut.b-16;tx=clamp(p.x+x*55,cut.x-32,cut.x+43);crossing=true;}
+ let cross1=p.y>=781&&p.y<827&&y<-.63&&bags,cross2=onTram(p.x,p.y,t)&&y<-.63;
+ if(cross1){ty=692;tx=p.x+x*83;if(Math.abs(tramAt(td)-tx)>81)return {reason:'Wait for the tram. Vault when it passes below you.'};tx=clamp(tx,tramAt(td)-65,tramAt(td)+65);crossing=true}
+ if(cross2){ty=575;tx=p.x+x*110;if(tx<430||tx>700)return {reason:'Ride east, then vault to the green landing.'};crossing=true}
+ if(stage>=2&&p.y>=140&&p.y<=205&&p.x>158&&p.x<369&&y<-.63){ty=85;crossing=true}
+ if(stage===3&&inside(p.x,p.y,PONTOON)&&y<-.63){ty=-18;tx=p.x+x*100;const f=ferryAt(td);if(Math.abs(f-tx)>64)return {reason:'Track the moving ferry. Vault when the cabin lines up.'};tx=clamp(tx,f-55,f+55);crossing=true}
+ if(!land(tx,ty,td,6)){
+  if(crossing)return {reason:'Move toward the lit edge.'};
+  for(let i=1;i<=9;i++){let d=122-i*10;tx=p.x+x*d;ty=p.y+y*d;if(land(tx,ty,td,6))break}
+  if(!land(tx,ty,td,6)||dist(p.x,p.y,tx,ty)<37)return {reason:'No landing there.'}
+ }
+ if(stage===0&&onTram(tx,ty,td))return {reason:'Get the cinema reel before you leave.'};
+ // The screen is a wall, not low street furniture.
+ if((!bags||p.y>850)&&cast(p,{x:tx,y:ty},[blocks[3]]))return {reason:'The screen is too high. Go around.'};
+ return {tx,ty,td,crossing};
+}
+function jump(x,y){
+ if(p.air||p.cd>0)return;
+ const shot=launchTarget(x,y);
+ if(shot.reason){say(shot.reason,1.3);return}
+ const {tx,ty,td,crossing}=shot;
+ if(!choice&&p.y>1130&&ty<1113)choice=p.x<375?'Watertower':'Neon catwalk';
+ p.air={x:p.x,y:p.y,tx,ty,t1:t,t2:td,high:crossing?35:23,offset:onTram(tx,ty,td)?tx-tramAt(td):null,boatOffset:onFerry(tx,ty,td)&&stage===3?tx-ferryAt(td):null};
+ p.cd=.34; sfx(170,.21,'triangle')
+}
+function chapter(name){sceneName=name;sceneAt=t}
+function tail(dt){
+ if(!bags||p.rode)return;
+ trail.push({x:p.x,y:p.y});
+ if(!chaser||t-take<1.10)return;
+ // Follow ground already covered by the player. A sprint opens distance;
+ // stopping to scan or taking a wrong turn lets the projector guard catch up.
+ let budget=149*dt;
+ while(budget>0&&trail.length>1){
+  const next=trail[0], d=dist(chaser.x,chaser.y,next.x,next.y);
+  if(next.y<838&&shelterX(next.x)){chaser.a=-Math.PI/2;break}
+  if(d<budget){chaser.x=next.x;chaser.y=next.y;trail.shift();budget-=d}
+  else {chaser.a=Math.atan2(next.y-chaser.y,next.x-chaser.x);chaser.x+=Math.cos(chaser.a)*budget;chaser.y+=Math.sin(chaser.a)*budget;break}
+ }
+}
+function finish(m,why){mode=m;endTime=t;hold.clear();stick.id=null;stick.x=stick.y=0;q('#nub').style.transform='';queued=false;q('#pitch').hidden=false;q('#touch').hidden=true;q('#stamp').textContent=m==='won'?'CASE FILE SEALED':m==='pause'?'HOLD ON THE ROOFTOP':'CASE FILE LOST';q('#title').innerHTML=m==='won'?'YOU MADE<br>THE BOAT<span lang="zh-Hant">天星小輪</span>':m==='pause'?'ON<br>HOLD<span lang="zh-Hant">暫停</span>':'LAST<br>FERRY<span lang="zh-Hant">失手</span>';q('#dek').textContent=why;q('#help').textContent=m==='won'?Math.floor(duration-endTime)+' seconds to spare. '+(choice||'Rooftop')+' in / '+(escapePath||'cinema')+' out.':m==='lost'?'The city gives you another night.':'Take a breath. The ferry can wait.';q('#go').textContent=m==='pause'?'RESUME':'RUN IT AGAIN';q('#newRun').hidden=m!=='pause';q('#fieldTip').hidden=m!=='pause';q('#go').focus({preventScroll:true});sync();if(m==='won'){sfx(330,.55,'triangle');setTimeout(()=>sfx(440,.5,'triangle'),140);setTimeout(()=>sfx(660,.6,'triangle'),300)}else if(m==='lost')sfx(89,.7,'sawtooth',.045)}
+function start(fresh=false){initAudio();if(fresh===true||mode!=='pause')reset();mode='run';if(t===0){chapter('01   THE ROOFTOPS');say('Pick a side. Vault at the gold chevrons.',3.2)}q('#pitch').hidden=true;q('#touch').hidden=false;sync()}
+function step(dt){
+ t+=dt;let oldTram=tram;tram=tramAt(t);beam=beamAt(t);guards=routes.map((r,i)=>guardAt(i,t));
+ let x=+(hold.has('d')||hold.has('arrowright'))-+(hold.has('a')||hold.has('arrowleft'))+stick.x;
+ let y=+(hold.has('s')||hold.has('arrowdown'))-+(hold.has('w')||hold.has('arrowup'))+stick.y;
+ if(Math.hypot(x,y)>.11){let h=Math.hypot(x,y);x/=h;y/=h;p.dx=x;p.dy=y}else{x=0;y=0}
+ moving=!!(x||y);p.cd-=dt;if(queued){queued=false;jump(p.dx,p.dy)}
+ if(p.air){let a=p.air,f=clamp((t-a.t1)/(a.t2-a.t1),0,1);p.x=a.x+(a.tx-a.x)*f;p.y=a.y+(a.ty-a.y)*f;if(f===1){if(a.offset!==null){p.x=tram+a.offset;if(!p.rode){p.rode=true;chapter('03   THE LANTERN MARKET');say('Ride east. Vault toward the green NORTH landing.',3);sfx(534,.32,'sine',.04)}}if(a.boatOffset!==null)p.x=ferryAt(t)+a.boatOffset;if(!land(p.x,p.y,t,1)){p.x=stage>=2?QUAY.x:bags?wait.x:spawn.x;p.y=stage>=2?QUAY.y+8:bags?wait.y:spawn.y;if(stage===3)stage=2;t+=4;misses++;say('Hard landing. Four seconds lost.');flash=.35}sfx(115,.11,'triangle',.04);sparks(p.x,p.y,'#ffc399',15);p.air=null}}
+ else{
+  let ride=onTram(p.x,p.y,t-dt,0);if(ride){p.x+=tram-oldTram;if(!p.rode){p.rode=true;say('Ride east. Vault toward the green NORTH landing.');sfx(133,.27,'triangle');sfx(534,.32,'sine',.04);setTimeout(()=>sfx(534,.39,'sine',.027),105)}}
+  let nx=p.x+x*dt*173,ny=p.y+y*dt*173;
+  if(land(nx,p.y,t))p.x=nx;if(land(p.x,ny,t))p.y=ny;
+  if(x||y){p.foot+=dt*12;if(Math.random()<dt*22)sparks(p.x,p.y,'#e1a3a9',1)}
+ }
+ if(!bags&&p.y<971&&sceneName==='01   THE ROOFTOPS')chapter('02   GOLDEN VOICE');
+ if(!bags&&dist(p.x,p.y,reel.x,reel.y)<26&&!p.air){
+  bags=true;stage=1;take=t;chaser={x:368,y:955,a:-Math.PI/2};trail=[];sparks(reel.x,reel.y,'#ffb86c',37);
+  sfx(475,.35,'triangle');setTimeout(()=>sfx(83,.44,'triangle',.13),190);
+  say('Spotted. Left aisle is open. Right: vault from the chevrons.',3.2)
+ }
+ if(bags&&!escapePath&&p.y<827)escapePath=p.x<360?'aisle':'seats';
+ if(inShelter()&&!p.hid){p.hid=true;say('Under cover. Vault when your marker turns green.',2.5)}
+ tail(dt);
+ if(stage===1&&p.y<610){stage=2;chapter('04   THE HARBOR');say('Up the stairs. The gold-lit quay is west of the guard.',4);sfx(575,.33,'triangle')}
+ if(stage===2&&!p.air&&inside(p.x,p.y,PONTOON)){stage=3;say('Watch the deck lights. Vault north when the ferry lines up.',5);sfx(230,.60,'triangle');}
+ let sheltered=inShelter();
+ let exposed=!sheltered&&((chaser&&!p.rode&&dist(p.x,p.y,chaser.x,chaser.y)<35)||guards.some(s=>seen(p.x,p.y,s.x,s.y,s.a,143,.38)||dist(p.x,p.y,s.x,s.y)<25));
+ let caughtLight=bags&&!sheltered&&p.y<827&&p.y>475&&Math.abs(p.x-(396+Math.sin(t*.72)*(880-p.y)*.65))<23+(880-p.y)*.048;
+ alarm=clamp(alarm+(exposed?dt*.82: caughtLight?dt*.51:-dt*.7),0,1);
+ if((exposed||caughtLight)&&alarm>.45&&Math.floor(t*4)!==Math.floor((t-dt)*4))sfx(185+alarm*90,.11,'triangle',.02)
+ if(alarm>=1){finish('lost','The reel disappeared into an evidence locker.');return}
+ if(t>=duration){finish('lost','The ferry pulled into the black. You were still on the pier.');return}
+ if(stage===3&&onFerry(p.x,p.y,t,1)&&!p.air){sparks(p.x,p.y,'#84ffe1',36);board();return}
+ flash=Math.max(0,flash-dt);
+ aim=(!p.air&&p.cd<.08)?launchTarget(p.dx,p.dy):null;
+ const mobile=width<700;let span=width/z;
+ camX+=(clamp(p.x,Math.min(400,span*.48),Math.max(400,800-span*.48))-camX)*Math.min(1,dt*7);
+ const crossing=stage===1&&p.y<800&&p.y>620;
+ camY+=(clamp(p.y-(crossing?(mobile?46:32):mobile?115:85),stage>=2?15:180,1280)-camY)*Math.min(1,dt*7);sync()
+}
+let seed=17341;function rand(){seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296}function lin(a,b,f){return a+(b-a)*f}
+function rect(ctx,x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
+function line(ctx,x,y,u,v,col,w=1){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}
+function poly(ctx,points,col){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fill()}
+function ellipse(ctx,x,y,w,h,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,TAU);ctx.fill()}
+function lettering(ctx,txt,x,y,color,size=14,align='left',font='monospace'){ctx.fillStyle=color;ctx.font='800 '+size+'px '+font;ctx.textAlign=align;ctx.fillText(txt,x,y)}
+function halo(ctx,x,y,r,col,a=.3){let grad=ctx.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,col+Math.round(a*255).toString(16).padStart(2,'0'));grad.addColorStop(1,col+'00');rect(ctx,x-r,y-r,r*2,r*2,grad)}
+const bg=document.createElement('canvas');bg.width=1480;bg.height=1670;const b=bg.getContext('2d');b.translate(320,25);
+function neon(ctx,txt,x,y,clr,sz=18,align='left'){ctx.shadowBlur=14;ctx.shadowColor=clr;lettering(ctx,txt,x,y,clr,sz,align,'system-ui');ctx.shadowBlur=0}
+function building(x,y,w,h,d){
+ const col=['#231b2b','#291e30','#332438','#221b2c'][Math.floor(rand()*4)];
+ poly(b,[[x+w,y],[x+w+d,y+18],[x+w+d,y+h+30],[x+w,y+h]],'#120f1c');
+ rect(b,x,y,w,h,col);rect(b,x,y,w,4,'#a9597388');rect(b,x+4,y+11,w-8,h-16,'#080e1750');
+ for(let u=x+9;u<x+w-9;u+=10)for(let v=y+17;v<y+h-7;v+=13){if(rand()>.36){rect(b,u,v,5,7,['#59344e','#af554d','#503754','#2c5361','#c27d5c','#5a4854'][Math.floor(rand()*6)]);line(b,u,v+3,u+5,v+3,col)}}
+ for(let i=0;i<4;i++){let u=x+rand()*w,v=y+rand()*h;line(b,u,v,u+rand()*12,v+2,'#aa536348')}
+}
+rect(b,-320,-25,1480,1670,'#1b1423');
+for(let i=0;i<1080;i++){let x=rand()*1480-320,y=rand()*1620;rect(b,x,y,rand()*3+1,1,'#d79ab32f')}
+let sea=b.createLinearGradient(0,0,0,355);sea.addColorStop(0,'#1f1b3c');sea.addColorStop(1,'#142d37');rect(b,-320,-25,1480,384,sea);
+for(let i=0;i<1550;i++){let x=rand()*1480-320,y=rand()*340;line(b,x,y,x+Math.pow(rand(),3)*80,y,['#b06a7660','#67a6975a','#db995047','#111824','#8d608a62'][Math.floor(rand()*5)])}
+for(let x=-320;x<1160;){let w=18+rand()*52,h=17+rand()*79;building(x,-25,w,h,5);if(rand()>.75)line(b,x+w/2,h-25,x+w/2,h-50,'#c27581',1);x+=w+4}
+for(let y=337;y<1600;y+=119){for(const x of [-318,-230,-141,-68,725,812,925,1030])building(x+rand()*22,y+(rand()-.5)*95,48+rand()*70,67+rand()*133,12+rand()*17)}
+for(const [x,y,w,h,d] of [[5,381,74,201,14],[102,350,84,158,20],[205,391,79,159,13],[294,356,83,204,21],[70,504,107,76,15],[189,533,104,57,15]])building(x,y,w,h,d);
+halo(b,150,472,99,'#fb487c',.4);halo(b,328,536,77,'#d9609d',.25);
+rect(b,91,439,125,55,'#70263e');rect(b,94,442,119,49,'#421e3b');
+line(b,94,444,212,444,'#cb5479',2);line(b,94,489,212,489,'#cb5479',2);
+neon(b,'龍城酒家',153,474,'#ff738c',24,'center');
+neon(b,'夜  市',333,533,'#ee91bc',21,'center');
+for(let i=0;i<42;i++){let u=20+rand()*360,v=575+rand()*27;line(b,u,v,u+rand()*32,v,'#e478981f',1)}
+for(let i=0;i<90;i++){let x=rand()*1480-320,y=rand()*1250+360;if(x<22||x>714){line(b,x,y,x+3,y+rand()*99,'#ee735c29',2)}}
+// The rail deck sits above a recessed market. The platform and rails stay
+// registered to world collision; only the level below them has parallax.
+rect(b,-320,597,1480,183,'#191622');
+rect(b,-320,636,1480,90,'#231d29');
+for(let i=0;i<350;i++){let x=rand()*1480-320,y=607+rand()*162;line(b,x,y,x+8+rand()*48,y+rand()*2,['#95533d36','#d2845138','#79a9ad38','#7d435d53'][i%4])}
+for(let x=-320;x<1160;x+=27){rect(b,x,639,9,83,'#14121b');rect(b,x,639,9,2,'#64535b')}
+for(const y of [643,652,711,720]){
+ line(b,-320,y+3,1160,y+3,'#15141c',4);line(b,-320,y,1160,y,'#b39889',2);line(b,-320,y-1,1160,y-1,'#e1beb4',.55);
+}
+for(const y of [605,772]){line(b,-320,y,1160,y,'#8e624f',2);line(b,-320,y+5,1160,y+5,'#120d17',4)}
+for(const [x,y,w,h,col,name] of roofs){
+ poly(b,[[x+w,y],[x+w+18,y+28],[x+w+18,y+h+57],[x+w,y+h]],'#1b1528');rect(b,x,y+h,w,35,'#171522');rect(b,x,y+h+5,w,2,'#9b586275');
+ for(let u=x+12;u<x+w-10;u+=19){rect(b,u,y+h+13,11,8,'#623b50');if(rand()>.45)rect(b,u+1,y+h+14,8,2,'#f9a3719e')}
+ rect(b,x,y,w,h,col);
+ for(let v=y+13;v<y+h;v+=16)line(b,x,v,x+w,v,'#100e2535');
+ for(let u=x+17;u<x+w;u+=21)line(b,u,y,u,y+h,'#15132630');
+ for(let i=0;i<w*h/240;i++){let u=x+rand()*w,v=y+rand()*h;line(b,u,v,u+rand()*12,v+1,['#da837d25','#67cec12e','#e7ba6d17','#100e193d'][i%4])}
+ rect(b,x+1,y+1,w-2,2,'#c8818a');rect(b,x+1,y+2,2,h-2,'#a8677e');rect(b,x+2,y+h-3,w-4,2,'#ca858074');
+ if(name)neon(b,name,x+12,y+h+26,y<600?'#76eabc':'#ff8293',16);
+ if(w<110){for(let v=y+8;v<y+h-5;v+=9){line(b,x+5,v,x+w-5,v,'#df9f9e75',2);line(b,x+5,v+2,x+w-5,v+2,'#160e29',2)}}
+}
+for(const [x,y,w,h] of blocks){
+ poly(b,[[x+3,y+h],[x+w,y+h],[x+w+20,y+h+23],[x+10,y+h+23]],'#140e218e');
+ rect(b,x,y,w,h,'#332940');rect(b,x+2,y+2,w-4,h-6,'#604352');line(b,x,y,x+w,y,'#b67b81',2);line(b,x,y+h-5,x+w,y+h-5,'#27182c',5);
+ for(let i=0;i<2;i++){let cx=x+w*(i*.45+.27),cy=y+h*.48;ellipse(b,cx,cy,12,10,'#292237');ellipse(b,cx,cy,8,7,'#826072');for(let j=0;j<5;j++)line(b,cx,cy,cx+8*Math.cos(j*TAU/5),cy+7*Math.sin(j*TAU/5),'#45364e',2)}
+}
+for(const [x,y,clr,txt,r] of [[74,1044,'#ff577d','金聲  /  GOLDEN VOICE',113],[674,852,'#ffba6f','夜',90],[120,1274,'#ff797b','旅館',111],[693,451,'#67dfbd','夜  市',94],[263,243,'#2cf3ce','STAR FERRY',99],[570,1189,'#ff9280','HOTEL',73],[90,813,'#ff7660','CINEMA',72],[765,834,'#e56bac','茶室',87]]){
+ halo(b,x,y,r,clr,.42);rect(b,x-5,y-21,txt.length*9+10,27,'#301826');neon(b,txt,x,y,clr,17);
+ for(let i=0;i<13;i++){let u=x+rand()*75-20,v=y+rand()*76;line(b,u,v,u+rand()*25,v,clr+'32',2)}
+}
+// Two materially different rooftop crossings and a real cinema layout.
+for(let i=0;i<34;i++){const x=125+i*15;line(b,x,1372,x+10,1372,'#ac6b6271',2)}
+// Edge lights and the hotel's unbroken rooftop duct steer the first split.
+rect(b,295,1175,165,73,'#312a43');rect(b,302,1181,151,61,'#614a5a');
+for(let i=0;i<2;i++){
+ let xx=311+i*75;
+ rect(b,xx,1189,62,47,'#382c42');
+ for(let j=0;j<7;j++)line(b,xx+5,1194+j*5,xx+57,1194+j*5,'#956b70',1);
+}
+for(const [x,way,col] of [[169,-1,'#83d6ce'],[496,1,'#ff7b9b']]){
+ for(let i=0;i<5;i++){line(b,x+way*5,1305-i*16,x+way*5,1299-i*16,col+'75',2)}
+ for(let i=0;i<3;i++){rect(b,x+way*(29+i*12),1271,3,44,'#302238');line(b,x+way*(29+i*12),1276,x+way*(29+i*12),1313,col+'57',1)}
+}
+
+for(let i=0;i<9;i++){
+ const y=1025+9*i;
+ line(b,145,y,204,y,'#85a9af',2);line(b,143,y+2,208,y+2,'#122333',2);
+ line(b,453,y,495,y,'#be6978',2);line(b,450,y+2,498,y+2,'#272139',2);
+}
+for(const [x,y,f] of [[239,1054,'#91c6c8'],[540,1045,'#ffb393']]){
+ ellipse(b,x+6,y+17,28,12,'#201927');rect(b,x-18,y-12,36,22,'#1c3441');
+ ellipse(b,x,y-12,18,8,f);ellipse(b,x,y+11,18,5,'#142a36');line(b,x-17,y-5,x+15,y-5,'#648594',2);
+}
+poly(b,[[518,1066],[580,1066],[588,1093],[520,1086]],'#11142573');
+neon(b,'龍',563,1053,'#ff678e',29,'center');
+for(let y=791;y<964;y+=14)line(b,67,y,222,y,'#9b615b30',1);
+rect(b,251,853,225,96,'#553343');
+for(let i=0;i<7;i++)line(b,254,859+i*13,473,859+i*13,'#c45b6540',1);
+for(const [x,y] of [[505,897],[505,857]])for(let i=0;i<11;i++){
+ const u=x+i*12+4;
+ rect(b,u,y+1,9,13,'#974d62');line(b,u,y+2,u+8,y+2,'#e68884',2);rect(b,u,y+11,9,4,'#623044');
+}
+rect(b,239,825,248,27,'#1a1725');line(b,242,826,484,826,'#c58d85',2);
+rect(b,245,833,236,14,'#665363');rect(b,347,937,32,12,'#1c1726');ellipse(b,365,940,6,6,'#a97962');
+neon(b,'金聲戲院',365,804,'#ee8996',22,'center');neon(b,'GOLDEN VOICE',365,819,'#e19489',10,'center');
+for(const [x,col] of [[175,'#8bd1cb'],[532,'#ffc177']]){
+ rect(b,x-40,787,80,27,'#202a33');
+ for(let i=0;i<8;i++){rect(b,x-37+i*10,787,5,3,col);line(b,x-35+i*10,795,x-35+i*10,810,'#83727265')}
+}
+for(const [x,y] of [[123,1173],[631,1222],[304,1233],[73,1000],[328,816],[644,577],[613,202],[445,270]]){line(b,x,y,x+34,y-19,'#170f1d',3);line(b,x+4,y-20,x+4,y+3,'#c17e8e',2);line(b,x-5,y-16,x+18,y-16,'#8f5b77');line(b,x+6,y-22,x+18,y-7,'#9e7b90')}
+for(let i=0;i<10;i++){let x=178+i*47;line(b,x,142,x+3,126,'#a07e84',2);ellipse(b,x+3,126,2,2,'#f5ae7e')}
+function ring(x,y,r,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();g.ellipse(x,y,r,r*.44,0,0,TAU);g.stroke()}
+function sign(x,y,t,col){rect(g,x-4,y-12,g.measureText(t).width+11,16,'#170e22cc');lettering(g,t,x,y,col,12)}
+// The interactive harbor is drawn in world-space: quayside, floating transfer
+// pontoon and a moving deck. The deck art and landing rectangle share a pose.
+function finalHarbor(){
+ let water=g.createLinearGradient(0,-470,0,180);
+ water.addColorStop(0,'#1b2435');water.addColorStop(.64,'#122c39');water.addColorStop(.83,'#193b43');water.addColorStop(1,'#1d2b3800');rect(g,-320,-480,1480,628,water);
+ for(let i=0;i<50;i++){
+  const x=(i*78.23)%1150-175, y=(i*37.2)%330-280, d=Math.sin(hour*1.1+i)*7;
+  line(g,x+d,y,x+d+12+i%8*4,y,['#62a6a83f','#9dc6af3a','#bc7c6740'][i%3]);
+ }
+ for(let i=0;i<12;i++){
+  const x=-150+i*103, h=30+((i*73)%68),Y=-174;
+  rect(g,x,Y-h,49,h,'#101d2c');rect(g,x+3,Y-h+5,37,2,'#746078');for(let j=0;j<7;j++)rect(g,x+5+j%3*11,Y-h+12+Math.floor(j/3)*8,3,3,i%3===0?'#dca473':'#557487');
+  for(let j=0;j<4;j++)line(g,x+5+j*8,Y+8,x+13+j*8,Y+24+j*6,'#a5a57949',1);
+ }
+ const [a,y,w,h]=PONTOON;
+ for(const x of [a+12,a+w-12]){line(g,x,y+9,x+5,141,'#7a6566',2);line(g,x-4,y+9,x-3,140,'#15222d',2)}
+ rect(g,a+3,y+8,w,h+6,'#101e2b');rect(g,a,y,w,h,'#405054');
+ for(let i=0;i<w;i+=12)line(g,a+i,y+4,a+i,y+h-5,'#18262f',1);
+ line(g,a,y+2,a+w,y+2,'#72bfb4',2);line(g,a+5,y+h-2,a+w-5,y+h-2,'#db9570',3);
+ for(let i=0;i<7;i++){
+  let x=a+10+i*36;ellipse(g,x,y+h-4,4,3,'#ffb671');
+  for(let j=0;j<4;j++)line(g,x-5-j*2,y+h+4+j*4,x+5+j*2,y+h+4+j*4,'#e68c4e44',2);
+ }
+ let fx=ferryAt(t), dir=ferryAt(t+.04)>fx?1:-1;
+ for(let j=0;j<7;j++){
+  const ox=fx-dir*(48+j*16), y=-28+j*4;line(g,ox,y,ox-dir*(30+j*8),y+9,'#94d9d170',2);
+ }
+ poly(g,[[fx-75,-25],[fx-58,-50],[fx+60,-50],[fx+75,-29],[fx+70,7],[fx+54,15],[fx-58,15],[fx-76,2]],'#547f7a');
+ line(g,fx-76,-25,fx-57,-50,'#c7e4c1',2);line(g,fx+60,-50,fx+75,-29,'#c7e4c1',2);line(g,fx-54,14,fx+53,14,'#adcac4',2);
+ rect(g,fx-56,-45,112,54,'#ddc194');
+ rect(g,fx-31,-46,62,7,'#886452');ellipse(g,fx-62,-14,8,7,'#325a53');ellipse(g,fx+62,-14,8,7,'#325a53');rect(g,fx-48,-41,96,24,'#266260');
+ for(let i=0;i<8;i++){const x=fx-45+i*12;rect(g,x,-39,8,12,'#ffc980');line(g,x+8,-38,x+8,-27,'#655347',1)}
+ rect(g,fx-63,0,126,6,'#61d6c3');line(g,fx-63,4,fx+63,4,'#c4ffe7',2);
+ lettering(g,'天星',fx,-29,'#542e37',16,'center','system-ui');
+ halo(g,fx,1,71,'#49e9cf',.29);ellipse(g,fx-dir*57,3,3,3,'#ff926b');
+}
+function boat(x,y){
+ let sway=Math.sin(hour*1.95)*2;y+=sway;
+ for(let i=0;i<5;i++){line(g,x-31+i*20,y+52+i%2*4,x+8+i*26,y+52+i%2*4,'#75e4c866',2)}
+ poly(g,[[x-54,y],[x-24,y-31],[x+98,y-32],[x+118,y-15],[x+117,y+28],[x+96,y+40],[x-20,y+40],[x-53,y+22]],'#102c32');
+ poly(g,[[x-49,y-5],[x-23,y-34],[x+100,y-35],[x+118,y-17],[x+116,y+19],[x+97,y+34],[x-24,y+34],[x-49,y+13]],'#9ba88f');
+ rect(g,x-12,y-25,103,49,'#dbb97d');rect(g,x-10,y-20,99,36,'#3b745b');rect(g,x+21,y-20,4,36,'#c9b889');
+ for(let u=x-6;u<x+89;u+=10){rect(g,u,y-18,6,6,'#f9da94');rect(g,u,y+8,6,6,'#f9da94')}
+ lettering(g,'天星',x+41,y+3,'#e5e3b2',13,'center','system-ui');
+ ellipse(g,x-41,y+1,4,4,'#fbd08e');halo(g,x-41,y+1,33,'#ffb96b',.5)
+}
+// Baked stalls, hand-painted stripes, fish boxes and shop signs.
+const bazaar=document.createElement('canvas');bazaar.width=1480;bazaar.height=190;
+const m=bazaar.getContext('2d');m.translate(320,-595);
+const fabrics=[['#a93d38','#d96944','#f19d5c'],['#176763','#3a9290','#92c7aa'],['#702d43','#aa5065','#e08a88'],['#925c26','#c88a3f','#ffd47d']];
+const markets=[['茶','TEA'],['鮮魚','FISH'],['燒味','ROAST'],['報','NEWS'],['麵','NOODLES'],['雨傘','UMBRELLAS']];
+const lanterns=[], people=[], ripples=[];
+for(let side=0;side<2;side++){
+ const y=side?730:606;
+ rect(m,-320,y-2,1480,51,side?'#28202a':'#211c2b');
+ for(let i=0;i<260;i++){let x=rand()*1480-320,j=y+rand()*46;line(m,x,j,x+4+rand()*18,j,'#bd8d6440')}
+ for(let j=0,x=-310;x<1160;j++){
+  const w=48+Math.floor(rand()*20), yy=y+Math.floor(rand()*7),[shade,base,light]=fabrics[(j+2*side)%4];
+  // The awning is pitched out over the counter; the silhouettes walk past its lit lip.
+  poly(m,[[x+4,yy+7],[x+w-5,yy+7],[x+w+7,yy+34],[x-8,yy+34]],'#110e1790');
+  rect(m,x+2,yy+20,w-2,18,'#5e3b2b');rect(m,x+5,yy+27,w-7,8,'#ce9963');
+  for(let k=0;k<8;k++){let col=['#c87c44','#e1b779','#6b9390','#b5523d'][(j+k)%4];rect(m,x+k*(w-8)/8+5,yy+29,4+rand()*3,3,col)}
+  poly(m,[[x+3,yy],[x+w-4,yy],[x+w+3,yy+23],[x-4,yy+23]],base);
+  for(let i=0;i<6;i++)if(i%2===0)poly(m,[[x+3+i*(w-7)/6,yy],[x+3+(i+1)*(w-7)/6,yy],[x-4+(i+1)*(w+7)/6,yy+23],[x-4+i*(w+7)/6,yy+23]],shade);
+  line(m,x+3,yy,x+w-4,yy,light,1.3);line(m,x-3,yy+22,x+w+2,yy+22,light,1.3);
+  for(let i=0;i<7;i++)ellipse(m,x+2+i*w/7,yy+23,4,2.4,i%2?base:shade);
+  rect(m,x+w*.25,yy+7,w*.52,12,'#2b1923');lettering(m,markets[j%6][0],x+w*.51,yy+17,light,10,'center','system-ui');
+  if(j%2===0) lanterns.push([x+w-3,yy+27,rand()*TAU]);
+  for(let k=0;k<2;k++)ripples.push([x+k*10,yy+28+rand()*9,rand()*TAU]);
+  x+=w+9+rand()*17;
+ }
+ for(let j=0;j<20;j++)people.push([j*75+rand()*47,y+35+rand()*5,(rand()>.5?1:-1)*(8+rand()*13),rand()*TAU,['#b86455','#537e7f','#9a855a','#56425f'][j%4]]);
+}
+function drawMarket(ix,iy){
+ // Camera-relative motion reveals the level under the rails.
+ const dx=clamp((ix-400)*.046,-12,12),dy=clamp((iy-690)*.044,-12,12);
+ const clock=mode==='intro'?hour:t;
+ for(const [sy,ey] of [[606,640],[726,775]]){
+  g.save();g.beginPath();g.rect(-320,sy,1480,ey-sy);g.clip();g.translate(dx,dy);
+  g.drawImage(bazaar,-320,595);
+  for(const [x,y,f] of lanterns){if(y<sy-14||y>ey+14)continue;
+   const swing=Math.sin(clock*2.7+f)*2.1,dip=.85+.15*Math.sin(clock*2+f);
+   line(g,x,y-5,x+swing,y-1,'#e3a56e',.75);halo(g,x+swing,y+2,17,'#ff6944',.31*dip);
+   ellipse(g,x+swing,y+1,3.8,5.6,'#ac302d');ellipse(g,x+swing-.45,y+.6,2.2,4.2,'#fd9b5b');rect(g,x+swing-.6,y+6,1,2,'#ffa365');
+  }
+  for(const [x0,y0,v,f,col] of people){if(y0<sy-10||y0>ey+10)continue;
+   const x=((x0+clock*v+1500)%1500)-320,y=y0+Math.sin(clock*5+f)*1.3;
+   ellipse(g,x+3,y+5,10,3,'#13101a75');
+   rect(g,x-2,y-2,5,7,'#332530');line(g,x-1,y+3,x-2+Math.sin(clock*8+f)*3,y+6,'#261e28',2);
+   ellipse(g,x,y-4,8.5,4.7,col);line(g,x-7,y-4,x+7,y-4,'#e9ad954c');line(g,x,y-8,x+6,y-2,'#f1d4b056');ellipse(g,x,y-4,1.1,1,'#ffd3a0');
+  }
+  for(const [x,y,f] of ripples){if(y<sy-10||y>ey+10)continue;const r=(clock*.9+f)%1;g.globalAlpha=(1-r)*.42;ring(x,y,1+r*6,'#f2b68b')}
+  g.restore();
+ }
+ // Hanging approach board; shadows put the market underneath the rail deck.
+ for(const y of [640,724])line(g,-320,y,1160,y,'#16111ae6',4);
+ const titleX=289+dx*.5;
+ rect(g,titleX,607,184,22,'#25151cf5');rect(g,titleX,607,184,2,'#b46346');
+ lettering(g,'燈籠夜市  /  LANTERN MARKET',titleX+92,622,'#ffd2a3',10,'center','system-ui');
+}
+function drawTram(){
+ let x=tram,y=647;
+ const tick=mode==='intro'?hour:t, dir=Math.sin(tick*TAU/9.6)>=0?1:-1, front=x+dir*72;
+ for(const o of [5,64]){
+  const lamp=g.createLinearGradient(front,0,front+dir*128,0);lamp.addColorStop(0,'#ffdba780');lamp.addColorStop(1,'#ffac4900');
+  poly(g,[[front,y+o],[front+dir*128,y+o-16],[front+dir*128,y+o+16]],lamp);
+ }
+ halo(g,x,y+40,106,'#ffae53',.26);
+ for(let i=0;i<17;i++){const f=(i*.217+tick*(dir*.31))%1;let u=x-91+(f<0?f+1:f)*182,v=y+(i%2===0?-8:77)+Math.sin(i*3)*3;line(g,u,v,u+5+i%9,v,'#ffb26374',i%3===0?2:1)}
+ 
+ poly(g,[[x-79,y+12],[x+80,y+12],[x+90,y+72],[x+74,y+82],[x-72,y+83],[x-88,y+69]],'#161223');
+ poly(g,[[x-74,y+2],[x+66,y+2],[x+77,y+12],[x+77,y+60],[x+60,y+71],[x-68,y+71],[x-74,y+59]],'#bd6a48');
+ rect(g,x-62,y+8,122,55,'#944335');rect(g,x-65,y+7,130,4,'#e8ae73');rect(g,x-64,y+62,130,4,'#f2a671');
+ for(let u=x-62;u<x+58;u+=14){rect(g,u,y+12,9,8,'#f9c275');rect(g,u,y+49,9,9,'#f7b76b');line(g,u,y+52,u+9,y+52,'#b6664c',1)}
+ rect(g,x-29,y+26,61,17,'#623330');lettering(g,'電 車  17',x+1,y+38,'#ffe0a2',12,'center','system-ui');
+ line(g,x-5,y+29,x-38,y-28,'#b48077a0',2);
+ for(const a of [-1,1])for(const offset of [19,52])ellipse(g,x+a*71,y+offset,3,3,a===dir?'#fff6bb':'#e76a56');
+ 
+}
+function sparks(x,y,col,num){for(let i=0;i<num;i++){let a=Math.random()*TAU,r=Math.random()*55;fx.push({x,y,vx:Math.cos(a)*r,vy:Math.sin(a)*r,t:.18+Math.random()*.38,col})}}
+function cone(s){let r=143;g.save();let f=g.createRadialGradient(s.x,s.y,1,s.x,s.y,r);f.addColorStop(0,'#ffb27782');f.addColorStop(1,'#ef825e14');g.fillStyle=f;g.beginPath();g.moveTo(s.x,s.y);g.arc(s.x,s.y,r,s.a-.38,s.a+.38);g.closePath();g.fill();g.restore()}
+function actor(x,y,dx,dy,player,h=0){
+ ellipse(g,x+5,y+5,10-h*.13,5-h*.07,'#110e23bc');
+ g.save();g.translate(x,y-h);g.rotate(Math.atan2(dy,dx)+Math.PI/2);
+ let w=player?Math.sin(p.foot)*4:Math.sin(t*9+x)*3;
+ line(g,-4,3,-4,10+w,'#201a30',3);line(g,4,3,4,10-w,'#201a30',3);
+ poly(g,[[-7,-6],[5,-6],[8,7],[0,9],[-8,7]],player?'#eb8b68':'#536a77');
+ line(g,-6,-5,-4,5,player?'#ffcd99':'#9dbbab',2);ellipse(g,0,-6,5,5,player?'#271826':'#1b1929');
+ if(player){ellipse(g,1,-7,4,3,'#171425');line(g,-3,-9,4,-8,'#aa6775',1);if(bags)rect(g,4,2,6,7,'#ffdb8d')}else{line(g,-4,-7,4,-7,'#75949d',2);ellipse(g,5,-4,2,2,'#ffd3a0')}
+ g.restore()
+}
+function chevrons(x,y,color,dir=1){
+ for(let i=0;i<2;i++){let yy=y+i*7*dir;line(g,x-8,yy+4*dir,x,yy,color,1.8);line(g,x,yy,x+8,yy+4*dir,color,1.8)}
+}
+function opening(){
+ for(const [x,y,col] of [[171,1236,'#83d6ce'],[496,1236,'#ff7b9b']]){
+  halo(g,x,y,52,col,.21);line(g,x,y-15,x,y-40,col+'82',2);
+  lettering(g,x<300?'01A  WATER TOWER':'01B  NEON CATWALK',x,y,col,12,'center');
+ }
+ for(const cut of cuts){
+  const {x,a,b}=cut,c=x<300?'#92dfd3':'#ffa7ad';
+  for(let i=0;i<11;i++){let u=x-42+i*8;line(g,u,a+4,u+5,a+4,'#f1ae72',2)}
+  line(g,x-43,b-3,x+43,b-3,c,2);
+  halo(g,x,a+10,36,'#ffba73',.26);
+  if(!bags){chevrons(x,a+12,'#ffd092');if(a===1166)lettering(g,'VAULT',x,a+33,'#ffd5a1',9,'center')}
+ }
+ // Animated projector image and cone; both cut out when the reel is taken.
+ if(!bags){
+  let flicker=.8+Math.sin(hour*15)*.055+Math.sin(hour*29)*.045;
+  g.globalAlpha=flicker;
+  poly(g,[[365,943],[246,843],[481,843]],'#f6c18a24');
+  halo(g,364,853,90,'#ffd19d',.25);
+  rect(g,246,834,234,12,'#fbe0bc');
+  g.save();g.beginPath();g.rect(247,834,232,11);g.clip();
+  const pan=Math.sin(hour*.66)*31;
+  poly(g,[[252,846],[278,835],[291,846],[338,835],[356,846],[402,836],[427,846],[456,835],[478,846]].map(([x,y])=>[x+pan,y]),'#6d4a596f');
+  for(let i=0;i<14;i++){const x=250+i*17+pan;line(g,x,845,x,838+i%4,'#3a294e82',1.2)}
+  g.restore();g.globalAlpha=1;
+ }else{
+  const c='#ff7e73', flicker=.45+Math.sin(hour*14)*.19;
+  halo(g,239,851,50,c,flicker);halo(g,486,851,50,c,.72-flicker);
+  g.globalAlpha=.92+Math.sin(hour*8)*.06;
+  for(const [x,y,lab] of [[199,879,'AISLE'],[553,926,'VAULT SEATS']]){
+   chevrons(x,y,c);lettering(g,lab,x,y+25,'#ffc295',10,'center')
+  }
+  g.globalAlpha=1;
+ }
+}
+function inspector(){
+ if(!chaser||p.rode||t-take<.18)return;
+ const {x,y,a}=chaser, tx=x+Math.cos(a)*95, ty=y+Math.sin(a)*95;
+ poly(g,[[x,y],[tx-Math.sin(a)*18,ty+Math.cos(a)*18],[tx+Math.sin(a)*18,ty-Math.cos(a)*18]],'#ff66552e');
+ actor(x,y,Math.cos(a),Math.sin(a),false);
+ ring(x,y+5,16,'#ff6e75');lettering(g,'!',x,y-15,'#ff9b80',15,'center');
+}
+function jumpPreview(){
+ if(!aim||p.air||t<.08)return;
+ if(aim.reason)return;
+ if(!aim.crossing&&!(bags&&p.y>827&&p.y<972&&p.x>480))return;
+ g.save();g.globalAlpha=.85;
+ // Landing point is where physics will actually put the player.
+ for(let i=2;i<10;i+=2){
+  let f=i/11;
+  ellipse(g,lin(p.x,aim.tx,f),lin(p.y,aim.ty,f)-Math.sin(f*Math.PI)*18,1.7,1.1,'#ffeeae')
+ }
+ ring(aim.tx,aim.ty,10,'#ffe898');g.restore();
+}
+const rain=[];for(let i=0;i<350;i++)rain.push([rand(),rand(),5+rand()*16,.2+rand()*.65]);
+function size(){width=innerWidth;height=innerHeight;dpr=Math.min(devicePixelRatio||1,2);c.width=Math.round(width*dpr);c.height=Math.round(height*dpr);z=width<700?clamp(width/474,.64,1.3):clamp(height/670,.8,1.55)}
+function draw(dt){
+ g.setTransform(dpr,0,0,dpr,0,0);rect(g,0,0,width,height,'#161223');g.save();
+ let ix=mode==='intro'?(width<700?370:355):camX, iy=mode==='intro'?(width<700?891:884):camY;
+ g.translate(width/2,height*(width<700?.42:.51));g.scale(z,z);g.translate(-ix,-iy);
+ g.drawImage(bg,-320,-25);if(iy>675)opening();if(iy>300&&iy<1100)drawMarket(ix,iy);if(stage<2)boat(218,105);else if(iy<680)finalHarbor();
+ if(mode!=='won'&&mode!=='lost'){
+   for(let i=0;i<48;i++){let x=(i*78.23)%790,y=50+(i*49.7)%78;line(g,x+Math.sin(hour+i)*7,y,x+11+Math.sin(hour+i)*7,y,'#f3c19046')}
+ }
+ drawTram();
+ const swing=Math.sin((mode==='intro'?hour:t)*.72)*.65, sx=396+swing*(880-475), ss=396+swing*8;
+ poly(g,[[ss-23,872],[sx-42.44,475],[sx+42.44,475],[ss+23,872]],'#ffa97419');
+ halo(g,396,882,47,'#ffa341',.2);
+ if(!bags){
+   poly(g,[[reel.x,reel.y],[103,828],[219,828]],'#ffe0a140');
+   let pulse=4+3*Math.sin(hour*5);ring(reel.x,reel.y+8,21+pulse,'#ffd080');halo(g,reel.x,reel.y,55,'#ffbb6d',.56);
+   ellipse(g,reel.x,reel.y,10,8,'#ffd588');for(let i=0;i<5;i++)ellipse(g,reel.x+5*Math.cos(i*TAU/5+hour),reel.y+4*Math.sin(i*TAU/5+hour),2,2,'#765036');ellipse(g,reel.x,reel.y,1.5,1.5,'#983c4a');
+   sign(reel.x+25,reel.y+5,'35 mm REEL','#ffd79c');
+ }
+ if(stage>=1){
+   line(g,434,600,699,600,'#7fedcb',3);
+   sign(476,581,'NORTH LANDING','#90fbd0');
+   halo(g,540,591,60,'#4ef7b7',.23);
+   for(const x of stops){
+     const local=Math.abs(p.x-x)<36&&inShelter();
+     const ready=Math.abs(tramAt(t+.32)-(local?p.x:x))<78, color=ready?'#b8ffe0':'#ffb565';
+     line(g,x-40,783,x+40,783,color,3);chevrons(x,787,color);
+     lettering(g,ready?'VAULT NOW':local?'UNDER COVER':'TRAM 17',x,817,color,11,'center');
+     if(local){line(g,x-36,821,x-15,821,'#94d4c0',2);line(g,x+15,821,x+36,821,'#94d4c0',2)}
+     if(ready){halo(g,x,783,27,'#91ffcf',.34);ellipse(g,x-35,786,2.4,2.4,'#d5ffe8');ellipse(g,x+35,786,2.4,2.4,'#d5ffe8');}
+     halo(g,x,788,47,color,.25);
+   }
+ }
+ if(stage===2){line(g,166,146,365,146,'#ffbc78',3);ring(QUAY.x,QUAY.y+13,17+4*Math.sin(hour*5),'#ffc180');sign(QUAY.x+24,QUAY.y+21,'VAULT TO DOCK','#ffce91');halo(g,QUAY.x,QUAY.y,46,'#ffae79',.37)}
+ if(stage===3){let x=ferryAt(t);ring(x,6,18+4*Math.sin(hour*5),'#83f9ce');sign(x+21,21,'BOARD MOVING DECK','#a3fddc');}
+ guards.forEach(s=>cone(s));guards.forEach(s=>actor(s.x,s.y,Math.cos(s.a),Math.sin(s.a),false));inspector();jumpPreview();
+ let h=p.air?p.air.high*Math.sin(Math.PI*clamp((t-p.air.t1)/(p.air.t2-p.air.t1),0,1)):0;
+ if(p.y<1460){actor(p.x,p.y,p.dx,p.dy,true,h);if(mode!=='intro'){poly(g,[[p.x-3,p.y-h-18],[p.x+3,p.y-h-18],[p.x,p.y-h-13]],'#fff1cd')}}
+ if(mode==='intro'){
+   actor(382,898,.3,-1,true);halo(g,382,898,125,'#de586d',.21);
+   lettering(g,'香 港',657,972,'#f3889b4a',53,'center','serif');
+ }
+ fx=fx.filter(f=>f.t>0);fx.forEach(f=>{f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;g.globalAlpha=Math.min(1,f.t*4);line(g,f.x,f.y,f.x+f.vx*.03,f.y+f.vy*.03,f.col,1)});g.globalAlpha=1;
+ g.restore();g.lineWidth=1;g.strokeStyle='#c9a9bd59';g.beginPath();for(const [x0,y0,len,s] of rain){let x=(x0*width+hour*(23+s*39))%width,y=(y0*height+hour*(300+s*240))%height;g.moveTo(x,y);g.lineTo(x-len*.31,y-len)}g.stroke();
+ let v=g.createRadialGradient(width*.54,height*.45,Math.min(width,height)*.17,width*.54,height*.45,Math.max(width,height)*.65);v.addColorStop(0,'#0e0a1600');v.addColorStop(1,'#120b20a8');rect(g,0,0,width,height,v);
+ if(mode==='run'&&sceneName&&t-sceneAt<2.8){
+   g.save();g.globalAlpha=clamp(Math.min((t-sceneAt)*5,(2.8-(t-sceneAt))*1.5),0,1);
+   const cx=width/2, by=height*(width<700?.24:.23);
+   rect(g,cx-110,by-17,220,25,'#171423dc');line(g,cx-110,by+9,cx+110,by+9,'#feab7769');
+   lettering(g,sceneName,cx,by,'#fdd9ac',12,'center');g.restore();
+ }
+ if(alarm>.27||flash>0){g.strokeStyle='rgba(255,87,111,'+Math.max(alarm*.63,flash)+')';g.lineWidth=5+alarm*9;g.strokeRect(0,0,width,height)}
+}
+const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+let lastReel=null,preview=false,activeHorn=null;
+const ease=(a,b,t)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)};
+const filmNoise=n=>{const a=Math.sin(n*91.7+17.9)*43758.5453;return a-Math.floor(a)};
+function board(){
+ lastReel={at:0};
+ mode='reel';hold.clear();stick.id=null;stick.x=stick.y=0;queued=false;
+ q('#touch').hidden=true;q('#note').hidden=true;document.body.classList.add('reeling');
+ q('#reelControls').hidden=false;q('#skip').focus({preventScroll:true});
+ sfx(79,.8,'sine',.10);
+ if(audio&&!muted&&!preview){
+  const at=audio.currentTime, horn=audio.createGain();horn.gain.setValueAtTime(.001,at+.55);
+  horn.gain.exponentialRampToValueAtTime(.046,at+1.14);
+  horn.gain.exponentialRampToValueAtTime(.001,at+2.55);horn.connect(audio.destination);
+  for(const [hz,vol] of [[63,.85],[127,.20],[190,.075]]){const osc=audio.createOscillator(), gain=audio.createGain();gain.gain.value=vol;osc.frequency.value=hz;
+   osc.frequency.exponentialRampToValueAtTime(hz*.94,at+2.56);osc.connect(gain);gain.connect(horn);osc.start(at+.55);osc.stop(at+2.59);
+  }
+  activeHorn=horn;
+ }
+}
+function closeReel(){
+ if(mode!=='reel'&&mode!=='showcase'&&!preview)return;
+ lastReel=null;if(activeHorn){activeHorn.disconnect();activeHorn=null}document.body.classList.remove('reeling');q('#reelControls').hidden=true;
+ if(preview){preview=false;restoreTitle();return}
+ finish('won','The Golden Voice reel made it across Victoria Harbour.');
+}
+function restoreTitle(){
+ reset();mode='intro';q('#pitch').hidden=false;q('#touch').hidden=true;
+ q('#stamp').textContent='KOWLOON / 00:17 / 1994';
+ q('#title').innerHTML='LAST<br>FERRY<span lang="zh-Hant">末班船</span>';
+ q('#dek').textContent='Two ways into Golden Voice. Once you take the reel, the projector goes dark and a guard comes after you. Lose him on Tram 17, then board the last ferry.';
+ q('#help').innerHTML=matchMedia('(pointer:coarse)').matches||innerWidth<700?'LEFT PAD · MOVE<br>VAULT · LEAP A GAP OR OBSTACLE':'WASD / ARROWS · MOVE<br>SPACE · VAULT &nbsp; / &nbsp; P · PAUSE';
+ q('#go').textContent='HIT THE ROOFS';q('#newRun').hidden=true;q('#fieldTip').hidden=false;sync();q('#go').focus({preventScroll:true});
+}
+function runShowcase(){
+ if(mode==='reel'&&!preview)return;
+ preview=true;reset();
+ // This is the ordinary final vault, into the ordinary landing check.
+ t=15.4;while(Math.abs(ferryAt(t+.32)-258)>25)t+=.02;
+ stage=3;bags=true;p.rode=true;p.x=258;p.y=73;camX=270;camY=15;choice='Neon catwalk';escapePath='seats';
+ tram=tramAt(t);guards=routes.map((r,i)=>guardAt(i,t));mode='run';aim=launchTarget(0,-1);
+ q('#pitch').hidden=true;q('#touch').hidden=true;q('#note').hidden=true;sync();
+ document.body.classList.add('reeling');q('#reelControls').hidden=false;q('#skip').focus({preventScroll:true});
+ mode='showcase';lastReel={pre:0};
+}
+q('#skip').onclick=closeReel;
+addEventListener('message',e=>{
+ if(e.data==='aesthetics:highlight'&&e.source===parent&&e.isTrusted)runShowcase();
+});
+function reelShot(real){
+ const a=motionQuery.matches?3.7:real, drift=ease(.6,5.75,a);
+ const narrow=width<700, sc=narrow?Math.max(width/480,height/970):Math.max(width/1024,height/640);
+ g.save();g.translate(width*.5,height*.48);g.scale(sc,sc);g.translate(-512,-299);
+ const x0=512-width*.5/sc,y0=299-height*.48/sc,W=width/sc,H=height/sc;
+ const fill=(x,y,w,h,c)=>rect(g,x,y,w,h,c), ln=(x,y,u,v,c,w=1)=>line(g,x,y,u,v,c,w), pg=(v,c)=>poly(g,v,c), el=(x,y,u,v,c)=>ellipse(g,x,y,u,v,c);
+ let sky=g.createLinearGradient(0,y0,0,418);sky.addColorStop(0,'#100e24');sky.addColorStop(.52,'#30263c');sky.addColorStop(.83,'#936151');sky.addColorStop(1,'#30564f');fill(x0,y0,W,H,sky);
+ let dusk=g.createRadialGradient(690,280,8,690,280,330);dusk.addColorStop(0,'#ffb07579');dusk.addColorStop(.45,'#f1896b20');dusk.addColorStop(1,'#e6966800');fill(x0,y0,W,H,dusk);
+ const horizon=296;
+ // Two shores: distant Peak, and the hand-lit Central waterfront.
+ pg([[-300,298],[-160,252],[-50,269],[55,229],[133,247],[223,215],[318,244],[429,221],[521,251],[614,235],[711,258],[790,224],[851,245],[972,238],[1300,258],[1300,308],[-300,308]],'#533848');
+ pg([[-300,305],[-73,259],[89,273],[214,252],[332,275],[485,259],[593,279],[712,250],[804,274],[975,255],[1290,275],[1290,307]],'#382e41');
+ const water=g.createLinearGradient(0,horizon,0,642);water.addColorStop(0,'#40665f');water.addColorStop(.35,'#193d45');water.addColorStop(1,'#070d20');fill(x0,horizon,W,Math.max(1,y0+H-horizon),water);
+ const towers=[[58,18,41],[86,27,84],[117,18,63],[138,42,99],[184,18,36],[207,23,69],[234,36,49],[273,29,81],[308,19,64],[329,27,104],[359,14,49],[376,41,61],[420,24,128],[450,19,83],[474,29,98],[513,28,63],[546,21,34],[570,32,55],[610,25,101],[638,25,126],[670,41,82],[717,21,53],[748,27,114],[780,35,69],[818,21,55],[842,30,73],[882,21,55],[908,42,91],[953,19,56]];
+ const warm=['#ffe2a0','#ecac70','#788a92','#b79085','#f8c995'];
+ for(let i=0;i<towers.length;i++){
+   const [X,w,h]=towers[i],x=X+drift*16,y=horizon-h;const cut=i===12||i===20;
+   if(cut){pg([[x-3,horizon],[x-3,y+22],[x+w-5,y],[x+w+5,y+24],[x+w+5,horizon]],'#161926');ln(x-3,y+22,x+w-5,y,'#83656d');ln(x+w-5,y,x+w+5,y+24,'#ae8380');ln(x+w-5,y,x+w-5,y-21,'#c7a19a');}
+   else{fill(x,y,w,h,i%3===0?'#232333':'#1a1e2d');fill(x+2,y+2,w-5,1.3,'#6b5761')}
+   fill(x+w*.73,y+7,w*.16,h-7,'#101521');
+   for(let j=0;j<h/7-1;j++)for(let k=0;k<w/6-1;k++){
+    const f=filmNoise(i*219+j*13+k);
+    if(f<.60)fill(x+4+k*6,y+9+j*7,1.3+f*2.7,.9+f, warm[(i+j+k)%5]);
+   }
+   for(let j=0;j<7;j++){
+    const f=filmNoise(i*47+j), q=j*j*1.25, xx=x+f*w+Math.sin(a*1.8+j)*q*.24;
+    ln(xx-q*.48,horizon+6+q,xx+5+q*.5,horizon+6+q,i%3===0?'#fcab6274':'#eec78f45',1+(1-f)*1.5);
+   }
+ }
+ ln(x0,horizon,x0+W,horizon,'#dda28490',1);
+ for(let i=0;i<115;i++){
+   const f=filmNoise(i),v=filmNoise(i+331),y=304+v*v*300,x=((f*1133+a*(12+v*47))%1133)-55;
+   ln(x,y,x+10+v*62,y,['#bde6cb2f','#ffb48837','#6ca49d38','#e4ba8c27'][i%4],.5+v*1.6);
+ }
+ // Pearl white foam bends around the hull, then breaks into long brushy strokes.
+ const sx=(narrow?566:592)-drift*(narrow?125:169), sy=353+Math.sin(a*1.6)*2, shrink=(narrow?.89:1)-.12*drift;
+ for(let i=0;i<31;i++){
+   const f=filmNoise(915+i),v=filmNoise(i+102),x=sx+116+i*13+f*32,y=sy+66+v*38+i*.92;
+   ln(x-i*.66,y,x+20+i*3.1,y+2+v*5,['#91e0c47a','#6ebcb38e','#b9e8c346','#b3dcbb27'][i%4],1+f*3);
+ }
+ g.save();g.translate(sx,sy);g.scale(shrink,shrink);
+ const lamps=g.createRadialGradient(0,-39,8,0,-36,264);lamps.addColorStop(0,'#ffc98035');lamps.addColorStop(.54,'#ffc3800b');lamps.addColorStop(1,'#ffb36b00');fill(-265,-301,530,530,lamps);
+ // Layered wood, straight cream promenades, green painted hull: a Star Ferry, not a yacht.
+ pg([[-266,21],[239,12],[263,24],[232,53],[179,72],[-158,73],[-225,56]],'#091b26');
+ pg([[-253,18],[252,14],[231,38],[185,60],[-154,64],[-217,54]],'#135447');
+ pg([[-248,27],[248,21],[228,32],[-229,40]],'#a5c5a1');pg([[-216,48],[210,42],[179,52],[-190,57]],'#1c6755');
+ ln(-214,55,180,61,'#64a390',1.8);ln(180,61,239,34,'#64a390',1.8);
+ pg([[-239,1],[224,-6],[249,8],[254,17],[-250,26],[-262,18]],'#cb9b7a');ln(-253,18,245,9,'#ffdc9d',2.2);
+ pg([[-202,-67],[190,-75],[189,-2],[-210,12]],'#e0ba8a');
+ pg([[-193,-62],[184,-70],[181,-15],[-199,-8]],'#3a413d');
+ const cabin=g.createLinearGradient(0,-65,0,-9);cabin.addColorStop(0,'#fff1b1');cabin.addColorStop(.45,'#e5ac65');cabin.addColorStop(1,'#bc6951');
+ for(let i=0;i<15;i++){
+   const x=-185+i*24,y=-60-i*.53;
+   fill(x,y,18,44,cabin);ln(x+1,y+3,x+1,y+40,'#ffdd9e',1.1);ln(x+9,y,x+9,y+44,'#725345',.85);
+   const human=filmNoise(i+1081);if(human>.35){const px=x+5+human*8;el(px,y+23,3.8,4.7,'#674741');pg([[px-6,y+44],[px-5,y+32],[px-2,y+27],[px+3,y+27],[px+7,y+35],[px+7,y+44]],'#674741')}
+   for(let j=0;j<3;j++){const v=filmNoise(i*7+j+230),yy=77+j*11+v*12;ln(x*.96-5-v*20,yy,x+12+v*27,yy,'#ffc0774f',1+v*1.6)}
+ }
+ for(let x=-232;x<=226;x+=15){ const y=7-(x+232)*.017;ln(x,y-12,x,y+11,'#48483e',1.7)}
+ ln(-240,-4,227,-13,'#fff0bd',1.5);ln(-240,3,226,-6,'#362f3a',1.2);
+ pg([[-236,-62],[-188,-82],[162,-88],[213,-75],[221,-65],[-225,-51]],'#a27f73');
+ pg([[-236,-62],[-188,-82],[162,-88],[205,-76],[-192,-63]],'#e6bd8b');
+ ln(-226,-52,220,-66,'#ffdda0',1.6);
+ pg([[-105,-113],[113,-118],[130,-108],[125,-84],[-115,-80],[-132,-92]],'#79645e');
+ pg([[-125,-99],[113,-108],[120,-87],[-118,-82]],'#bc9c7d');
+ for(let i=0;i<9;i++){let x=-91+i*23;fill(x,-101-i*.26,17,14,i%4===0?'#fbd287':'#518276');ln(x,-101-i*.26,x+15,-102-i*.26,'#e2bc8c',1)}
+ pg([[-135,-103],[-110,-119],[105,-122],[127,-109],[-113,-98]],'#c5a487');ln(-108,-116,105,-119,'#f8cb92',1.5);
+ pg([[64,-121],[66,-147],[91,-151],[95,-124]],'#493b44');ln(66,-146,91,-150,'#e09474',3);
+ ln(-94,-115,-94,-166,'#eccc9b',2);ln(-112,-150,-77,-153,'#b99981',1.4);ln(-94,-165,-155,-81,'#d7c09b69');ln(-94,-165,94,-120,'#d7c09b69');
+ el(-94,-166,2,2,'#fff4c3');halo(g,-94,-166,16,'#ffbd68',.7);
+ lettering(g,'STAR FERRY',-30,-61,'#694569',10,'center','monospace');lettering(g,'天星小輪',26,-61,'#694569',10,'center','system-ui');
+ // Sleeve streaming behind the rail; the same courier and reel that crossed the rooftops.
+ const hop=Math.max(0,1-a/.88), py=Math.sin(hop*Math.PI*.85)*79, px=4+hop*47, ry=-1;
+ g.save();g.translate(px,-py+ry);
+ pg([[-15,-14],[-9,-26],[4,-25],[12,-12],[28,-7],[12,-2],[12,7],[-14,7],[-11,-2],[-27,3]],'#632e40');
+ pg([[-15,-14],[-9,-26],[0,-25],[-3,-7],[-15,-1],[-28,2]],'#d16c62');el(-3,-30,6,7,'#bb7b62');pg([[-11,-31],[-10,-37],[-2,-40],[5,-36],[5,-30],[-5,-32]],'#181f2a');
+ ln(8,-18,16,-24,'#ec9371',3);ln(16,-24,24,-19,'#ec9371',3);
+ el(27,-20,8,7.3,'#e3b67d');for(let i=0;i<5;i++)el(27+Math.cos(i*TAU/5+a)*4,-20+Math.sin(i*TAU/5+a)*3.3,1.5,1.5,'#855848');
+ halo(g,27,-20,35,'#ffc487',.35);g.restore();ln(-16,1,29,0,'#ffdfa8',1.2);
+ el(231,5,4,3,'#ffbb7a');halo(g,231,5,52,'#fb825a',.58);el(-233,3,5,3,'#fff0ba');halo(g,-233,3,66,'#c3f5a6',.55);
+ g.restore();
+ // Near quay cuts across the frame on the way out, at a different speed than the city.
+ const qx=320+drift*655;
+ pg([[qx+70,532],[qx+653,444],[qx+800,748],[qx+13,767]],'#131723');ln(qx+68,533,qx+533,461,'#ba8266',2);
+ for(let i=0;i<4;i++){const x=qx+115+i*100,y=520-i*15;ln(x,y,x-13,y-81,'#201e29',9);el(x-13,y-81,6,4,'#bc8f72');halo(g,x-13,y-81,20,'#db8767',.3)}
+ ln(qx+101,437,qx+527,372,'#151c2a',7);
+ g.restore();
+ const rainTime=motionQuery.matches?1.9:a;
+ g.save();g.beginPath();for(let i=0;i<130;i++){
+ const x=((filmNoise(i+4000)*width-rainTime*88)%width+width)%width,y=(filmNoise(i+5200)*height+rainTime*(260+i%4*80))%height,n=5+filmNoise(i+200)*24;
+ g.moveTo(x,y);g.lineTo(x+n*.38,y-n);
+ }g.strokeStyle='#eedaad62';g.lineWidth=.85;g.stroke();
+ const burn=g.createRadialGradient(width*.54,height*.45,Math.min(width,height)*.3,width*.50,height*.55,Math.max(width,height)*.70);burn.addColorStop(0,'#0e071000');burn.addColorStop(1,'#080612ae');rect(g,0,0,width,height,burn);
+ const matte=Math.min(height*.085,72);
+ rect(g,0,0,width,matte,'#0b0b17');rect(g,0,height-matte,width,matte,'#0b0b17');line(g,0,matte,width,matte,'#e6b07f35');line(g,0,height-matte,width,height-matte,'#e6b07f35');
+ const left=narrow?19:Math.max(38,(width-width*.83)/2), top=matte+Math.min(height*.193,138), bottom=height-matte-29;
+ const tracking=(word,x,y,size,sp,color)=>{g.font='800 '+size+'px monospace';g.fillStyle=color;g.textAlign='left';for(const ch of word){g.fillText(ch,x,y);x+=sp}};
+ g.globalAlpha=ease(.48,1.32,a);
+ line(g,left,top-28,left+28,top-28,'#ffb383',1.5);
+ tracking('05  /  THE LAST BOAT',left,top-10,10,narrow?6.6:8,'#ffc493');
+ lettering(g,'Across the',left,top+(narrow?20:27),'#f8dbaf',narrow?33:51,'left','Georgia');
+ lettering(g,'harbour.',left,top+(narrow?52:76),'#f8dbaf',narrow?44:72,'left','Georgia');
+ tracking('VICTORIA HARBOUR  •  00:17',left,bottom,9,narrow?5.4:7.3,'#ecb494');
+ g.globalAlpha=1;
+ if(!motionQuery.matches&&real<.42){
+  const u=ease(.05,.42,real);rect(g,0,0,width,height,'rgba(9,8,19,'+(1-u)+')');
+  if(real>.14&&real<.30){const y=height*(.18+(real-.14)*4.7);line(g,0,y,width,y,'#ffcc7b72',1.1)}
+ }
+ g.restore();
+}
+
+function tick(ts){
+ let dt=Math.min(.042,(ts-(last||ts))/1000);last=ts;hour+=dt;
+ if(mode==='showcase'){
+  lastReel.pre+=dt;
+  if(lastReel.pre>.82){mode='run';jump(0,-1)}
+ }
+ if(mode==='run')step(dt);
+ else if(mode==='intro'){tram=tramAt(hour);guards=routes.map((r,i)=>guardAt(i,hour*.5))}
+ if(mode==='reel'){lastReel.at+=dt;if(lastReel.at>5.85){closeReel();draw(dt)}else{g.setTransform(dpr,0,0,dpr,0,0);reelShot(lastReel.at)}}
+ else draw(mode==='pause'?0:dt);
+ requestAnimationFrame(tick);
+}
+const keys=['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright','p','escape',' '];
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(!keys.includes(k)&&k!=='enter')return;
+ if(mode==='reel'||mode==='showcase'||(preview&&mode==='run')){if(!e.repeat&&k==='escape'){e.preventDefault();if(mode==='run')mode='showcase';closeReel()}return}
+ if(k==='enter'&&mode!=='run'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();start();return}
+ if((k==='p'||k==='escape')&&!e.repeat&&(mode==='run'||mode==='pause')){e.preventDefault();if(mode==='run')finish('pause','Paused');else start();return}
+ if(mode!=='run')return;if(k==='enter')return;e.preventDefault();if(k===' '&&!e.repeat)queued=true;else hold.add(k)
+});addEventListener('keyup',e=>hold.delete(e.key.toLowerCase()));
+function pauseForBackground(){
+ if(mode==='run'&&!preview)finish('pause','The clock is stopped.');
+}
+addEventListener('blur',pauseForBackground);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForBackground()});
+const pad=q('#pad');function joystick(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2, d=Math.max(40,Math.hypot(x,y));stick.x=x/d;stick.y=y/d;q('#nub').style.transform='translate('+stick.x*36+'px,'+stick.y*36+'px)'}
+pad.onpointerdown=e=>{if(stick.id!==null)return;stick.id=e.pointerId;pad.setPointerCapture(e.pointerId);joystick(e)};pad.onpointermove=e=>{if(e.pointerId===stick.id)joystick(e)};
+pad.onlostpointercapture=pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0;q('#nub').style.transform=''}};
+q('#vault').onpointerdown=e=>{e.preventDefault();queued=true};q('#vault').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();queued=true}};
+q('#go').onclick=()=>start();q('#newRun').onclick=()=>start(true);q('#pause').onclick=()=>{if(mode==='run')finish('pause','The clock is stopped.');else if(mode==='pause')start()};q('#sound').onclick=()=>{initAudio();muted=!muted;if(noise)noise.gain.value=muted?0:.095;q('#sound').textContent=muted?'UNMUTE':'MUTE';q('#sound').setAttribute('aria-pressed',String(muted))};
+if(matchMedia('(pointer:coarse)').matches||innerWidth<700)q('#help').innerHTML='LEFT PAD · MOVE<br>VAULT · LEAP A GAP OR OBSTACLE';
+addEventListener('resize',size);size();reset();requestAnimationFrame(tick);
+</script></html>
