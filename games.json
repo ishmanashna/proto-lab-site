@@ -501,5 +501,29 @@
     "pitch": "You're a dockworker with a giant stapler who pins guards to cranes and pulls staples out to reload.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-fowl-play",
+    "title": "Fowl Play",
+    "genre": "Heist simulator",
+    "pitch": "You lead a crew of thieves planning to steal the golden goose and escape by boat.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-supermarket-mayhem",
+    "title": "Supermarket Mayhem",
+    "genre": "Cart racing",
+    "pitch": "Race a rival shopper through the supermarket, grab four groceries and the pineapple, and reach checkout first.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-one-bullet",
+    "title": "One Bullet",
+    "genre": "Arcade racing",
+    "pitch": "You're a bullet racing through a skyscraper to hit 40 guards and the boss in one shot.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
