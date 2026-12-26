@@ -4452,28 +4452,6 @@ function reflect(){
  if(e){thread(b.pos,e.pos,mint);damage(e,75,mint);b.life=0}
  }
 }
-function drawLoot(){
- rect(-X/U,-Z/U,W/U,H/U,'#0d0a23de')
- label(deep?'NEXT    /    '+rooms[door][0].toUpperCase():'ORBIT   '+wave+'   COMPLETE',640,99,15,gold,'center','Arial',4)
- label('Choose a constellation',640,174,52)
- for(let i=0;i<3;i++){
- let [name,rune,,trait]=offers[i],x=267+i*373,[f,glyph,desc]=book[rune],color=hex(f)
- let h=hit(x-174,221,348,344,()=>take(i))
- if(h)rect(x-174,221,348,344,'#7767bd31')
- let x0=x-152
- rect(x0,221,304,1,h?ivory:gold)
- diamond(x,305,56,color);diamond(x,305,45,color)
- label(glyph,x,317,40,color)
- label((i+1)+'   /   '+name,x,406,29,h?gold:ivory)
- label(trait,x,446,16,ivory)
- label('+   '+rune,x,492,24,color)
- label(desc,x,526,desc.length>44?12:14,ivory,'center','Arial')
- rect(x0,550,304,1,gold)
- }
- label('Choose 1, 2 or 3   •   a permanent relic and a rune for your reserve',640,619,18,ivory)
- label('+19 VITALITY',640,662,14,cyan,'center','Arial',2)
-}
-
 </script>
 <script>
 'use strict'
@@ -5111,35 +5089,6 @@ function selectDoor(i){
 function charter(){
  if(deep&&door!==7&&door>=0&&!blessing.includes(door))blessing.push(door)
 }
-function heading(){
- let x=640,y=65
- label('D E S C E N T     /     '+(depth+1)+'   O F   5',x,y,15,gold,'center','Georgia',2)
- label(rooms[roomId][0],x,102,28)
-}
-function pathScreen(){
- rect(-X/U,-Z/U,W/U,H/U,'#070d1de3')
- label('A   S E A L   I S   B R O K E N',640,69,14,gold,'center','Georgia',3)
- label(choices.length===1?'The last door':'Choose your descent',640,136,51)
- for(let i=0;i<5;i++){
- let x=440+i*100
- if(i<4)rect(x,189,100,2,'#b49a63')
- diamond(x,190,i===depth+1?13:8,i<=depth?gold:blue,true);diamond(x,190,i===depth+1?13:8,i===depth+1?cyan:gold)
- }
- choices.forEach((id,i)=>{
- let x=640+(i-(choices.length-1)/2)*520,[name,hazard,c]=rooms[id],f=hex(c),hover=hit(x-240,225,480,335,()=>selectDoor(i))
- let bg=ctx.createLinearGradient(0,225,0,560);bg.addColorStop(0,f+(hover?'44':'1a'));bg.addColorStop(1,'#0e1028')
- rect(x-240,225,480,335,bg);rect(x-240,225,480,2,f)
- for(let r=1;r<4;r++)diamond(x,291,r*13,f)
- label(['☽','♆','⚙','♨','✦','♧','☼','♛'][id],x,303,32,ivory)
- label((i+1)+'   /   '+name,x,376,28,hover?cyan:ivory)
- label(hazard,x,412,16,ivory,'center','Arial')
- rect(x-115,445,230,1,gold)
- label(id===7?'THE SOVEREIGN':gifts[id][0],x,487,24,f)
- label(id===7?'Break its seals to expose the heart.':gifts[id][1],x,524,16,ivory,'center','Arial')
- })
- label('Choose a passage, then a relic. The gift stays with your wand.',640,634,18,gold)
- label(route.map(n=>rooms[n][0]).join('   ◆   '),640,684,15,'#bbb2ca')
-}
 function dive(dt){
  if(!deep)return
  pulseTime-=dt;flightCd-=dt;crucible-=dt
@@ -5184,31 +5133,6 @@ function nova(pos,seek=false){
  missile(pos,d.multiplyScalar(24),seek?mint:sun,.143,{a:{k:'Piercer',mods:[]},pierce:true,dmg:seek?25:14,seek,life:1.55,secondary:true})
  }
 }
-function dungeonHud(){
- bellsHud()
- label(rooms[roomId][0],1237,44,23,ivory,'right')
- label('DEPTH   0'+(depth+1)+'  /  05    •    '+foes.length+' REMAIN',1236,72,13,gold,'right','Arial',1.4)
- if(p.pos.y>1.5){
- label('X    /    STARFALL',640,554,16,cyan,'center','Georgia',2)
- label(perch?'SPACE TO LEAP':'HOLD SPACE TO GLIDE',640,579,12,ivory,'center','Arial',2)
- }
- if(blessing.length)label(blessing.map(n=>gifts[n][0]).join('   ·   '),42,132,14,gold,'left')
-}
-function titleMenu(){
- let g=ctx.createLinearGradient(0,707,0,180);g.addColorStop(0,'#03081cf7');g.addColorStop(1,'#070c2500');rect(-X/U,180,W/U,540+Z/U,g)
- ctx.shadowColor='#080a20';ctx.shadowBlur=15
- label('SPELLWORKS',759,424,86,ivory,'center','Georgia',-3)
- ctx.shadowBlur=0
- label('T H E    B R O K E N    M E R I D I A N',756,472,18,gold,'center','Georgia',3)
- rect(492,501,532,1,gold);diamond(758,501,11,gold,true);diamond(758,501,7,blue,true)
- let h=hit(478,516,550,74,()=>explore())
- hit(453,603,160,46,()=>descend());hit(613,603,172,46,()=>descend(true));hit(785,603,141,46,oldRun);hit(926,603,145,46,()=>{deep=false;trialKing=false;loadVault(0);trialStart()})
- label('ENTER   /   OPEN THE SPELL LOOM',758,566,24,h?cyan:ivory,'center','Georgia',2)
- label('D   DESCENT         T   SOVEREIGN         O   ORRERY         B   MOTH',758,623,15,gold,'center','Arial',1)
- label('Y    /    WORLDCOIL TRIAL           •           WASD   MOVE         CLICK   CAST         TAB   LOOM',758,684,13,ivory,'center','Arial',1)
-}
-
-
 </script>
 <script>
 'use strict'
@@ -5377,62 +5301,6 @@ function focusGlass(dt){
  if(stitch.life<=0)unpin()
 }
 function retireLens(){if(stitch)stitch.obj.removeFromParent();stitch=null;sigilDelay=glyphAge=0}
-function weaveHud(){
- label((folio+1)+'    '+titles[folio].toUpperCase(),640,593,13,gold,'center','Arial',2)
- if(surge>0)label("SKYFIRE   "+surge.toFixed(1),45,161,14,gold,"left","Arial",2)
- if(glyphAge>0){ctx.globalAlpha=min(1,glyphAge*2);label(ritual,640,127,16,'#ffe7a0','center','Arial',2);ctx.globalAlpha=1}
- label(stitch?'G   RELEASE   × '+stitch.captive.length:sigilDelay>0?'LENS   '+sigilDelay.toFixed(1)+'s':'G   CAPTURE',43,645,15,stitch?gold:cyan,'left','Arial',1.3)
- if(stitch)rect(43,653,144*stitch.life/2.9,3,gold)
-}
-function tracePlan(){
- let a=plans[0]
- if(!a)return
- let rays=paths(a),color=hex(book[a.k][0])
- let c=640,y=224
- ctx.save();ctx.beginPath();ctx.rect(251,156,778,127);ctx.clip()
- for(let r of rays){
- ctx.beginPath()
- for(let j=0;j<=54;j++){
- let t=j/54,k=min(1,t/.68),bend=r.fold?(t>.68?0:sin(k*PI)):0
- let q=t*16,dx=r.u*q+bend*r.x,dy=r.w*q+bend*r.y
- let x=c-245+q*29*cos(r.rad)-dx*15+dy*5
- let Y0=y+dx*15+dy*20+sin(r.rad)*q*6
- if(a.k==='Halo'&&t<.75){x=c-126+cos(6*t+r.u+r.w)*82;Y0=y+48*sin(6*t+r.u+r.w)}
- ctx.lineTo(x,Y0)
- }
- ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke()
- }
- if(rays.some(r=>r.fold)){diamond(c+70,y,8,gold,true);diamond(c+70,y,15,gold)}
- if(a.gate&&plans[1]){
- for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(c+215,y);ctx.lineTo(c+328,y+i*39);ctx.strokeStyle=hex(book[plans[1].k][0]);ctx.stroke()}
- }
- ctx.restore()
-}
-function workbench(){
- rect(-X/U,-Z/U,W/U,H/U,'#06091bee')
- for(let j=0;j<3;j++){
- let x=270+j*370,h=hit(x-164,23,328,53,()=>pageSelect(j))
- rect(x-164,23,328,53,folio===j?'#253747':h?'#282740':'#16172d');rect(x-164,74,328,2,folio===j?cyan:'#68567b')
- label(['F1','F2','F3'][j]+'   /   '+titles[j],x,57,20,folio===j?cyan:ivory)
- }
- let pattern=plans.map((a,i)=>[...a.mods,a.k].join(' · ')+(i===plans.length-1?'':a.gate?'   ›   '+a.gate+'   ›   ':'    /    ')).join('')
- label(pattern||'Socket a spell',640,128,26,ivory)
- tracePlan()
- label('SOCKETS     /     LEFT TO RIGHT',67,220,12,gold,'left','Arial',1)
- label('CAST   '+(folio+1),1195,220,15,gold,'right','Arial',2)
- rect(140,337,1000,3,gold)
- for(let i=0;i<8;i++)slot(i,149+i*140,337,40,true)
- label(deal?'NEW IN RESERVE    /    '+rack.at(-1).toUpperCase():'RESERVE     /     CLICK ANY TWO TO SWAP',640,444,14,gold,'center','Arial',3)
- for(let i=8;i<rack.length;i++)slot(i,640+(i-(rack.length+7)/2)*113,516,34,true)
- let id=sel
- if(id<0)id=buttons.slice(3).findIndex(([x,y,w,h])=>mouse.x>X+x*U&&mouse.x<X+(x+w)*U&&mouse.y>Z+y*U&&mouse.y<Z+(y+h)*U)
- let k=rack[id],dangling=plans.at(-1)?.gate
- label(k?k+'   /   '+book[k][2]:dangling?'Unconnected '+dangling+' — add another spell to its right.':'Modifiers change the next spell. Triggers connect two spells. Swap Fold and Fan to compare.',640,617,18,k?hex(book[k][0]):ivory)
- label(plans.length?(deal?'TAB    /    DESCEND':'TAB    /    RETURN'):'Bind a projectile to continue',640,675,19,gold)
- hit(430,640,420,75,closeEdit)
-}
-
-
 </script>
 <script>
 'use strict'
@@ -5791,19 +5659,6 @@ function debris(dt){
  }
  falling=falling.filter(f=>f.t<=2.2)
 }
-function kingHUD(){
- let k=crownState,b=k.boss
- label('THE  ECLIPSE  SOVEREIGN',640,40,19,ivory,'center','Georgia',2.2)
- rect(425,52,430,10,blue);rect(427,54,426*max(0,b.hp)/b.max,6,b.protected?'#5e6881':pink)
- let locks=k.pieces
- locks.forEach((e,j)=>{
- let x=467+114*j
- rect(x-49,68,101,7,'#131026')
- rect(x-48,69,99*max(0,e.hp)/e.max,5,e.protected?'#776886':e.arm?gold:cyan)
- })
- label(b.hp<=0?'THE THRONE FALLS':b.protected?(broken<2?'BREAK THE GAUNTLETS':'SHATTER THE DIADEMS'):'HEART EXPOSED',640,98,12,b.protected?gold:cyan,'center','Arial',2)
- if(fracture>0)rect(-X/U,-Z/U,W/U,H/U,'rgba(255,235,168,'+.16*fracture+')')
-}
 function showKing(){
  if(!crownState){
  deep=true;loadVault(7);coronation()
@@ -5812,7 +5667,6 @@ function showKing(){
  p.pos.set(-1.28,0,8.5);player.rotation.y=.35;cam.position.set(1.02,2.43,12.58)
  cam.lookAt(.1,3.98,-6);cam.updateMatrixWorld()
 }
-
 
 </script>
 <script>
@@ -5893,19 +5747,6 @@ function runeRing(x,y,r,f,phase=0){
  }
  ctx.restore()
 }
-function epitaph(){
- rect(-X/U,-Z/U,W/U,H/U,'#070d1dce')
- let win=mode==='won'
- label(win?'T H E    E C L I P S E    E N D S':'T H E    S E A L    H O L D S',640,134,14,gold,'center','Georgia',2)
- label(win?'An empty throne':'The stars go dark',640,218,58)
- for(let i=0;i<4;i++){let x=538+i*68;diamond(x,283,24,gold);if(i<broken)diamond(x,283,15,cyan,true)}
- label('DEPTH  '+(depth+1)+'    /    '+kills+'  FALLEN    /    '+min(4,broken)+'  SEALS',640,364,18,ivory,'center','Arial',1.8)
- label(confluences+' convergences     •     '+parries+' interceptions     •     '+echoes+' sky echoes',640,412,19,cyan)
- label(route.map(n=>rooms[n][0]).join('   ◆   ')||titles[folio],640,476,18,gold)
- label(trialKing?'ENTER   /   RETRY          N   /   NEW DESCENT':'ENTER    /    DESCEND AGAIN',640,598,21,ivory)
- label('T     SOVEREIGN         O     ORRERY         B     MOTH',640,655,14,gold,'center','Arial',1)
-}
-
 </script>
 <script>
 'use strict'
@@ -5958,19 +5799,10 @@ function chorus(bell,dt){
 }
 function toll(b,d,source){
  if(source?.returned&&b.quiet<=0){
- b.quiet=4.3;blast(b.pos,3.8,mint);announce('BELL SILENCED')
+ b.quiet=4.3;blast(b.pos,3.8,mint)
  }
  return d*(b.quiet>0||p.pos.y>1.42||surge>0?1.35:.085)
 }
-function bellsHud(){
- if(bellsLeft<=0)return
- let t=foes.find(e=>e.kind==='bell'&&e.hp>0)
- if(!t)return
- let open=t.quiet>0||p.pos.y>1.42||surge>0
- label('MIRROR CHOIR   /   '+bellsLeft,640,43,17,open?gold:cyan,'center','Georgia',2)
- label(open?'WARD OPEN':'RISE ABOVE  •  OR RETURN FIRE WITH G',640,71,13,ivory,'center','Arial',1.3)
-}
-
 </script>
 <script>
 'use strict'
@@ -5987,8 +5819,8 @@ const geometries=[
  ['Meteor',1.48],['Ring',1.63],['Homing',1.3]
 ]
 const events=[
- ['End'],['On hit'],['On bounce'],['On split'],['On return'],['On kill'],
- ['Tower'],['Timer'],['On combo']
+ ['Nothing'],['When it hits'],['On bounce'],['On split'],['On return'],['On kill'],
+ ['From a tower'],['Twice'],['On combo']
 ]
 const drives=[
  ['Speed',68,36,.72,.95,'Fast mana recovery'],
@@ -6410,7 +6242,8 @@ function labOpen(){
 }
 function labClose(){
  endArc(bench);bench=null
- if(readyRoom){coreLocked=true;beginRoom()}
+ if(unlocked)coreLocked=true
+ if(readyRoom)beginRoom()
  else mode='play'
  mouse.active=false
 }
@@ -6423,11 +6256,11 @@ function changeRune(i,j,dir){
  fx('hit');previewRestart(i)
 }
 function coreNext(){
- if(coreLocked)return
+ if(!unlocked||coreLocked)return
  trip.core=(trip.core+1)%3;previewRestart()
 }
 function switchDeck(i){
- if(i===trip.bank)return
+ if(!unlocked||i===trip.bank)return
  trip.bank=i;trip.rows=trip.deck[i];folioRow=0
  if(mode==='lab')previewRestart()
  fx('gem')
@@ -6457,7 +6290,8 @@ function labPanel(){
  let [el,shape,ev]=trip.rows[folioRow],c=hex(aspects[el][1])
  label(pict[el]+'  '+aspects[el][0]+' '+geometries[shape][0],44,646,30,c,'left')
  rect(668,0,1,720,'#ad885c')
- label('Wand '+(trip.bank+1),705,66,34,ivory,'left')
+ label(unlocked?'Wand '+(trip.bank+1):'Wand',705,unlocked?66:142,34,ivory,'left')
+ if(unlocked){
  for(let j=0;j<3;j++){
  let x=1090+56*j,h=hit(x-26,21,52,58,()=>switchDeck(j))
  diamond(x,54,22,j===trip.bank?honey:h?aqua:line,true)
@@ -6469,18 +6303,19 @@ function labPanel(){
  if(!coreLocked)panelText('↻',820,138,23,honey)
  panelText(chargePrice()+' mana / cast',1235,136,17,aqua,'right')
  panelText(core[5],706,164,16,silver)
- ;['Element','Shape','Trigger'].forEach((a,i)=>panelText(a,815+i*167,214,16,silver,'center',1))
+ }
+ ;['Element','Shape','Then'].forEach((a,i)=>panelText(a,815+i*167,214,16,silver,'center',1))
  for(let i=0;i<4;i++){
  let [el,shape,ev]=trip.rows[i],y=231+i*69,c=hex(aspects[el][1])
  if(i===folioRow)rect(690,y,564,63,'#153343')
- if(i>=rows.length)ctx.globalAlpha=.46
+ if(i!==folioRow)ctx.globalAlpha=i>=rows.length?.28:unlocked?.84:.46
  rect(706,y+9,3,44,c)
- ;[aspects[el][0],geometries[shape][0],i===3?'End':events[ev][0]].forEach((a,j)=>{
+ ;[aspects[el][0],geometries[shape][0],events[i===3?0:ev][0]].forEach((a,j)=>{
  let x=815+j*167,ok=i!==3||j!==2
  let hover=ok&&hit(x-80,y,160,63,()=>changeRune(i,j,mouse.x<X+x*U?-1:1))
  rect(x-79,y+4,158,55,hover?'#284956':i===folioRow?'#193e50':'#102432')
  if(j===0)label(pict[el],x-40,y+40,23,c)
- label(a,x+(j===0?13:0),y+38,j===0?16:18,j===0?c:j===2?honey:ivory)
+ label(a,x+(j===0?13:0),y+38,j===1?18:16,j===0?c:j===2?honey:ivory)
  if(ok){label('‹',x-66,y+38,19,faint);label('›',x+66,y+38,19,faint)}
  })
  if(i<3&&i<rows.length-1)panelText('↓',1149,y+68,15,honey,'center')
@@ -6528,7 +6363,14 @@ function killScene(){
  for(let e of [...shots,...sparks])dispose(e.obj)
  shots=[];foes=[];texts=[];sparks=[]
 }
-let awaitingAction=false
+let awaitingAction=false,unlocked=false
+function retryRun(edit=false){
+ const {deck,bank,core}=trip
+ explore()
+ Object.assign(trip,{deck,bank,core,rows:deck[bank]})
+ if(edit)previewRestart()
+ else labClose()
+}
 function beginRoom(){
  awaitingAction=roomNo===0
  keys={}
@@ -6585,6 +6427,7 @@ function onArcDeath(e){
 function roomDone(){
  trip.events+=mainArc.events;trip.reactions+=mainArc.reactions
  if(roomNo===3){mode='won';return}
+ if(roomNo===0)unlocked=true
  if(roomNo===2)carryWard()
  roomNo++;mode='accord';pressing=drag=false
  let pool=accords.filter(r=>!modsOn(r[0]));drafts=[]
@@ -6615,26 +6458,43 @@ function arcReport(){
  rect(-X/U,-Z/U,W/U,H/U,'#070d1ddc')
  label(mode==='won'?'Victory':'Defeat',640,263,64)
  label('Room '+(roomNo+1)+' of 4',640,331,25,honey)
- menuAction('Retry',()=>explore(),419)
+ if(mode==='lost'){
+ hit(362,419,266,64,()=>retryRun())
+ rect(362,419,266,64,honey)
+ label('Retry',495,460,26,lapis)
+ hit(652,419,266,64,()=>retryRun(true))
+ rect(652,419,266,64,'#193e50')
+ label('Edit wand',785,460,26,ivory)
+ }else menuAction('Retry',()=>retryRun(),419)
 }
 function arcHud(){
  const u=mainArc,drive=drives[trip.core],cost=chargePrice(),q=trip.charge
- rect(43,92,198,7,blue);rect(43,92,198*q/capacity(),7,cyan)
- for(let i=cost;i<capacity();i+=cost)rect(43+i/capacity()*198,92,2,7,blue)
- panelText('V   Burst  × '+min(6,floor(q/cost)),43,122,14,cyan)
+ rect(43,79,224,20,blue);rect(43,79,224*q/capacity(),20,cyan)
+ if(q>=capacity())panelText('V   Burst',155,94,14,lapis,'center')
  label('Room '+(roomNo+1)+' of 4',1236,50,21,ivory,'right')
  floorCue();dragonUI()
- panelText('G   Restore floor',42,645,15,trip.loom>=100?honey:silver)
- rect(42,655,139,5,lapis);rect(42,655,139*trip.loom/100,5,trip.loom>=100?honey:aqua)
+ if(trip.loom>=100){
+ let best=Infinity,spot
+ for(const tile of parquet){
+ if(!tile.broken||tile.y>-.5)continue
+ const pos=v(tile.x,0,tile.z),s=project(pos),dist=pos.distanceToSquared(p.pos)
+ if(s.show&&dist<best){best=dist;spot=s}
+ }
+ if(spot){
+ const x=clamp((spot.x-X)/U,85,1195),y=clamp((spot.y-Z)/U-25,132,550)
+ rect(x-75,y-20,150,29,'#070d1de3')
+ panelText('G   Restore floor',x,y,15,honey,'center')
+ }
+ }
  const active=liveProgram(trip.rows)
  let x=1230
  for(let i=active.length-1;i>=0;i--){
  let [el,form,event]=active[i],c=hex(aspects[el][1])
- if(i<active.length-1){panelText(events[event][0],x-40,652,13,honey,'center');x-=92}
+ if(i<active.length-1){panelText('→',x-24,653,18,honey,'center');x-=39}
  diamond(x-14,648,19,lapis,true);diamond(x-14,648,19,c);label(pict[el],x-14,654,16,c)
  x-=37
  }
- panelText('Tab   Wand '+(trip.bank+1)+'      '+(auto?'Auto cast':'F   Cast'),1234,691,15,ivory,'right')
+ panelText((unlocked?'Tab   Wand '+(trip.bank+1):'Tab   Edit wand')+'      '+(auto?'Auto cast':'Click   Cast'),1234,691,15,ivory,'right')
 }
 function returnHome(){
  explore()
@@ -6643,7 +6503,9 @@ function meridianKey(k){
  if(mode==='lab'){labKey(k);return true}
  if(mode==='accord'){bindGift(+k-1);return true}
  if(['lost','won'].includes(mode)&&trip){
- if(k==='enter'||k==='h')explore()
+ if(k==='enter')retryRun()
+ if(k==='tab'&&mode==='lost')retryRun(true)
+ if(k==='h')explore()
  return true
  }
  if(k==='g'){worldcast();return true}
@@ -8054,36 +7916,6 @@ function hit(x,y,w,h,fn){
 function shadeUI(y,h){
  let g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#090623df');g.addColorStop(1,'#09062300');rect(0,y,W,h,g)
 }
-function slot(i,x,y,r,big){
- let name=rack[i],c=name?hex(book[name][0]):'#8b799e'
- let hover=big&&hit(x-r,y-r,r*2,r*2,()=>swap(i))
- diamond(x,y,r,sel===i?'#635287':hover?'#373055':blue,true);diamond(x,y,r,sel===i?ivory:c)
- if(name)label(book[name][1],x,y+r*.24,r*.8,c)
- if(big){label(name||'Empty',x,y+r+20,17,c);label(hotkeys[i],x,y-r-9,12,gold)}
-}
-function closeEdit(){
- if(!plans.length)return
- if(deal)nextOrbit()
- mode='play';mouse.active=false;sel=-1
-}
-function edit(){
- if(deep)return workbench()
- rect(-X/U,-Z/U,W/U,H/U,'#0f0b27ed')
- label(relics.length?relics.join('     ✦     '):'S P E L L W O R K S',640,61,16,gold)
- label('Bind the wand',640,131,49)
- let pattern=plans.map((a,i)=>[...a.mods,a.k].join(' + ')+(i===plans.length-1?'':a.gate?'   ›   '+a.gate+'   ›   ':'    /    ')).join('')
- label(pattern||'Select two sockets to swap',640,172,20,cyan)
- rect(190,273,900,5,gold)
- for(let i=0;i<6;i++)slot(i,285+i*142,275,45,true)
- label(deal?'NEW IN RESERVE    /    '+rack.at(-1).toUpperCase():'RESERVE',640,392,14,gold,'center','Arial',4)
- for(let i=6;i<rack.length;i++)slot(i,640+(i-(rack.length+5)/2)*125,467,39,true)
- let id=sel
- if(id<0)id=buttons.findIndex(([x,y,w,h])=>mouse.x>X+x*U&&mouse.x<X+(x+w)*U&&mouse.y>Z+y*U&&mouse.y<Z+(y+h)*U)
- let k=rack[id]
- label(k?k+'   /   '+book[k][2]:'Place modifiers before a spell. Put a trigger between two spells.',640,586,22,k?hex(book[k][0]):ivory)
- label(plans.length?(deal?(deep?'TAB    /    DESCEND':'TAB    /    NEXT ORBIT'):'TAB    /    BACK TO BATTLE'):'Bind at least one projectile',640,658,19,gold)
- hit(430,614,420,75,closeEdit)
-}
 function menuAction(title,fn,y){
  hit(466,y,348,64,fn)
  rect(466,y,348,64,honey)
@@ -8123,8 +7955,7 @@ function hud(){
  shadeUI(0,116*U);shadeUI(H,-143*U)
  ctx.save();ctx.translate(X,Z);ctx.scale(U,U)
  panelText('Health',43,42,16,ivory)
- rect(43,54,198,10,blue);rect(43,54,198*max(0,p.hp)/100,10,pink)
- rect(43,70,198*(1-max(0,p.cd)/1.36),3,cyan)
+ rect(43,52,224,20,blue);rect(43,52,224*max(0,p.hp)/100,20,pink)
  arcHud()
  }
  ctx.restore()
