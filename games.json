@@ -525,5 +525,21 @@
     "pitch": "You're a bullet racing through a skyscraper to hit 40 guards and the boss in one shot.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-minor-changes",
+    "title": "Minor Changes",
+    "genre": "Incremental game",
+    "pitch": "You’re a programmer earning commits to upgrade your keyboard, your coffee and the office cat.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-high-tide",
+    "title": "High Tide",
+    "genre": "Sandcastle defense",
+    "pitch": "You defend a sandcastle from six waves by building walls, firing sand mortars and draining floodwater.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
