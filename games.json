@@ -429,5 +429,13 @@
     "pitch": "You're a giant monster smashing as much of the city as you can before the military takes you down.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-sunspill",
+    "title": "Sunspill",
+    "genre": "Festival tycoon",
+    "pitch": "You run a 1969 rock festival, book bands, build stalls and direct the live show.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
