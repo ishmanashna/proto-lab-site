@@ -421,5 +421,13 @@
     "pitch": "You’re a gondolier chasing a rival through Venice to grab the golden sun and carry it to the finish.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-breakfall",
+    "title": "Breakfall",
+    "genre": "Monster rampage",
+    "pitch": "You're a giant monster smashing as much of the city as you can before the military takes you down.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
