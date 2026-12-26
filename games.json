@@ -493,5 +493,13 @@
     "pitch": "You play chess cards against a cat dealer, capturing crowned pieces and making poker hands to multiply your score.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-staple",
+    "title": "Staple",
+    "genre": "Action platformer",
+    "pitch": "You're a dockworker with a giant stapler who pins guards to cranes and pulls staples out to reload.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
