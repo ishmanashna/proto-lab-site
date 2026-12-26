@@ -325,5 +325,21 @@
     "pitch": "You’re a wizard who chains spells together to fight through four rooms and defeat a dragon.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-final-boss",
+    "title": "Final Boss",
+    "genre": "Strategy auto-battler",
+    "pitch": "As the final boss, you set attack rules and buy new moves to defeat waves of heroes.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-grin-bear-it",
+    "title": "Grin & Bear It",
+    "genre": "Co-op Russian roulette",
+    "pitch": "You and a partner play as two dolls who take turns spinning the cylinder and shielding each other to survive three rounds.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
