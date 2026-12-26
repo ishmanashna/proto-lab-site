@@ -405,5 +405,13 @@
     "pitch": "You're a TV camera operator trying to film a black hole, save your crew and earn $12,000 before the bank takes the van.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-augment-chess",
+    "title": "Augment Chess",
+    "genre": "Chess roguelite",
+    "pitch": "Play White against five increasingly strong opponents and pick augments that change how your pieces move and capture.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
