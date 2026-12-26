@@ -469,5 +469,13 @@
     "pitch": "Lead a team of bots as one of five champions, farm minions to evolve, and destroy the enemy base.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-tab-feral",
+    "title": "Tab Feral",
+    "genre": "Minigame rush",
+    "pitch": "You're a cat with 90 seconds to switch between windows and beat as many minigames as you can.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
