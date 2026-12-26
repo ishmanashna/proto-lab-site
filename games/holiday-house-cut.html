@@ -1,0 +1,1926 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>House Cut</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;background:#100d1c;color:#fff4e7;font:17px Arial,sans-serif;overflow:hidden}#tv{width:1280px;height:720px;position:absolute;top:50%;left:50%;overflow:hidden;transform-origin:center;background:#181324;isolation:isolate}#world,#stage,#over{position:absolute;inset:0;width:100%;height:100%}#world{overflow:hidden}button,select{font:inherit;font-weight:bold;color:inherit;cursor:pointer;background:none;border:0;padding:9px 14px;transition:background .12s,color .12s,transform .12s}button:disabled{opacity:.58;cursor:default}button:hover:enabled,button:focus-visible,select:hover{background:#efff60;color:#211827;outline:none}button:active:enabled{transform:translateY(3px)}button:focus-visible{outline:2px solid #fff4ea}select{font-size:17px;background:#42314d}option{color:#fff;background:#211829}.bug{position:absolute;left:34px;top:19px;font:italic 35px Impact,'Arial Black',Arial;letter-spacing:0px;transform:skewX(-6deg);color:#fff8df;text-shadow:3px 4px #1a112c}.bug span{color:#ecff50}.ep,small,.map,.slug{font:bold 17px Consolas,monospace;text-transform:uppercase;letter-spacing:.6px}.ep{position:absolute;top:30px;left:225px;text-shadow:1px 2px 2px #181226}.ep i{display:inline-block;margin:0 12px;width:10px;height:10px;border-radius:20px;background:#ff4264;box-shadow:0 0 9px #ff5675}aside,.skip{position:absolute;right:26px;top:19px}aside button,.skip{color:#fff7eb;font-size:16px;text-shadow:0 2px 3px #241833}aside button:hover,.skip:hover{text-shadow:none}.skip{background:#1b112cc9}.caption{position:absolute;bottom:250px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;width:max-content;max-width:1060px;font-weight:700;line-height:1.28;font-size:22px;filter:drop-shadow(3px 5px #1b1129)}.caption span{padding:14px 22px;background:#fff3dc;color:#211526}.caption b{display:flex;align-items:center;justify-content:center;min-width:98px;padding:8px 19px;font:italic 26px Impact,'Arial Black',Arial;text-transform:uppercase;color:#211329;white-space:nowrap}.movie .caption{bottom:53px}.narrate span{background:#24172e;color:#fff0d6}.shelf{position:absolute;width:100%;bottom:0;background:#191321;box-shadow:0 -4px #21132a;height:231px}.navrow,.roster,.choices{display:flex;align-items:stretch}.navrow{padding:0 24px;height:54px;border-bottom:1px solid #47364c;align-items:center;gap:4px}.navrow button{color:#e5cadc;font-size:17px;padding:9px 16px}.navrow .sel{color:#edff5a;background:#382d42}.navrow strong,.navrow .map{margin-left:auto;color:#f8e1c4}.navrow .map{font-size:15px}.navrow em{color:#eaff58;font-style:normal}.choices{height:92px;background:#291e34;padding:0 13px}.opt{flex:1;display:flex;align-items:center;gap:15px;text-align:left;line-height:1.2;font-size:20px;padding:8px 23px;border-right:1px solid #553d58}.opt:last-child{border:0}.opt small{color:#e9ff59;font-size:21px}.opt:hover:enabled small,.opt:focus-visible small{color:#833b3e}.roster{height:85px;justify-content:center;align-items:stretch}.head{display:flex;align-items:center;gap:10px;width:12.5%;justify-content:center;font-size:18px;border-bottom:4px solid transparent}.head i,.avatar{display:block;width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid #ffe7ca38}.head i svg,.avatar svg{width:100%;height:100%;transform:scale(1.11)}.head.on{border-bottom-color:#efff5d;background:#34253e;color:#efff5d}.roster .head:hover i{transform:scale(1.12)}.deck{position:absolute;bottom:0;width:100%;background:#1b1426;padding-top:14px}.deck h2,.headline{font:italic 35px Impact,'Arial Black',Arial;letter-spacing:.35px;margin:6px 31px 18px;text-transform:uppercase}.deck h2 span,.accent{color:#edff5c}.deck p{margin:12px 32px 19px;color:#ffe5cb;font-size:20px;line-height:1.35}.deck .head{height:91px}.deck .choices{margin-top:8px}.lower .caption{bottom:214px}.navrow .opt{flex:0 0 auto}.summary{display:flex;justify-content:space-between;align-items:center;padding-right:25px}.summary button{font-size:17px;font-weight:bold;background:#44314f}.exitname{position:absolute;top:68%;left:50%;transform:translateX(-50%) skewX(-9deg);padding:5px 25px;background:#eeff4a;color:#161225;font:55px Impact,Arial;box-shadow:7px 8px #170f22;text-transform:uppercase}
+dialog{background:#21162e;color:#fff2dc;border:1px solid #735074;max-height:88%;width:840px;padding:0;box-shadow:0 20px 115px #10071b}dialog::backdrop{background:#140e24b8}dialog header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;padding:18px 23px;background:#372044;z-index:4}dialog h2,dialog h3{margin:0;color:#eeff59}dialog section{padding:18px 28px 28px;font-size:18px;line-height:1.38}dialog p{margin:9px 0 19px}dialog article{padding:10px 0;border-bottom:1px solid #48304c}dialog .roster{justify-content:flex-start}dialog .head{flex-direction:column;font-size:15px;gap:3px;padding:3px 0}dialog nav{display:flex;gap:8px;margin-bottom:19px}dialog nav button{background:#463452}dialog::backdrop{backdrop-filter:blur(4px)}.fronds{animation:breeze 6s ease-in-out infinite alternate}.ripples{animation:drift 5s ease infinite alternate}.float{animation:float 3s ease-in-out infinite alternate}.beam{animation:sweep 3s ease-in-out infinite alternate}.beam:nth-child(odd){animation-direction:alternate-reverse}@keyframes breeze{to{transform:rotate(3deg)}}@keyframes drift{to{transform:translate(29px,-4px);opacity:.58}}@keyframes float{to{transform:translate(-23px,6px) rotate(1deg)}}@keyframes sweep{to{transform:skewX(21deg)}}.splice{height:85px;display:flex;align-items:center;justify-content:center;gap:8px;background:repeating-linear-gradient(to right,#372841 0px,#372841 2px,#20182d 2px,#20182d 12px)}.splice i{background:#e8fc6e;width:7px}.spliceKey{background:#fe5e73;color:#200d30;font-size:21px;padding:12px 30px;margin:0 12px}.record{position:absolute;top:104px;left:50%;transform:translateX(-50%) skewX(-10deg);background:#201729;color:#fff4d8;font:bold 20px Consolas,monospace;padding:6px 19px;border-left:7px solid #ee4165}.navrow select{max-width:290px}.confetti{animation:rain 4s infinite linear}@keyframes rain{to{transform:translate(96px,769px) rotate(3deg)}}.exitname{white-space:nowrap;top:76%;font-size:44px;animation:thump .23s ease-out both}@keyframes thump{from{transform:translateX(-50%) skewX(-9deg) scale(1.33);opacity:0}}.fans{animation:dance .57s ease infinite alternate}@keyframes dance{to{transform:translateY(-13px) rotate(6deg)}}
+.start{position:absolute;top:147px;left:50%;transform:translateX(-50%);width:490px;text-align:center;background:#191124ef;padding:33px 34px 36px;box-shadow:8px 9px #150f22}
+.start .bug{position:static;font:italic 76px Impact,'Arial Black',Arial;letter-spacing:1px}
+.start p{font-size:23px;line-height:1.35;margin:16px 0 25px}
+.start button,.summary button.accent{background:#edff59;color:#201629}
+.start button{padding:13px 64px;font-size:26px}
+.first .caption{bottom:141px;max-width:855px;font-size:25px}
+.intro{padding:0}.intro .choices{margin:0;height:112px}
+.opt{gap:12px;padding:7px 16px;font-size:19px}
+.intro .opt{font-size:22px}
+.navrow select{font-size:16px}
+.splice{background:#21162e}
+.summary button{margin-left:8px}
+
+</style></head><body><main id="tv"><div id="world"></div><div id="over"></div><dialog id="book"></dialog></main><script>'use strict'
+const cast=[
+ ['Kit','You', 'Wild card','Make the final two and win four jury votes.',5,5,5],
+ ['Nia','DJ, 28','Heart','Needs to feel heard. Takes a betrayal personally.',9,4,6],
+ ['Rafi','Paramedic, 35','Guardian','Defends friends. Respects keeping your word.',8,3,9],
+ ['Sol','Stylist, 26','Spark','Collects secrets. Cannot keep them.',4,8,2],
+ ['June','Barrister, 42','Strategist','Respects a plan. Will cut a frontrunner.',3,10,7],
+ ['Bo','Climber, 31','Athlete','Wants a sparring partner. Hates being patronized.',6,6,8],
+ ['Mika','Florist, 33','Peacemaker','Wants a quiet house. Hates gossip.',10,2,7],
+ ['Axel','Promoter, 29','Showboat','Loves the spotlight. Sells friends for screen time.',4,9,3],
+ ['Val','Architect, 47','Observer','Reads the room. Won’t trust a smooth talker.',6,7,10]
+]
+const nameOf=i=>cast[i][0], clamp=x=>Math.round(Math.max(-99,Math.min(99,x)))
+let s
+function roll(){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296}
+function pick(a){return a[Math.floor(roll()*a.length)]}
+const range=()=>cast.map((_,i)=>i), house=()=>s.live.filter(i=>i),others=i=>s.live.filter(j=>i!==j),best=(a,f)=>a.map(i=>[i,f(i)]).sort((a,b)=>b[1]-a[1])[0]?.[0]
+const link=(a,b)=>s.net[a][b],bond=(a,b)=>link(a,b).love*.52+link(a,b).trust*.48
+function log(t,kind='House'){s.logs.unshift({ep:s.ep,t,kind})}
+function bump(a,b,l,t,why){
+ let r=link(a,b),old=[r.love,r.trust]; r.love=clamp(r.love+l);r.trust=clamp(r.trust+t)
+ r.memory.unshift([s.ep,why||"Shared history",r.love-old[0],r.trust-old[1]])
+}
+function season(seed){
+ s={seed,ep:1,live:range(),jury:[],logs:[],phase:'talk',focus:1,target:2,steps:3,edit:10,heat:9,safe:-1,pacts:[],secrets:[],intel:{},plans:{},used:[],records:[],mood:range().map(()=>0),fame:range().map(()=>10),wins:range().map(()=>0),pledge:null,cover:[],line:''}
+ s.vows=[];s.traps=[];s.reels=[];s.takes=[];s.popcorn=null;s.audit=null;s.lastWords=[];s.fights=[]
+ s.net=range().map(a=>range().map(b=>({love:a===b?0:Math.floor(roll()*35)-12,trust:Math.floor(roll()*24)-9,memory:[]})))
+ for(let [a,b] of [[1,3],[2,5],[6,8],[4,7]]){bump(a,b,24,17);bump(b,a,19,21)}
+ bump(1,0,21,19,'Shared a ride to the villa')
+ council()
+ log('Nine strangers. Seven evictions. The last two face a jury of everyone they sent home.','Premiere')
+}
+function allies(a,b){return s.pacts.some(g=>g.includes(a)&&g.includes(b))}
+function targetScore(a,b){
+ let pressure=(s.fame[b]+s.wins[b]*9+(b===0?s.heat:0))*cast[a][5]/14
+ if(s.whip?.target===b)pressure+=s.whip.voters.includes(a)?23:-8
+ return pressure+mind(a,b)-bond(a,b)-(allies(a,b)?32:0)+(s.plans[a]===b?40:0)-(b===0&&s.cover.includes(a)?65:0)
+}
+function aim(a){return best(others(a).filter(b=>b!==s.safe),b=>targetScore(a,b))}
+function attitude(i){let v=bond(i,0);return v>=48?'Very high':v>=26?'High':v>=12?'Good':v>=-4?'Neutral':v>=-20?'Low':'Very low'}
+function selected(i){
+ s.focus=i
+ if(s.target===i||!house().includes(s.target))s.target=house().find(j=>j!==i)
+ s.line=quote(i)
+}
+function quote(i){
+ return lineOf(i)
+}
+function lineOf(i){
+ let g=s.brain[i],t=aim(i),friend=closest(i),n=nameOf(t),p=nameOf(friend)
+ let r=s.reels.findLast(c=>c.i===i&&c.ep===s.ep-1)
+ if(r?.cut&&!r.returned)return 'Leave the mic where I can see it, Kit.'
+ if(g.revenge===0&&bond(i,0)<0)return 'Go on. Tell me you didn’t vote for me.'
+ if(s.cover.includes(i))return 'I’ve put my neck out for you tonight.'
+ if(s.vows.includes(i)&&allies(i,0))return 'We’re still going to the final together, right?'
+ if(s.plans[i]!==undefined)return 'I’m voting for '+nameOf(s.plans[i])+'. I haven’t changed my mind.'
+ if(bond(i,0)<-12)return 'We can talk. Leave the door open.'
+ let lines=[
+ [],
+ ['My sister’s recording every episode. I’m terrified.','My sister told me to stick with '+p+'.','If I go today, who gets the headphones?'],
+ ['Have you seen '+p+'? Nobody’s saved them a plate.','I can tell when '+n+' is faking sleep.','I’m off duty, Kit. If one more person asks me to check a pulse…'],
+ ['I can get '+p+' to tell me things. Who do you need?','Who’s getting voted out? I’m doing hair in ten minutes.','Did you hear who '+n+' asked to split the money?'],
+ ['I’m counting votes. Where do I put you?','Seat me next to '+n+'. I want to see the handwriting.','If this were a trial I’d ask for a different jury.'],
+ ['Go on. Tell me I lost on purpose.','Think '+n+' can beat me at arm wrestling?','I slept in my trainers. Could be a running day.'],
+ ['I’ve made a bouquet out of paper napkins. Don’t laugh.','Let me sit between you and '+n+' at dinner.','Even the plants in this place have microphones.'],
+ ['Move left. They can’t see the jacket.','I’ve cried on three cameras today. How about you?','If '+n+' goes home, I want the good mirror.'],
+ ['That wall is hollow. We should probably move.','I don’t believe a word '+n+' says.','They take away a chair every time someone leaves.']
+ ]
+ return lines[i][(s.ep+s.steps+i)%3]
+}
+const moves={
+ listen:['Listened to me'],open:['Shared a personal secret'],play:['Made a scene for the cameras'],read:['Asked about my vote'],deal:['Asked for a deal tonight'],pitch:['Tried to influence my vote'],group:['Suggested an alliance'],leak:['Shared a secret'],mend:['Apologized']
+}
+function disabled(k){
+ const i=s.focus,j=s.target
+ if(s.phase!=='talk'||s.used.includes(i+k))return true
+ if(k==='promise'&&(s.cover.includes(i)||s.vows.includes(i)||s.used.includes(i+'deal')))return true
+ if(k==='deal'&&s.cover.includes(i))return true
+ if(k==='pass'&&(!s.rumors[s.clip]||!available(s.rumors[s.clip])||s.rumors[s.clip].paths[i]))return true
+ if(k==='leak'&&!s.secrets.some(x=>x.from===j&&!x.spent))return true
+ if(k==='group'&&(allies(i,0)&&allies(j,0)))return true
+ return false
+}
+function act(k){
+ if(['tail','forge','pass'].includes(k))return plant(k)
+ if(disabled(k))return
+ let i=s.focus,j=s.target,[n,,, ,heart,game,loyal]=cast[i],m=nameOf(j),line='',l=0,t=0
+ const v=bond(i,0), repeats=s.used.filter(x=>x.startsWith(String(i))).length
+ s.used.push(i+k)
+ switch(k){
+ case 'listen':
+ l=11+heart;t=5;s.mood[i]+=5
+ line=['','I play at packed clubs. Somehow I always end up going home alone.','I flew straight here after a night shift. Haven’t told anyone how tired I am.','I made my own entrance outfit. Took me all winter.','I took a sabbatical for this. Losing isn’t in the budget.','Nobody sees the hours you put in before the climb.','The flowers on the counter are plastic. It’s making me homesick.','I’m terrified they’ll cut me out of the episode.','I design big houses. Never lived in one until now.'][i]
+ if(link(i,0).memory.some(m=>m[1]===moves.listen[0]&&m[0]===s.ep-1)){
+ l=Math.ceil(l/2);t=1;line='You asked me that yesterday. Your turn.'
+ }
+ if(v>=5&&!s.secrets.some(x=>x.from===i)){
+ let victim=best(others(i).filter(x=>x),x=>targetScore(i,x))
+ s.secrets.push({from:i,victim,spent:false});line+=' Honestly? I don’t trust '+nameOf(victim)+'.'
+ }
+ break
+ case 'open':
+ l=8;t=12+heart
+ s.secrets.push({from:0,to:i,spent:false});line=i===3?'I can keep a secret. How long do you need?':'I won’t tell anyone, Kit.'
+ break
+ case 'play':
+ s.edit+=14;s.heat+=8;l=[3,5,7].includes(i)?23:-4;t=game-8;line=l>0?'That’s going in the trailer!':'I thought we were having a real conversation.'
+ break
+ case 'read':
+ s.intel[i]={target:aim(i),friend:best(others(i),b=>bond(i,b)),ep:s.ep}
+ line='I’d protect '+nameOf(s.intel[i].friend)+'. I’m voting against '+nameOf(aim(i))+'.'
+ if(v<0){t=-4;line+=' Why are you asking?'}
+ break
+ case 'deal':
+ if(v>=9||allies(i,0)){s.cover.push(i);t=6;line='Deal. We won’t vote for each other tonight.'}
+ else{line='You barely know me. Ask again when that changes.';t=-2}
+ break
+ case 'pitch':
+ if(bond(i,j)>v+12||allies(i,j)&&!allies(i,0)){
+ t=-9;bump(j,0,-12,-12,'Campaigned against me');line='I’m telling '+m+' you said that.'
+ }else if(v+game>=8){s.plans[i]=j;line='I can get behind a vote for '+m+'.';t=4}
+ else line='I’ll make my own call.'
+ break
+ case 'group':
+ if(v>=10&&bond(j,0)>=10&&bond(j,i)>-8&&bond(i,j)>-8){
+ s.pacts.push([0,i,j]);l=7;t=9;bump(j,0,7,9,'Formed an alliance with me');bump(j,i,8,8);bump(i,j,8,8);s.heat+=6;line='Me, you and '+m+'. All the way.'
+ }else line=bond(j,i)<-8||bond(i,j)<-8?'Me and '+m+'? You’ve got the wrong table.':'I don’t think '+m+' would take that bet.'
+ break
+ case 'leak':{
+ let x=s.secrets.find(x=>x.from===j&&!x.spent);x.spent=true
+ bump(i,j,-15,x.victim===i?-35:-18);t=i===6?-16:game-6
+ line=m+' doesn’t trust '+(x.victim===i?'me':nameOf(x.victim))+'? I’ll remember that.'
+ if(loyal<6||bond(i,j)>v){bump(j,0,-17,-25,'Shared my secret');line+=' And I’m telling '+m+' where I heard it.'}
+ break}
+ case 'mend':
+ if(link(i,0).trust<0||link(i,0).love<0){l=13;t=18;line='Thanks. I needed that.'}
+ else {l=4;t=3;line='We’re fine, really.'}
+ s.edit=Math.max(0,s.edit-5);s.heat=Math.max(0,s.heat-8);break
+ }
+ if(repeats>=2){l-=8;t-=4;line+=' I need some space now.'}
+ bump(i,0,l,t,moves[k][0]);s.line='“'+line+'”'
+ log(n+' · '+moves[k][0]+(['pitch','group','leak'].includes(k)?' / '+m:'')+' — '+s.line,'Private')
+ if(k==='pitch'||k==='leak'){
+ let r=k==='pitch'?scoop(0,0,j,true):scoop(j,j,s.secrets.find(r=>r.from===j).victim,true)
+ if(k==='leak'){r.paths[0]=[j,0];s.receipts.push(r.id)}
+ tell(r,0,i)
+ }
+ s.steps--;social(i)
+ if(!s.steps)s.phase='cut'
+}
+const games=['Popularity poll','Memory wall','The endurance test']
+function challenge(mode){
+ if(s.phase!=='challenge')return
+ let kind=(s.ep-1)%3
+ let scores=s.live.map(i=>{
+ let talent=[others(i).reduce((a,b)=>a+bond(b,i),0)/others(i).length*.65,cast[i][5]*3,i===5?38:cast[i][6]*2][kind]
+ return [i,Math.round(30+talent+roll()*36+(i?s.mood[i]:[23,0,-80][mode]))]
+ }).sort((a,b)=>b[1]-a[1])
+ s.scores=scores;s.safe=scores[0][0];s.wins[s.safe]++;s.fame[s.safe]+=7
+ s.heat=Math.max(0,s.heat+[12,0,-12][mode]);s.edit+=[5,2,0][mode]
+ if(mode===2)house().forEach(i=>bump(i,0,3,-1,'Threw the challenge'))
+ log(nameOf(s.safe)+' won immunity in '+games[kind]+'.','Challenge')
+ for(let x of s.secrets.filter(x=>x.from===0&&!x.spent&&house().includes(x.to))){
+ x.spent=true
+ if(roll()>(cast[x.to][6]*.08+bond(x.to,0)*.006)){
+ s.heat+=12;s.edit+=10;log(nameOf(x.to)+' leaked your secret to the house.','Leak')
+ house().filter(i=>i!==x.to).forEach(i=>{bump(i,x.to,-4,-7);bump(i,0,cast[i][4]-5,0,'Your secret became public')})
+ }}
+ s.phase='vote';s.whip=null;primeFloor()
+}
+function campaign(target){
+ if(s.phase!=='vote'||s.edit<12||s.whip||!house().includes(target)||target===s.safe)return
+ s.edit-=12;s.heat+=5
+ let voters=house().filter(i=>i!==target&&bond(i,0)+cast[i][5]>=bond(i,target)+(allies(i,target)?15:0))
+ s.whip={target,voters}
+ bump(target,0,-13,-10,'Called out on the live show')
+ log('You called out '+nameOf(target)+'. '+(voters.length?voters.map(nameOf).join(', ')+' listened.':'Nobody bought it.'),'Live appeal')
+}
+function vote(j){
+ if(s.phase!=='vote'||j===s.safe||!house().includes(j))return
+ let trade=s.cases?.at(-1)
+ const votes=s.live.map(i=>[i,i&&trade?.ep===s.ep&&trade.choice==='pay'&&trade.w===i?trade.rival:i?best(others(i).filter(b=>b!==s.safe),b=>targetScore(i,b)+roll()*8):j])
+ rememberBallots(votes)
+ let tally=range().map(i=>votes.filter(x=>x[1]===i).length),tied=s.live.filter(i=>tally[i]===Math.max(...tally)),out=best(tied,i=>s.fame[i]+(i?0:s.heat)+roll())
+ for(let [a,b] of votes){
+ bump(b,a,-11,-9,a?'Voted against you':'Voted against me')
+ for(let x of others(b).filter(x=>x!==a&&bond(x,b)>25))bump(x,a,-6,-6,'Voted against my friend')
+ if(allies(a,b)||(!a&&s.cover.includes(b))||(a&&b===0&&s.cover.includes(a))){
+ bump(b,a,-10,-24,'Broke a deal');s.pacts=s.pacts.filter(g=>!(g.includes(a)&&g.includes(b)))
+ log(nameOf(a)+' betrayed '+nameOf(b)+' on live TV.','Fallout')
+ }
+ }
+ if(s.pledge){
+ let {a,b}=s.pledge
+ if(b!==s.safe){
+ let kept=j===b
+ bump(a,0,kept?12:-19,kept?19:-32,kept?'Followed the plan':'Broke a voting promise')
+ log(nameOf(a)+(kept?' watched you keep your promise.':' saw you abandon the plan.'),'Blindside')
+ }
+ s.pledge=null
+ }
+ for(let a of s.cover)if(j!==a)bump(a,0,6,11,'Kept a voting promise')
+ s.records.unshift({ep:s.ep,votes,tally,out,tied})
+ s.live=s.live.filter(i=>i!==out);s.jury.push(out);s.phase='recap'
+ log(nameOf(out)+' left the villa with '+tally[out]+' votes.','Eviction')
+}
+function advance(){
+ if(s.phase!=='recap')return
+ if(!s.live.includes(0)){s.phase='lost';return}
+ if(s.live.length===2){inquiry();return}
+ s.takes=[];s.clock=[];s.audit=null;s.popcorn=null;s.ep++;s.steps=3;s.cover=[];s.used=[];s.plans={};s.safe=-1;s.whip=null;s.heat=Math.floor(s.heat*.7)
+ s.mood=s.mood.map(x=>Math.round(x/2));s.phase='talk';council();selected(house()[0])
+ log('Episode '+s.ep+' begins. Immunity and protection deals have expired.','Morning')
+}
+function jury(style){
+ if(s.phase!=='final')return
+ let rival=house()[0]
+ s.result=s.jury.map(i=>{
+ let pitch=[cast[i][4]*2-5,cast[i][5]*2-5,cast[i][6]*2-5][style]
+ let loyalty=(a)=>link(i,a).trust*(cast[i][6]/20+.2)+link(i,a).love*(.8-cast[i][6]/20)
+ let rivalPitch=Math.max(...cast[rival].slice(4))*1.5-4
+ let influence=cast[i][5]*(s.wins[0]-s.wins[rival])*.6
+ let wounds=a=>s.scars.filter(w=>w.a===i&&w.b===a).length*cast[i][6]*1.7
+ let diff=Math.round(wounds(rival)-wounds(0)+loyalty(0)-loyalty(rival)+influence+s.edit*.1+pitch-rivalPitch-s.fame[rival]*.25)
+ return [i,diff>=0?0:rival,diff]
+ })
+ s.phase=s.result.filter(x=>!x[1]).length>=4?'won':'runner'
+}
+
+;
+'use strict'
+// A bit of hearsay has one origin. Each holder remembers a different chain of custody.
+const names=a=>a.map(nameOf).join(' + ')
+const rooms=['Infinity pool','Boat deck','Roof bar','Day beds']
+const drive=['','Find a ride-or-die','Shield a friend','Trade a scoop','Cut the biggest threat','Face a real rival','Stop the fighting','Steal the spotlight','Catch a contradiction']
+const live=i=>s.live.includes(i)
+function closest(i){return best(others(i),j=>bond(i,j)+(allies(i,j)?16:0))}
+function history(i,j,k){return link(i,j).memory.filter(m=>m[1]?.includes(k)).length}
+function grudge(i,j){
+ let old=history(i,j,'Broke')*9+history(i,j,'Voted against you')*4+history(i,j,'Forged')*12
+ return Math.min(37,old)*(cast[i][6]/7)
+}
+function mind(i,j){
+ let a=s.brain?.[i];if(!a)return 0
+ return grudge(i,j)+(a.mark===j?14:0)+(a.guard===j?-16:0)+(a.revenge===j?21:0)
+}
+function council(){
+ if(!s.brain){
+ s.brain=range().map(i=>({room:i%4,guard:-1,mark:-1,revenge:-1,last:-1}))
+ s.rumors=[];s.tick=0;s.scars=[];s.receipts=[];s.clock=[];s.known={}
+ }
+ s.floor=null;s.caught=[];s.advice=null
+ for(let i of house()){
+ let a=s.brain[i];a.guard=closest(i);a.mark=-1
+ if(!live(a.revenge)||roll()<.25)a.revenge=-1
+ let options=others(i)
+ a.mark=best(options,j=>{
+ let danger=targetScore(i,j)
+ if(i===2||i===1)danger+=j&&a.guard!==j?Math.max(0,-bond(j,a.guard))*.8:0
+ if(i===4||i===7)danger+=s.fame[j]+s.wins[j]*5
+ if(i===5)danger-=s.wins[j]*12
+ if(i===6)danger+=history(6,j,'Broke')*18
+ if(i===8)danger+=history(8,j,'Forged')*30
+ return danger+roll()*19
+ })
+ }
+ pairUp()
+}
+function pairUp(){
+ let left=house().sort((a,b)=>a-b),list=[]
+ while(left.length){
+ let i=pick(left);left=left.filter(x=>x!==i)
+ let j=best(left,k=>bond(i,k)*.38+roll()*25-(s.brain[i].last===k?31:0))
+ if(j)left=left.filter(x=>x!==j)
+ list.push(j?[i,j]:[i])
+ }
+ if(list.length>1&&list.at(-1).length===1)list[0].push(list.pop()[0])
+ s.rooms=list
+ list.forEach((g,k)=>g.forEach(i=>s.brain[i].room=k))
+}
+function scar(a,b,what){
+ s.scars.unshift({ep:s.ep,a,b,what})
+ if(a)s.brain[a].revenge=b
+}
+function breakUp(i,j,why){
+ if(!allies(i,j))return
+ s.pacts=s.pacts.filter(g=>!(g.includes(i)&&g.includes(j)))
+ bump(j,i,-10,-20,'Broke our deal • '+why)
+ scar(j,i,why)
+ log(nameOf(i)+' cut '+nameOf(j)+' loose. '+why,'Split')
+}
+function scoop(author,accused,victim,real,proof=false){
+ let r={id:s.rumors.length,ep:s.ep,author,accused,victim,real,proof,paths:{[author]:[author]},believe:{[author]:real},public:false}
+ s.rumors.push(r);return r
+}
+function available(r){return live(r.accused)&&live(r.victim)&&!r.public}
+function story(r){return nameOf(r.accused)+' wants to vote out '+nameOf(r.victim)}
+function tell(r,from,to){
+ if(r.paths[to]||!r.paths[from]||r.public)return
+ let trail=r.paths[to]=[...r.paths[from],to],a=r.accused,v=r.victim
+ catchTrail(r,from,to)
+ if(!to){s.receipts.push(r.id);log(nameOf(from)+' whispered to you. “'+story(r)+'. Don’t use my name.”','Rumor');return}
+ if(to===a){
+  if(!r.real){
+   let liar=r.author
+   bump(a,liar,-20,-34,'Forged a story about me');scar(a,liar,'A fake story came back to its subject')
+   bump(from,liar,-13,-24,'Forged a warning I repeated')
+   if(from) s.brain[from].revenge=liar
+   if(!liar){s.heat+=13;s.caught.push(r.id)}
+   breakUp(a,liar,'The rumor was a lie.')
+   log(nameOf(a)+' traced a lie back to '+nameOf(liar)+'. “Say it to my face.”','Exposed')
+  }else if(from!==a){
+   bump(a,from,-6,-9,'Carried my plans around the house')
+   log(nameOf(a)+' now knows the plan against '+nameOf(v)+' leaked.','Warning')
+  }
+  return
+ }
+ let buys=r.proof||bond(to,from)+cast[to][4]+roll()*20>bond(to,a)*.57+cast[to][5]+(trail.length-2)*4
+ r.believe[to]=buys
+ if(buys){
+  let cost=to===v?21:bond(to,v)>12?12:5
+  bump(to,a,-cost*.54,-cost,'Heard from '+nameOf(from)+' about '+nameOf(v))
+  bump(to,from,4,3,'Warned me about the vote')
+  if(to===v||s.brain[to].guard===v)s.brain[to].revenge=a
+ }else bump(to,from,-3,-5,'Told me a rumor I doubted')
+ if(!from||to===v)log(nameOf(to)+(buys?' bought the warning about ':' doubts the story about ')+nameOf(a)+'.','Whisper')
+}
+function turn(i,j){
+ let a=s.brain[i],t=aim(i),m=nameOf(i),n=nameOf(j)
+ a.last=j
+ let news=s.rumors.filter(r=>available(r)&&r.paths[i]&&!r.paths[j])
+ let hot=best(news,r=>(r.bait&&cast[i][6]<=5?17:0)+(r.victim===j?9:0)+(r.accused===j?6:0)+r.ep*2)
+ if(hot&&(j===hot.victim||j===hot.accused||roll()<.96-cast[i][6]*.048)){
+ tell(hot,i,j)
+ return m+' pulled '+n+' aside. “'+story(hot)+'. You didn’t hear it from me.”'
+ }
+ if(allies(i,j)&&(bond(i,j)<-3||a.revenge===j||((i===4||i===7)&&s.fame[j]>s.fame[i]+6&&roll()<.44))){
+ breakUp(i,j,'They ended their alliance.');a.mark=j
+ return m+' walked away from '+n+'. “I owe you nothing.”'
+ }
+ if((a.revenge===j||bond(i,j)<-16)&&roll()<.65){
+ bump(i,j,-6,-6,'A row at the '+rooms[a.room]);bump(j,i,-5,-9,'Called me out in front of everyone')
+ s.mood[j]-=3;s.fame[i]+=3
+ return m+' went for '+n+' over '+pick(['a hidden mic','a joke about money','the sleeping arrangements','who really runs the house'])+'.'
+ }
+ if(j!==t&&bond(i,j)>-2&&roll()<.57){
+ let v=others(i).filter(k=>k!==j&&k!==t)
+ let third=best(v.filter(k=>k&&bond(i,k)>12&&bond(j,k)>7&&bond(k,i)>5),k=>bond(k,j))
+ if(!allies(i,j)&&bond(i,j)>10&&bond(j,i)>4){
+ let g=third?[i,j,third]:[i,j];s.pacts.push(g)
+ g.forEach(k=>{if(k!==i){bump(k,i,4,8,'Joined forces against '+nameOf(t));if(!allies(k,t))s.brain[k].mark=t}})
+ return names(g)+' made a pact. “Let’s vote out '+nameOf(t)+'.”'
+ }
+ let r=scoop(i,i,t,true);tell(r,i,j)
+ if(!allies(j,t)&&bond(j,i)>bond(j,t)+1){s.brain[j].mark=t;return m+' got '+n+' to turn on '+nameOf(t)+'.'}
+ return m+' tested '+n+' with a name. “How about '+nameOf(t)+'?”'
+ }
+ if([3,7].includes(i)&&j!==t&&roll()<.45){
+ let r=scoop(i,t,j,false);tell(r,i,j)
+ return m+' whispered something about '+nameOf(t)+' to '+n+'.'
+ }
+ bump(j,i,4,3,'A quiet moment by the '+rooms[a.room]);bump(i,j,2,2,'Shared a quiet moment')
+ return m+' and '+n+' '+pick(['traded stories about their exes.','split the last cold beer.','hid from the cameras together.','compared their audition tapes.','planned a reunion trip.'])
+}
+function social(exclude){
+ s.tick++
+ let out=[]
+ for(let g of s.rooms){
+  for(let i of g){
+   if(i===exclude)continue
+   let j=best(g.filter(k=>k!==i),k=>roll()+.013*bond(i,k))
+   if(!j)continue
+    let before=s.rumors.length,text=turn(i,j)
+    let hot=s.rumors.slice(before).find(r=>r.real&&r.author===i&&r.accused===i)
+    out.push({i,j,text,room:s.brain[i].room,hot:hot?{id:hot.id,victim:hot.victim}:null})
+   log(text,rooms[s.brain[i].room])
+  }
+ }
+ s.clock=out
+ for(let i of house()){
+ let a=s.brain[i]
+ if(a.guard===a.revenge||bond(i,a.guard)<0)a.guard=closest(i)
+ if(roll()<.28)a.mark=aim(i)
+ }
+ pairUp()
+}
+function plant(k){
+ let i=s.focus,j=s.target
+ if(disabled(k))return
+ let line
+ if(k==='tail'){
+ let group=s.rooms[s.brain[i].room],v=aim(i),r=scoop(i,i,v,true,true)
+ tell(r,i,0);s.intel[i]={target:v,friend:closest(i),ep:s.ep}
+ line='“I’m voting against '+nameOf(v)+'. Don’t tell anyone.”'
+ s.known[i]=group.filter(x=>x!==i)
+ s.edit+=4
+ }else if(k==='forge'){
+ let r=scoop(0,j,i,false)
+ tell(r,0,i)
+ line=r.believe[i]?'“'+nameOf(j)+' wants me out? I’ll get there first.”':'“That sounds like something you made up.”'
+ s.edit+=6;s.heat+=4
+ }else{
+ let r=s.rumors[s.clip]
+ if(!r||!available(r)||r.paths[i])return
+ tell(r,0,i)
+ line=i===r.accused?'“Who else knows about this?”':r.believe[i]?'“I knew it. Let me talk to the others.”':'“I don’t believe you.”'
+ }
+ s.line=line;s.used.push(i+k);log(nameOf(i)+' · '+line,'Private');s.steps--;social(i);if(!s.steps)s.phase='cut'
+}
+function rememberBallots(votes){
+ for(let [a,b] of votes){
+ if(b&&live(b))s.brain[b].revenge=a
+ if(allies(a,b)||(!a&&s.cover.includes(b)))scar(b,a,'A public vote broke a deal')
+ for(let i of house().filter(i=>i!==a&&i!==b&&s.brain[i].guard===b)){
+ bump(i,a,-6,-9,'Voted against my closest friend '+nameOf(b))
+ if(cast[i][6]>=7)s.brain[i].revenge=a
+ }
+ }
+ for(let r of s.rumors.filter(r=>!r.public&&r.ep===s.ep&&!r.real)){
+ for(let i of house().filter(i=>r.believe[i])){
+ if(votes.some(([a,b])=>a===r.accused&&b!==r.victim)&&roll()<cast[i][5]/14){
+ bump(i,r.author,-8,-16,'Forged an eviction story')
+ scar(i,r.author,'The ballot exposed a bluff')
+ log(nameOf(i)+' checked the ballots and stopped believing '+nameOf(r.author)+'.','Suspicion')
+ }
+ }
+ }
+}
+
+;
+// Scenes are generated from live relationships, not a prewritten elimination order.
+function cut(){
+ let a=best(house(),i=>bond(i,0)),b=best(house().filter(x=>x!==a),i=>targetScore(i,0)),c=best(house().filter(x=>x!==a&&x!==b),i=>bond(i,b))
+ let former=s.jury[s.jury.length-1],A=nameOf(a),B=nameOf(b),C=c?nameOf(c):'',F=former?nameOf(former):''
+ s.castMark={A:a,B:b,C:c,F:former}
+ let scenes=[
+ [a,'Private recording','',
+ ['Delete it','',()=>{bump(a,0,9,10,'Deleted the recording')}],
+ ['Play it for '+B,'',()=>{bump(b,0,9,7,'Warned me about the vote');bump(b,a,-14,-21);bump(a,0,-12,-12,'Shared my recording');s.plans[b]=a;s.edit+=7}]],
+ [b,'The spare bed','',
+ ['Save it for '+A,'',()=>{bump(a,0,14,9,'Saved a bed');bump(b,0,-9,-5,'Saved the bed for someone else')}],
+ ['Let '+B+' in','',()=>{bump(b,0,19,12,'Let me stay in Kit’s room');bump(a,0,-11,-6,'Gave my bed to someone else')}]],
+ [a,'Tonight’s vote','',
+ ['Agree to vote for '+B,'',()=>{s.pledge={a,b};s.plans[a]=b;bump(a,0,3,7,'Agreed to vote together')}],
+ ['Refuse','',()=>{s.heat=Math.max(0,s.heat-10);bump(a,0,-5,-4,'Refused to vote together')}]],
+ [b,'From the jury','',
+ ['It was me','',()=>{bump(former,0,8,24,'Took responsibility for my eviction');s.edit+=14;s.heat+=12}],
+ ['Blame '+B,'',()=>{bump(former,b,-15,-18);bump(b,0,-15,-17,'Blamed on camera')}]],
+ [a,'The afterparty','',
+ ['Take '+A+' and '+C,'',()=>{for(let i of [a,c])bump(i,0,11,4,'Invited to the party');bump(a,c,22,10);bump(c,a,22,10);bump(b,0,-10,-6,'Left me out of the party')}],
+ ['Stay home with '+B,'',()=>{bump(b,0,9,8,'Stayed home with me');if(!s.cover.includes(b))s.cover.push(b);bump(a,c,13,13);bump(c,a,13,13)}]],
+ [b,'Last night’s vote','',
+ ['Defend '+A,'',()=>{bump(a,0,18,16,'Defended on camera');s.plans[b]=0;s.edit+=9}],
+ ['Blame '+A,'',()=>{bump(a,0,-15,-18,'Blamed me on TV');s.plans[c]=a;bump(c,a,-15,-15);bump(b,0,9,8,'Took their side')}]],
+ [a,'The final promise','',
+ ['Make the promise','',()=>{if(!s.cover.includes(a))s.cover.push(a);bump(a,0,6,6,'Final two agreement')}],
+ ['Refuse on camera','',()=>{s.edit+=17;s.heat+=7;bump(a,0,-5,-7,'Rejected the final two')}]]
+ ]
+ return scenes[s.ep-1]
+}
+function chooseCut(index){
+ if(s.phase!=='cut')return
+ let scene=cut(),choice=scene[index+3]
+ choice[2]()
+ log(scene[1]+' · '+choice[0]+'.','After hours')
+ s.phase='challenge'
+}
+
+;
+'use strict'
+// Live television. Every accusation is an event the other contestants can act on.
+const testimony=['','Don’t dress it up as kindness. You wanted me gone.','If you heard it, tell us who else was there.','Oh, we’re telling secrets now? Pass the mic.','Names. Dates. Or are we meant to take your word?','Let me guess. You couldn’t beat me in a fair fight.','I should have known better than to trust you.','You’ve been saving that one for the cameras, haven’t you?','One thing about your story doesn’t add up.']
+function primeFloor(){
+ // A public hot seat can be forced by someone the player burned.
+ let hostile=best(house(),i=>-bond(i,0)+grudge(i,0)+(s.brain[i].revenge===0?32:0))
+ let force=s.brain[hostile].revenge===0||bond(hostile,0)<-20
+ let target=force?hostile:best(house().filter(i=>i!==s.safe),i=>s.fame[i]+s.wins[i]*12+roll()*18)
+ if(s.audit&&live(s.audit)){target=s.audit;force=true;hostile=target}
+ let forged=s.rumors.findLast(r=>!r.real&&r.author===0&&r.paths[hostile]&&r.accused===hostile)
+ s.floor={force,target,hostile,forged:forged?.id,round:0,backers:[],doubters:[],spent:false}
+ s.phase='floor'
+}
+function audience(){return house().filter(i=>i!==s.floor.target)}
+function tapeFor(i){return s.rumors.findLast(r=>available(r)&&r.proof&&r.accused===i&&r.paths[0])}
+function accusation(){
+ let f=s.floor,t=f.target
+ if(s.audit===t)return '“You edited that recording! Play the whole thing!”'
+ if(f.forged!=null&&f.hostile===t)return '“You told '+nameOf(s.rumors[f.forged].victim)+' I was coming for them. Look at me and deny it.”'
+ if(s.scars.some(w=>w.a===t&&w.b===0))return '“After what you did to me, why should anyone trust you?”'
+ if(f.force)return '“Kit, are you trying to get me voted out?”'
+ return '“Kit, tell us who you’re voting for tonight. Is it me?”'
+}
+function openFloor(style){
+ if(s.phase!=='floor'||s.floor.round!==0)return
+ let f=s.floor,t=f.target,n=nameOf(t),tape=tapeFor(t)
+ if(style==='quiet'){
+ if(f.force){bump(t,0,-5,-5,'Ignored a public challenge');s.heat+=6;s.brain[t].mark=0}
+ return leaveFloor()
+ }
+ if(style==='tape'&&!tape||style==='smear'&&s.edit<6)return
+ f.style=style;f.round=1
+ f.witness=best(audience(),i=>bond(i,0)-bond(i,t)+roll()*19+cast[i][5])
+ f.friendly=best(audience(),i=>bond(i,t)+cast[i][6])
+ let alliesInPlay=s.pacts.filter(g=>g.includes(t)&&g.some(i=>i!==t&&live(i)))
+ f.betrayed=alliesInPlay.some(g=>g.includes(0))
+ if(style==='tape'){
+ f.line='“Listen to '+n+' planning to vote out '+nameOf(tape.victim)+'.”'
+ f.victim=tape.victim;tape.public=true
+ f.reply='“That was private, Kit. How long have you been recording me?”'
+ s.heat+=8;s.edit+=10
+ bump(t,0,-18,-29,'Broadcast my private conversation');scar(t,0,'Played a private recording')
+ if(tape.victim){bump(tape.victim,t,-14,-25,'Threatened me on tape');s.brain[tape.victim].revenge=t;breakUp(tape.victim,t,'The tape proved the threat.')}
+ }else if(style==='smear'){
+ f.line='“'+n+(f.betrayed||s.cover.includes(t)?' made a deal with me.':' offered to take me to the final.')+' How many of you got the same deal?”'
+ f.reply='“'+testimony[t]+'”'
+ f.lie=!f.betrayed&&!s.cover.includes(t)
+ s.heat+=9;s.edit-=6;bump(t,0,-10,-20,'Claimed we made a deal on TV')
+ if(f.lie){let r=scoop(0,t,0,false);r.public=true;f.claim=r.id}
+ }else{
+ f.line='“I’ve put winning ahead of people’s feelings. I regret that.”'
+ f.reply='“Would you say that without the cameras?”'
+ s.heat=Math.max(0,s.heat-7);s.edit+=3
+ bump(t,0,9,10,'Took responsibility on TV')
+ }
+ for(let i of audience()){
+ let edge=bond(i,0)-bond(i,t)+(allies(i,t)?-15:0)+roll()*24-12
+ if(style==='tape')edge+=i===f.victim?100:23-cast[i][6]
+ if(style==='smear')edge+=cast[i][5]-(f.lie?13:0)
+ if(style==='own')edge=cast[i][4]+cast[i][6]-11+bond(i,0)*.35+roll()*10-5
+ ;(edge>0?f.backers:f.doubters).push(i)
+ }
+ log(f.line+' '+n+' answered '+f.reply,'Hot seat')
+}
+function finishFloor(choice){
+ let f=s.floor
+ if(s.phase!=='floor'||f.round!==1)return
+ let t=f.target,w=f.witness,n=nameOf(t),a=audience(),gotcha=false,swing=0
+ f.round=2
+ if(choice==='witness'){
+ let backs=f.backers.includes(w)&&!allies(t,w)
+ if(f.lie&&cast[w][5]>=7)backs=false
+ if(backs){
+ f.verdict='Kit’s telling the truth. I was there.'
+ bump(w,0,10,7,'Trusted me in front of everyone');bump(t,w,-15,-22,'Spoke against me on air')
+ swing=16;s.plans[w]=t
+ }else{
+ f.verdict='Kit rehearsed this whole thing backstage.'
+ bump(w,0,-9,-18,'Dragged me into a fight');s.plans[w]=0
+ swing=-13;gotcha=!!f.lie
+ }
+ }else if(choice==='double'){
+ s.edit+=14;s.heat+=13
+ gotcha=!!f.lie&&a.some(i=>cast[i][5]>6||allies(i,t))
+ swing=gotcha?-29:10
+ f.voice=t;f.narrated=gotcha
+ f.verdict=gotcha?'The producers play the footage. Everyone sees you lied.':'You can say it twice, Kit. That won’t make me believe you.'
+ breakUp(0,t,'Humiliated a partner on air.')
+ }else{
+ f.voice=t;f.verdict='I accept your apology. Let’s talk in private.'
+ s.heat=Math.max(0,s.heat-8);bump(t,0,9,11,'Made peace in public')
+ if(f.style==='own')swing=10
+ else swing=-7
+ }
+ let voters=[],enemies=[]
+ for(let i of a){
+ let stance=(f.backers.includes(i)?12:-12)+swing+(i===w&&choice==='witness'?(s.plans[w]===t?50:-50):0)
+ if(gotcha){bump(i,0,-10,-21,'Lied about a deal on TV');if(cast[i][6]>6)scar(i,0,'Lied to the whole house')}
+ if(stance>0){
+ if(f.style!=='own'){voters.push(i);bump(i,t,-7,-13,'Turned on the hot seat');if(!allies(i,t))s.brain[i].mark=t}
+ bump(i,0,5,6,'Backed Kit in public')
+ }else{
+ enemies.push(i);bump(i,0,-6,-9,'Lost my trust during the debate')
+ if(stance<-20)s.brain[i].revenge=0
+ }
+ }
+ if(gotcha){scar(t,0,'Caught Kit lying');s.heat+=14}
+ if(f.style!=='own'&&choice!=='fold'){
+ s.brain[t].revenge=0
+ if(t!==s.safe)s.whip={target:t,voters}
+ }
+ if(f.style==='own'&&choice==='fold'){
+ for(let j of s.jury)if(link(j,0).trust<0)bump(j,0,1,6,'Watched Kit take responsibility')
+ }
+ f.voters=voters;f.enemies=enemies;f.gotcha=gotcha
+ log(f.verdict+(enemies.length?' Against you now: '+names(enemies)+'.':''),'Live reaction')
+}
+function leaveFloor(){
+ if(s.phase!=='floor')return
+ s.phase='vote'
+ // A final round of private conversations can upset an apparent majority.
+ social(-1)
+ for(let i of house())if(s.plans[i]===s.safe)delete s.plans[i]
+}
+
+;
+'use strict'
+// A trap is an actual rumor with one initial recipient. Edits use that rumor's chain.
+function plantName(i,j){
+ if(s.steps<1||s.used.includes(i+'bait')||!live(j)||!j||i===j)return
+ let clip=scoop(0,0,j,true)
+ clip.bait=i
+ tell(clip,0,i)
+ s.traps.push(clip.id)
+ s.used.push(i+'bait')
+ bump(i,0,3,7,'Named '+nameOf(j)+' to me in private')
+ s.line='My lips are sealed. '+nameOf(j)+' won’t hear it from me.'
+ log('Only '+nameOf(i)+' heard you name '+nameOf(j)+'.','Fake vote')
+ s.steps--;social(i);if(!s.steps)s.phase='cut'
+}
+function catchTrail(r,from,to){
+ if(!r.bait||!from||!to||!r.paths[to])return
+ if(!r.firstLeak){
+  r.firstLeak=to;r.carrier=from
+  let chain=r.paths[to]
+  log(chain.map(nameOf).join(' → ')+'. The name was '+nameOf(r.victim)+'.','Caught')
+  s.popcorn={speaker:from,to,victim:r.victim,room:s.brain[from].room}
+  bump(from,0,0,-1,'Repeated Kit’s fake vote')
+ }
+}
+function recordTalk(k,i,j,room){
+ let privateWord=link(i,0).memory[0]?.[3]||0
+ let bait=k==='bait'?s.traps.at(-1):undefined
+ let target=k==='tail'||k==='read'?s.intel[i]?.target:k==='bait'||k==='pitch'||k==='group'?j:closest(i)
+ if(target===undefined)target=j
+ let keep=k==='tail'||k==='read'||k==='bait'||k==='pitch'&&s.plans[i]===j?false:true
+ if(k==='deal'||k==='promise')target=s.cover.includes(i)?0:closest(i)
+ if(!keep&&target===0&&k==='pitch')target=j
+ let c={i,target,keep,k,bait,ep:s.ep,room,cut:false,said:s.line,privateWord}
+ if(k==='promise'&&s.cover.includes(i)){
+  if(!s.vows.includes(i))s.vows.push(i)
+  if(!allies(0,i))s.pacts.push([0,i])
+  c.target=0;c.keep=true
+  s.line='It’s a deal. These bracelets mean we’re going to the final together.'
+  bump(i,0,9,13,'Promised to reach the final together')
+ }
+ s.takes.push(c)
+}
+function clipInfo(c){
+ if(c.archive)return c.archive
+ let r=s.rumors[c.bait]
+ let leaked=r?.firstLeak
+ let pairs=leaked?[r.carrier,r.firstLeak]:[c.i,c.listener??0]
+ let i=pairs[0],j=pairs[1],v=c.target
+ let w=leaked?'Kit':nameOf(i)
+ let name=v===0?'Kit':nameOf(v)
+ let line
+ if(c.k==='bait')line=leaked?'Kit said, “I want '+name+' out.”':'Did you just say “I want '+name+' out”?'
+ else if(c.k==='promise'&&v===0)line='I would never vote out Kit.'
+ else line=c.keep?'I would never vote out '+name+'.':'I would vote out '+name+'.'
+ return {r,leaked,i,j,v,name,line,cut:c.k==='bait'?'I want '+name+' out.':c.k==='promise'&&v===0?'I would vote out Kit.':c.keep?'I would vote out '+name+'.':'I would never vote out '+name+'.',keep:c.keep,w}
+}
+function switchTake(idx){
+ s.on=idx
+ s.splice=false;editRoom()
+}
+function changeside(){s.splice=!s.splice;editRoom()}
+function split(i,j,why){
+ if(i===j||!i||!live(i))return
+ const mutual=allies(i,j)
+ if(mutual)breakUp(j,i,why)
+ if(s.brain[i].guard===j)s.brain[i].guard=closest(i)
+ s.brain[i].revenge=j;s.plans[i]=j
+ if(mutual){
+  let invite=best(others(i).filter(k=>k!==j&&k!==0&&!allies(i,k)),k=>bond(i,k)+(aim(k)===j?14:0))
+  if(invite&&bond(i,invite)>0){
+   s.pacts.push([i,invite]);s.brain[invite].mark=j
+   bump(invite,i,4,8,'Joined forces after the split')
+   log(nameOf(i)+' crossed to '+nameOf(invite)+' after the tape.','Defection')
+  }
+ }
+}
+function exposeCut(c,by){
+ if(c.exposed)return
+ c.exposed=true
+ let {i,v}=clipInfo(c)
+ log(nameOf(by)+' showed everyone how you changed the recording.','Original recording')
+ for(let x of [...house(),...s.jury]){
+  let burn=x===i||x===v||x===by
+  bump(x,0,burn?-11:-3,burn?-23:-Math.max(1,cast[x][6]),'Forged a clip of '+nameOf(i))
+  if(burn||cast[x][6]>=9)scar(x,0,'Saw the real recording')
+ }
+ if(v&&v!==i){
+  bump(v,i,14,30,'Cleared by the original recording')
+  if(s.plans[v]===i)s.plans[v]=0
+  if(s.brain[v].revenge===i)s.brain[v].revenge=0
+ }
+ s.plans[by]=0;s.heat+=10
+}
+function editResult(action){
+ if(s.phase!=='edit')return
+ let c=s.takes[s.on],{i,j,v,r,leaked,keep,name}=clipInfo(c),dishonest=action==='air'&&s.splice
+ let frame=clipInfo(c)
+ c.archive={...frame,r:undefined}
+ c.cut=dishonest;c.action=action
+ s.reels.push(c)
+ let wrong=dishonest?keep:!keep
+ if(action==='bury'){
+  bump(i,0,5,11,'Kept my recording private')
+  s.heat=Math.max(0,s.heat-7)
+  if(leaked){bump(i,0,4,6,'Kept my gossip private');s.cover.push(i)}
+  log('Protected '+nameOf(i)+' in the edit.','Outtake')
+ }else{
+  s.edit+=dishonest?13:7;s.heat+=dishonest?7:4
+  if(r)r.public=true
+  bump(i,0,-6,dishonest?-24:-12,dishonest?'Faked a recording of me':'Broadcast my private conversation')
+  if(c.k==='bait'&&!dishonest){
+   if(leaked){
+    for(let x of house().filter(x=>x!==i)){
+     let hit=allies(x,i)||s.brain[x].guard===i
+     bump(x,i,-7,hit?-25:-7,'Passed on the decoy name')
+     if(hit)split(x,i,'Shared a name on a private mic')
+    }
+    s.plans[i]=0;scar(i,0,'Caught me spreading a rumor')
+   }else{
+    bump(i,0,-5,-16,'Set me up without proof')
+    for(let x of house())bump(x,0,-3,-5,'Used a friend for a story')
+   }
+  }else if(v!==0){
+   if(wrong){
+    bump(v,i,-14,-30,'Heard my name in the edit')
+    split(v,i,'Named me on television')
+    bump(v,0,4,10,'Warned me about the vote')
+    for(let x of others(v).filter(x=>x&&x!==i&&s.brain[x].guard===v)){
+     bump(x,i,-6,-12,'Targeted my closest friend');s.brain[x].mark=i
+    }
+   }else{
+    bump(v,i,14,16,'Defended me on television')
+    if(!allies(v,i)&&bond(v,i)>8){s.pacts.push([v,i]);s.brain[v].guard=i}
+   }
+  }else if(wrong){s.brain[i].mark=0;s.heat+=6}
+  else{
+   if(!s.cover.includes(i))s.cover.push(i)
+   house().filter(x=>x!==i).forEach(x=>bump(x,0,cast[x][4]-5,1,'Watched someone defend Kit'))
+  }
+  if(dishonest){
+   let by=best(house().filter(x=>x!==i),x=>cast[x][5]+cast[x][6]+(x===j?14:0)+(allies(x,i)?7:0)-bond(x,0)*.32)
+   let found=j!==0||cast[by][5]+cast[by][6]+(allies(by,i)?6:0)+roll()*8>20
+   if(c.ear){by=c.ear;found=false}
+   c.witness=by
+   if(found){exposeCut(c,by);s.audit=by}
+   else{scar(i,0,'Edited out my words');s.audit=null}
+  }
+  log((dishonest?'Faked a recording of ':'Played a recording of ')+nameOf(i)+' on '+name+'.','Edit')
+ }
+ s.phase='challenge'
+ return c
+}
+function editRoom(){
+ let c=s.takes[s.on],{i,j,r,line,cut,leaked}=clipInfo(c)
+ let o=two(i,j,c.room,s.splice?cut:line,s.splice?'angry':'whisper','listen',{slug:'Recordings',push:.035,bg:false})
+ scene(o)
+ let choices=s.takes.map((v,k)=>btn(nameOf(v.i)+(s.rumors[v.bait]?.firstLeak?' • Gossip':''),'switchTake('+k+')',s.on===k?'sel':'')).join('')
+ let change=s.splice?'Undo edit':c.k==='bait'?'Remove the context':c.keep?'Cut “never”':'Add “never”'
+ over.innerHTML=nav(o.room,'Edit a recording')+caption(o)+'<div class="shelf"><div class="navrow">'+choices+'</div><div class="splice">'+btn(change,'changeside()','spliceKey')+'</div>'+
+ strip([[c.ear?'Keep it private':'Delete it',"playEdit('bury')"],[s.splice?'Play the fake':'Play the original',"playEdit('air')"]])+'</div>'
+}
+function playEdit(k){
+ let clip=editResult(k)
+ if(!clip)return
+ let {i,j,v,leaked,line,cut}=clipInfo(clip),other=v===i?j:v
+ let list=[]
+ if(k==='bury'){
+  list.push(two(i,0,3,'Thanks for keeping that between us.','nod','listen',{slug:'Off air',seconds:1.75}))
+ }else{
+  list.push(two(i,j,clip.room,clip.cut?cut:line,clip.cut?'angry':'whisper','shock',{slug:'On air',seconds:1.52,push:.07}))
+  if(clip.exposed){
+   list.push(two(clip.witness,0,4,'Another camera caught you, Kit. We saw what you did.','angry','shock',{slug:'Original recording',right:'mic',close:true,axis:770,push:.093}),two(i,j,clip.room,line,'say','nod',{slug:'Original recording',seconds:1.77}))
+  }else if(leaked&&!clip.cut){
+   list.push(two(0,i,4,'I only told you that. Now I know who spread it.','say','shock',{right:'mic',slug:'Caught'}))
+  }else if(other&&other!==i){
+   let likes=clip.cut?!clip.keep:clip.keep
+   list.push(two(other,i,2,likes?'I didn’t know you had my back.':'So you’re voting against me?','say',likes?'nod':'cut',{slug:'Fallout',push:.05}))
+  }
+ }
+ reel(list,draw)
+}
+
+;
+'use strict'
+const L=(i,a='listen',prop='',x=310,y=229,z=1.48,d=1,extra=false)=>({i,a,prop,x,y,z,d,extra})
+function two(i,j,room,line,action='say',answer='listen',meta={}){
+ let left=L(j,answer,meta.left||'',303,237,1.44,1),right=L(i,action,meta.right||'',947,226,1.51,-1)
+ if(action==='deal'){left.x=262;right.x=1017;left.z=right.z=1.27;left.y=right.y=221}
+ let cs=[left,right]
+ if(meta.close){cs[1].x=780;cs[1].z=1.82;cs[1].y=252;cs[0].x=90;cs[0].z=1.87}
+ return {room,cs,line,speaker:i,fx:action,...meta}
+}
+// Votes, exits and the jury are staged from the simulation's records.
+function blocking(ids,hero,cu=false){
+ return ids.map((i,k)=>{
+  let x=ids.length<=1?637:122+k*1036/(ids.length-1)
+  let z=cu?.39:.49-.105*Math.sin(Math.PI*x/1280)
+  return L(i,i===hero?'shock':k%3?'nod':'listen','',x,251-33*Math.sin(x*.006),z,x<640?1:-1,true)
+ })
+}
+function ballotTake(i,j,n,total,who='Eviction'){
+ let x=484
+ return {room:4,cs:[L(i,'say',{text:nameOf(j),d:1},x,248,1.56,1),L(j,'shock','',1034,277,1.11,-1)],slug:who+'   /   '+n+' of '+total,seconds:.84,fx:'vote',axis:x+245,push:.087,
+ line:'',badge:nameOf(i)+'  →  '+nameOf(j)}
+}
+function onAirVote(target){
+ if(take||s.phase!=='vote')return
+ if(holdCard(target)){draw();return}
+ let shots=voteScenes(target)
+ reel(shots,draw)
+}
+function voteScenes(target){
+ let sworn=house().filter(i=>allies(i,0)||s.cover.includes(i)||s.vows.includes(i))
+ let loyalty=range().map(i=>s.live.filter(j=>i!==j&&allies(i,j)))
+ vote(target)
+ let v=s.records[0],out=v.out,body=v.votes.map(pair=>pair[0])
+ let betrayals=v.votes.filter(([i,j])=>loyalty[i].includes(j)||(!i&&sworn.includes(j))||(!j&&sworn.includes(i)))
+ v.betrayals=betrayals
+ let list=[{room:4,cs:blocking(body,-1),slug:'Live ballot',seconds:1.04,push:.12,fx:'vote',line:'',badge:'VOTING CLOSED'}]
+ let count=range().map(()=>0)
+ for(let [k,[i,j]] of v.votes.entries()){
+  let turn=ballotTake(i,j,k+1,body.length)
+  count[j]++
+  turn.badge=nameOf(i)+'  →  '+nameOf(j)+'    •    '+count[j]
+  if(k%2===1){
+   turn.cs[0].x=833;turn.cs[0].d=-1;turn.cs[0].prop.d=-1
+   turn.cs[1].x=247;turn.cs[1].d=1;turn.axis=603
+  }
+  if(betrayals.some(([a,b])=>i===a&&j===b))turn.seconds=1.27
+  list.push(turn)
+ }
+ let stab=betrayals.find(([i,j])=>i===0||j===0)||betrayals[0]
+ if(stab){
+  let [i,j]=stab
+  list.push(two(j,i,4,'You could’ve just told me.','angry','cut',{right:'mic',slug:'Open mic',seconds:1.69,push:.11,close:true,axis:752}))
+ }
+ let closeFriend=best(body.filter(i=>i!==out),i=>bond(out,i))
+ list.push(two(out,closeFriend,5,'','shock','listen',{slug:v.tied.length>1?'Tie • The bigger threat goes home':'Live result',seconds:1.62,fx:'verdict',push:.13,badge:nameOf(out)+'   •   EVICTED'}))
+ let onlookers=blocking(s.live.slice(0,6),-1,true).map((a,i)=>{
+  let cheers=bond(a.i,out)<-7&&v.votes.some(([x,y])=>x===a.i&&y===out)
+  return {...a,x:i%2?879+i*62:82+i*73,d:i%2?-1:1,a:allies(out,a.i)?'wave':cheers?'clap':bond(a.i,out)>12?'shock':i%2?'wave':'cut'}
+ })
+ list.push({room:5,cs:[...onlookers,L(out,'exit','',261,234,.67,1)],slug:'Exit camera',seconds:2.87,fx:'exit',doors:true,line:''})
+ if(out!==0)prepareExit(out,v)
+ return list
+}
+function prepareExit(out,v){
+ let left=house()
+ let heir=best(left,i=>bond(out,i)+cast[i][4]+(allies(out,i)?11:0))
+ let own=v.votes[0][1]===out
+ let cut=s.reels.findLast(c=>c.i===out&&c.cut&&!c.exposed)
+ let sour=s.scars.some(w=>w.a===out&&w.b===0)
+ let line=cut?'Kit, why did you change what I said?':s.vows.includes(out)?'Did you mean it when you gave me this bracelet?':own?'I heard you say my name. Was it worth it?':sour?'I hope the prize is worth it.':'If you see '+nameOf(heir)+', tell them I’m okay.'
+ s.exit={out,own,heir,line,cut}
+ s.phase='exit'
+}
+function exitStage(){
+ let {out,line,heir,cut,own}=s.exit
+ showPanel(two(out,0,3,line,'say','listen',{slug:'The last call',right:'mic',bg:false}),nameOf(out)+' • <span>Jury seat '+s.jury.length+'</span>',[
+ [cut?'Give them the real recording':own?'Admit I voted for them':'Show them my ballot',"goodbye('own')"],
+ ['Let them talk to '+nameOf(heir),"goodbye('heir')"],
+ ['Take credit for voting them out',"goodbye('brag')"]
+ ],'',btn('Read the votes','rollcall()'))
+}
+function parting(style){
+ if(s.phase!=='exit')return
+ let {out:i,heir,own,cut}=s.exit
+ let heard=s.records[0].votes.find(([j])=>j===heir)[1]===i
+ let gift=cast[i][4]+cast[i][6],reply
+ if(style==='own'){
+  if(cut){
+   cut.returned=true;cut.exposed=true
+   bump(i,0,4,22,'Returned the original recording')
+   s.heat+=7;s.edit=Math.max(0,s.edit-8)
+   for(let j of s.jury.filter(j=>j!==i))bump(j,0,1,cast[j][6]-5,'Gave back the missing footage')
+   reply='I’ll show the jury what I really said.'
+  }else{
+   bump(i,0,own?1:6,own?gift:10,'Showed me the ballot')
+   if(own)s.heat+=6
+   reply=own?'Thank you for saying it without a smile.':'I thought it was you. I’m sorry.'
+  }
+ }else if(style==='heir'){
+  if(heard){
+   bump(i,heir,-12,-23,'Learned they voted against me')
+   bump(heir,0,-6,-12,'Made me face my vote')
+   s.brain[heir].revenge=0
+   reply='Even you voted for me, '+nameOf(heir)+'?'
+  }else{
+   s.pacts.push([0,heir])
+   bump(heir,0,7,12,'Inherited a promise from '+nameOf(i))
+   bump(i,heir,7,14,'Last call at the villa')
+   bump(i,0,5,7,'Let me say goodbye')
+   reply='Look after Kit. For me.'
+  }
+ }else{
+  s.edit+=18;s.heat+=14
+  bump(i,0,cast[i][5]*2-16,cast[i][5]*3-19,'Took credit for voting me out')
+  for(let j of s.jury.filter(j=>j!==i))bump(j,0,cast[j][5]-6,cast[j][5]-7,'Took credit for the vote')
+  reply=cast[i][5]>6?'Fine. I’d have done exactly that.':'Do you need me to cry for your close-up?'
+ }
+ s.lastWords.push({i,style,heir,own,ep:s.ep,reply})
+ s.phase='recap';log(nameOf(i)+' • '+reply,'Exit interview')
+ return {i,reply,listener:style==='heir'?heir:0}
+}
+function goodbye(k){
+ let {i,reply,listener}=parting(k)
+ reel([two(i,listener,3,reply,'say',k==='heir'?'shock':'nod',{bg:false,right:'mic',push:.096,seconds:2.04,slug:'Last call'})],draw)
+}
+function inquiry(){
+ if(recall())return
+ let judges=s.jury
+ let i=best(judges,i=>s.scars.filter(w=>w.a===i&&w.b===0).length*26+(s.vows.includes(i)?16:0)-link(i,0).trust)
+ let other=house()[0]
+ let wound=s.scars.find(w=>w.a===i&&w.b===0)
+ let woundClip=s.reels.findLast(c=>c.i===i&&c.cut)
+ let vote=s.records.find(v=>v.out===i)
+ let friend=best(judges.filter(j=>j!==i),j=>bond(j,i))
+ let line=woundClip?'Roll my clip again. This time, leave all the words in.':s.vows.includes(i)?'Why is '+nameOf(other)+' sitting in my seat?':wound?'Why should I vote for you after what you did to me?':vote.votes[0][1]===i?'Why did you vote me out?':'Who helped you reach the final?'
+ s.question={i,other,woundClip,friend,vote,line}
+ s.phase='question'
+}
+function witnessStage(){
+ if(s.question.e)return caseStage()
+ let {i,line,friend}=s.question
+ showPanel(two(i,0,4,line,'angry','listen',{right:'mic',slug:'Jury • Open floor'}),nameOf(i)+' • <span>Jury question</span>',[
+ [''+(s.question.woundClip?'Play the real recording':'Show my vote')+'',"answerTo('raw')"],['Ask '+nameOf(friend)+' to vouch for me',"answerTo('friend')"],['Take the blame',"answerTo('own')"]
+ ])
+}
+function answerJury(action){
+ if(s.phase!=='question')return
+ if(s.question.e)return caseAnswer(action)
+ let {i,friend,other,woundClip,vote}=s.question
+ let vindicated=vote.votes[0][1]!==i&&(!woundClip||woundClip.returned)
+ let backs=link(friend,0).trust+bond(friend,0)>bond(friend,other)+grudge(friend,0)
+ let who=i,line=''
+ if(action==='raw'){
+  let showed=vote.votes.find(([j])=>j===other)?.[1]===i
+  bump(i,0,vindicated?12:-9,vindicated?22:-18,'Checked the footage')
+  if(showed)bump(i,other,-8,-16,'Saw the finalist’s ballot')
+  for(let j of s.jury.filter(j=>j!==i))bump(j,0,0,(vindicated?1:-1)*cast[j][6],'Reviewed the footage')
+  line=vindicated?'That’s not my name on your card. I got it wrong.':'You just proved my point.'
+ }else if(action==='friend'){
+  who=friend;line=backs?'Kit had my back when the cameras left.':'Ask me to lie again. See what happens.'
+  for(let j of s.jury.filter(x=>x===i||bond(x,friend)>5))bump(j,0,backs?7:-8,backs?14:-15,'Heard '+nameOf(friend)+' testify')
+ }else{
+  line='Thank you for admitting it.'
+  bump(i,0,10,16,'Owned a mistake at the final')
+  for(let j of s.jury.filter(j=>j!==i))bump(j,0,cast[j][4]-5,5-cast[j][5],'Heard the apology')
+ }
+ log(nameOf(who)+' • '+line,'Jury')
+ s.phase='final';return {who,line}
+}
+function answerTo(action){
+ let list=[],{woundClip,vote,i,e}=s.question
+ if(e){
+  if(action==='raw')list.push(ballotTake(0,e.target,e.ep,7,'Episode'))
+  else if(action==='friend')list.push(two(e.w,0,4,'Vote for '+nameOf(e.rival)+' and I’ll delete the recording.','press','shock',{right:'deck',slug:'Ballot cam • EP '+e.ep,seconds:2.25}))
+ }else if(action==='raw'){
+  if(woundClip)list.push(two(i,0,woundClip.room,clipInfo(woundClip).line,'say','listen',{bg:false,slug:'Original audio',seconds:1.72}))
+  else list.push(ballotTake(0,vote.votes[0][1],vote.ep,7,'Episode'))
+ }
+ let {who,line}=answerJury(action)
+ list.push(two(who,0,4,line,'say','listen',{slug:'Jury',right:'mic',seconds:2.19,push:.091}))
+ reel(list,draw)
+}
+function verdict(style){
+ reel(verdictScenes(style),draw)
+}
+function verdictScenes(style){
+ jury(style)
+ let score=[0,0],other=house()[0],winner=s.phase==='won'?0:other
+ let list=s.result.map(([i,j],k)=>{
+  score[j===0?0:1]++
+  let o=ballotTake(i,j,k+1,7,'Jury')
+  o.badge='Kit   '+score[0]+'   /   '+score[1]+'   '+nameOf(other)
+  o.seconds=1.21;return o
+ })
+ list.push({room:4,cs:[...blocking(s.jury,winner,true),L(winner,'wave','',644,255,1.39)],slug:'Season winner',badge:nameOf(winner)+'   •   $250,000',seconds:3.26,winner:true,push:.11,fx:'verdict'})
+ return list
+}
+
+;
+'use strict'
+// A red thread is a public bond. Two bonds can be checked against one another.
+function threadPlay(){
+ if(s.phase!=='vote')return
+ let tied=s.vows.filter(i=>live(i)&&allies(i,0))
+ s.knot=null
+ if(!tied.length)return
+ let a=tied[0],b=tied[1]
+ let votes=house().map(i=>aim(i))
+ let enemy=best(house().filter(i=>i!==a&&i!==s.safe),i=>votes.filter(x=>x===i).length*20+targetScore(a,i))
+ if(b!==undefined)s.knot={a,b,type:'collision'}
+ else if(s.safe===0)s.knot={a,type:'shield',enemy}
+ else if(enemy!==undefined&&!s.pledge)s.knot={a,type:'pair',enemy}
+ if(s.knot)s.phase='knot'
+}
+function threadStage(){
+ let {a,b,type,enemy}=s.knot,duel=type==='collision',gift=type==='shield'
+ let i=duel?b:0
+ let q=duel?'You gave me this bracelet. Why is '+nameOf(i)+' wearing the same one?':gift?'If you’re serious about the final two, give me your immunity.':'Let’s both vote for '+nameOf(enemy)+'.'
+ let o=two(a,i,duel?2:3,q,duel?'angry':'ask',duel?'shock':'listen',{slug:'Before the vote',bg:false,push:.058})
+ let choices=duel?[['Keep my deal with '+nameOf(a),"unbind('first')"],['Keep my deal with '+nameOf(b),"unbind('second')"],['Break both deals',"unbind('none')"]]:gift?[['Give '+nameOf(a)+' immunity',"unbind('give')"],['Keep my immunity',"unbind('keep')"]]:[['Promise my vote',"unbind('promise')"],['Warn '+nameOf(enemy),"unbind('warn')"],['No promises',"unbind('none')"]]
+ showPanel(o,duel?'Two deals':gift?'The immunity swap':'Tonight’s vote',choices)
+}
+function sever(i,why='Promised two people a place in the final'){
+ breakUp(0,i,why)
+ s.cover=s.cover.filter(k=>k!==i)
+ s.vows=s.vows.filter(k=>k!==i)
+ s.plans[i]=0
+ s.brain[i].revenge=0
+}
+function untie(k){
+ if(s.phase!=='knot')return
+ let {a,b,enemy,type}=s.knot,who=a,reply,mood='cut'
+ if(type==='collision'){
+  let kept=k==='first'?a:k==='second'?b:-1
+  for(let i of [a,b])if(kept!==i){who=i;sever(i)}
+  if(kept!==-1){
+   bump(kept,0,3,-7,'Chose me over another partner')
+   if(who!==s.safe)s.plans[kept]=who
+   bump(who,kept,-7,-13,'Took my seat at the end')
+  }else{
+   if(!allies(a,b))s.pacts.push([a,b])
+   bump(a,b,13,16,'Discovered Kit made two deals');bump(b,a,13,16,'Discovered Kit made two deals')
+  }
+  reply=kept<0?'We’re both voting for you, Kit.':'Good luck getting to the final without me.'
+ }else if(type==='shield'){
+  if(k==='give'){
+   s.safe=a
+   bump(a,0,20,36,'Gave me immunity')
+   for(let j of s.jury)bump(j,0,3,cast[j][6],'Gave up immunity')
+   s.whip=null;delete s.plans[a]
+   s.heat+=5;reply='I didn’t think you’d actually do it.';mood='deal'
+  }else{bump(a,0,-3,-5,'Kept immunity');reply='I’d probably have kept it too.'}
+ }else if(k==='promise'){
+  s.pledge={a,b:enemy};s.plans[a]=enemy
+  s.brain[a].mark=enemy;reply='I’m counting on your vote, Kit.';mood='deal'
+ }else if(k==='warn'){
+  bump(enemy,0,8,17,'Warned me about the vote')
+  bump(enemy,a,-9,-18,'Heard the plan at the door')
+  if(a!==s.safe)s.plans[enemy]=a
+  sever(a);who=enemy;mood='whisper';reply='Give me five minutes with the others.'
+ }else{bump(a,0,0,-3,'Wouldn’t name a target');reply='I’ll ask someone else.'}
+ log(nameOf(who)+' • '+reply,'Final deal')
+ s.phase='vote';s.knot=null
+ return {who,reply,mood}
+}
+function unbind(k){
+ let {who,reply,mood}=untie(k)
+ reel([two(who,0,3,reply,mood,mood==='deal'?'deal':'shock',{bg:false,seconds:1.75,slug:'Before the ballot'})],draw)
+}
+
+;
+'use strict'
+// A mic picks up only the people present when the deal was made.
+// Pairings change inside act(), so take the witness before that tick.
+function earshot(i,room){
+ return best((s.rooms[room]||[]).filter(j=>j!==i&&live(j)),j=>cast[j][5]-bond(j,0)*.15)
+}
+function listenIn(o,w){
+ o.bg=false
+ if(w){
+  o.cs.unshift(L(w,'record','deck',674,o.room===0?187:217,.232,-1,true))
+  o.axis=640
+ }
+ return o
+}
+function tapeClose(w,room){
+ return {room,cs:[L(w,'record','deck',774,241,1.58,-1)],slug:rooms[room],push:.135,axis:606,seconds:1.55,fx:'spool',line:''}
+}
+function holdCard(original){
+ if(s.phase!=='vote'||!house().includes(original)||original===s.safe)return false
+ let finds=s.takes.filter(c=>c.k==='promise'&&c.target===0&&c.ear&&live(c.i)&&live(c.ear))
+ let c=best(finds,c=>(c.cut?50:c.action?25:0)+(c.i===original?17:0)+cast[c.ear][5])
+ if(!c)return false
+ let w=c.ear,a=c.i
+ // Use the card to move a vote onto a threat to the witness or a friend.
+ let candidates=house().filter(i=>i!==s.safe&&i!==w&&i!==original)
+ let score=i=>targetScore(w,i)+(aim(i)===w?25:0)+(aim(i)===s.brain[w].guard?10:0)
+ let rival=best(candidates,score)
+ if(!rival)return false
+ let part=c.action==='bury',kind=part?'tail':c.cut?'splice':c.action==='air'?'reply':'raw'
+ let x={a,w,rival,original,ep:s.ep,room:c.room,kind,index:s.takes.indexOf(c)}
+ s.hold=x;s.phase='hold'
+ return true
+}
+function holdStage(){
+ let {a,w,rival,original,kind}=s.hold
+ let line='I recorded your deal with '+nameOf(a)+'. Want everyone to hear what you promised?'
+ let o=two(w,0,4,line,'press','shock',{slug:'Before the vote',right:'deck',left:{text:nameOf(original),d:1},push:.028,axis:628})
+ o.cs[0].x=240;o.cs[0].z=1.28;o.cs[1].x=1013;o.cs[1].z=1.33
+ showPanel(o,'“Vote for <span>'+nameOf(rival)+'</span> and I’ll delete it.”',[
+  ['Vote for '+nameOf(rival),"settleCard('pay')"],
+  ['Say the recording is fake',"settleCard('deny')"],
+  ['Expose the blackmail',"settleCard('open')"]
+ ])
+}
+function tapeFlash(e){
+ let {kind,room,a}=e
+ let o=two(0,a,room,'I promise, '+nameOf(a)+'. We’ll go to the final together.','deal','deal',{slug:'Recording',seconds:2.22,bg:false,push:.13,fx:'spool',replay:true})
+ if(kind==='tail')o.line='We’ll go together. I promise.'
+ return o
+}
+function makeCase(k){
+ if(s.phase!=='hold')return
+ let e=s.hold,{w,a,original,rival,kind}=e,c=s.takes[e.index]
+ let names=nameOf,refuse=k!=='pay',target=refuse?original:rival
+ let cover=k==='deny'&&kind==='tail'&&target!==a&&allies(0,a)&&link(a,0).trust>0
+ let cuts=[two(0,w,4,k==='pay'?'Delete it first.':k==='deny'?'That’s fake. I never made a deal with '+names(a)+'.':'Everyone, '+names(w)+' is blackmailing me to vote for '+names(rival)+'!','say','record',{right:'mic',left:'deck',slug:'Before the vote',seconds:1.64})]
+ e.choice=k;e.target=target;e.cover=cover
+ let line,actor=a,reaction='angry',listen=0
+ if(k==='pay'){
+  // The actual co-signed ballot is binding for the recorder holder as well.
+  s.plans[w]=rival
+  bump(w,0,9,16,'Switched votes from '+names(original)+' to '+names(rival))
+  if(original!==w)bump(original,0,6,9,'Decided not to vote for me')
+  bump(rival,w,-11,-19,'Bought a second vote against me')
+  if(c.cut)scar(a,0,'Hid the original recording')
+  actor=w;reaction='wipe'
+  line='Done. Pleasure doing business.'
+  if(original!==w&&original!==a&&allies(original,rival))bump(original,0,-12,-12,'Traded me for my friend')
+  log(names(w)+' got Kit to cross out '+names(original)+' for '+names(rival)+'.','Vote change')
+ }else{
+  cuts.push(tapeFlash(e))
+  if(c.cut&&!c.exposed){
+   exposeCut(c,w)
+   // A storage round-trip de-aliases the take and broadcast archive.
+   let archived=s.reels.find(r=>r.ep===e.ep&&r.i===a&&r.cut)
+   if(archived)archived.exposed=true
+  }
+  if(cover){
+   // A friend supplies a second interpretation of the clipped last words.
+   bump(a,0,-6,-16,'Had to lie for Kit about our deal')
+   bump(w,a,-10,-20,'Covered for Kit on the live mic')
+   split(w,a,'Lied to save the pair')
+   line='We were talking about sharing a taxi to the airport. That’s all.';listen=w;reaction='say'
+   log(names(a)+' covered for Kit. '+names(w)+' heard it.','Alibi')
+  }else if(k==='deny'){
+   if(allies(0,a))sever(a,'Denied our deal on TV')
+   else scar(a,0,'Denied our promise')
+   s.cover=s.cover.filter(i=>i!==a);s.vows=s.vows.filter(i=>i!==a)
+   bump(a,0,-16,-26,'Made me prove we had a deal')
+   bump(w,a,5,14,'Played the tape that cleared me')
+   s.plans[w]=0;s.plans[a]=0
+   if(!allies(w,a))s.pacts.push([w,a])
+   line='You shook my hand, Kit. You’re really going to deny it on TV?'
+   log(names(a)+' joined '+names(w)+' after the denial.','Defection')
+  }else{
+   // Publicly expose the trade. Friends of the intended target punish it.
+   let friends=house().filter(i=>i!==w&&(i===rival||allies(i,rival)||s.brain[i].guard===rival))
+   for(let j of friends){
+    bump(j,w,-13,-23,'Saw an attempt to buy a vote against '+names(rival))
+    if(w!==s.safe)s.plans[j]=w
+    bump(j,0,5,7,'Refused the vote swap')
+   }
+   scar(w,0,'Exposed my blackmail')
+   bump(w,0,-12,-20,'Told everyone I tried to buy a vote')
+   if(!c.cut&&target!==a)bump(a,0,12,16,'Admitted our pact in public')
+   s.heat+=10
+   actor=rival;listen=w
+   line='You tried to buy a vote against me?'
+   log(names(rival)+' heard the offer. '+friends.map(names).join(', ')+' turned on '+names(w)+'.','Blackmail')
+  }
+ }
+ if(target===a){
+  cuts.push(two(a,0,4,'After our deal, you’re voting for me?','angry','cut',{right:'mic',close:true,slug:'Before the vote',seconds:1.57}))
+ }
+ cuts.push(two(actor,listen,4,line,reaction,k==='pay'?'listen':'cut',{slug:k==='pay'?'Recording deleted':'Live',right:k==='pay'?'deck':'mic',close:true,axis:745,push:.073,seconds:2.12,fx:k==='pay'?'spool':'shock'}))
+ ;(s.cases??=[]).push(e)
+ s.phase='vote';s.hold=null
+ return {cuts,target}
+}
+function settleCard(k){
+ let v=makeCase(k)
+ if(!v)return
+ let broadcast=voteScenes(v.target)
+ reel([...v.cuts,...broadcast],draw)
+}
+// Retain a single, high-stakes challenge for the final hearing.
+function recall(){
+ let list=(s.cases||[]).filter(c=>s.jury.includes(c.choice==='open'?c.w:c.choice==='pay'?c.rival:c.a))
+ let e=best(list,x=>(x.target===x.a?50:0)+(x.kind==='splice'?33:0)+(x.cover?21:0)+x.ep)
+ if(!e)return false
+ let i=e.choice==='open'?e.w:e.choice==='pay'?e.rival:e.a,other=house()[0]
+ let line=e.choice==='pay'?'You voted for me because '+nameOf(e.w)+' told you to. Why?':e.choice==='open'?'Why did you tell everyone I was blackmailing you?':e.cover?'I lied for you. Would you have done the same for me?':'Why did you deny our deal on TV?'
+ s.question={i,e,other,line};s.phase='question';return true
+}
+function caseStage(){
+ let {e,i,line}=s.question
+ showPanel(two(i,0,4,line,'angry','listen',{right:'mic',slug:'Jury • Episode '+e.ep,axis:692,push:.054}),'The vote for <span>'+nameOf(e.target)+'</span>',[
+  ['Show my ballot',"answerTo('raw')"],
+  ['Replay the blackmail',"answerTo('friend')"],
+  ['Take responsibility',"answerTo('own')"]
+ ])
+}
+function caseAnswer(action){
+ let {e,i}=s.question
+ let spared=e.target!==i,exposed=e.choice==='open'
+ let who=i,line
+ if(action==='friend'){
+  who=e.w
+  line=e.choice==='pay'?'I told Kit who to vote for. Kit did it.':exposed?'That’s twice you’ve embarrassed me on TV.':'I tried to blackmail you. You still lied.'
+  bump(e.w,0,-6,-14,'Replayed my demand at the final')
+  for(let j of s.jury.filter(j=>j!==e.w&&(j===e.rival||bond(j,e.rival)>12)))bump(j,0,4,13,'Heard who ordered the switch')
+ }else if(action==='raw'){
+  let backstab=s.records.some(v=>v.ep>=e.ep&&v.votes[0][1]===i)
+  let clean=spared&&!backstab
+  line=clean?'You never voted for me after that. Fair enough.':spared?'But you voted for me later.':'That’s my name. In your handwriting.'
+  bump(i,0,clean?14:-9,clean?21:-16,'Checked the ballots after the deal')
+ }else{
+  line=e.cover?'You still owe me a taxi ride.':'I wanted you to say that in the house.'
+  bump(i,0,10,14,'Admitted the deal at the final')
+  for(let j of s.jury.filter(j=>j!==i&&cast[j][6]>=7))bump(j,0,1,6,'Owned the deal')
+ }
+ log(nameOf(who)+' • '+line,'Jury')
+ s.phase='final';return {who,line}
+}
+
+;
+'use strict'
+const sessionKey='housecut.private.19.clear.v1'
+let opening=false
+const logo=()=>'<div class="bug">HOUSE<span>CUT</span></div>'
+function beginBroadcast(){
+ let copy=null
+ try{copy=JSON.parse(localStorage.getItem(sessionKey))}catch{}
+ if(copy?.phase&&copy.live?.length&&!['lost','won','runner'].includes(copy.phase)&&!copy.premiere){s=copy;feedback=null;tab=0;draw();return}
+ season(30491);opening=true
+ scene({room:0,cs:[L(0,'wave','',269,236,1.58,1),L(1,'say','glass',1025,238,1.48,-1)],bg:false})
+ over.innerHTML='<section class="start">'+logo()+'<p>You’re Kit, in purple. Survive seven nightly votes. The contestants voted out choose who wins $250,000.</p>'+btn('Start','startShow()')+'</section>'
+}
+function startShow(){opening=false;beginSeason(30491)}
+function saveCut(){
+ if(frozen())return
+ try{localStorage.setItem(sessionKey,JSON.stringify(s))}catch{}
+}
+function cameraList(){
+ let a=[]
+ for(let room=0;room<4;room++){
+  let feed=s.clock.filter(e=>e.room===room)
+  let hit=feed.find(e=>e.hot)||feed.find(e=>/made a pact|went for|turn on|walked away/.test(e.text))||feed[0]
+  if(hit)a.push(hit)
+ }
+ return a
+}
+function watchRoom(k=0){
+ let list=cameraList(),e=list[k]
+ if(!e)return
+ let {i,j,text,room}=e
+ let harsh=/went for|walked away/.test(text),sweet=/traded stories|shared|exes|together|beer|reunion/.test(text)
+ let hot=e.hot,raw=hot?'I would vote out '+nameOf(hot.victim)+'. Keep that quiet.':text.split('“')[1]?.split('”')[0]
+ if(!raw)raw=harsh?'Say that again when your friends get here.':sweet?'You’ll still have my number on Sunday, right?':'Keep a chair free for me.'
+ let o=two(i,j,room,raw,harsh?'angry':sweet?'clink':'whisper',harsh?'shock':sweet?'clink':'nod',{bg:false,slug:'Replay  /  '+rooms[room],push:.062,left:sweet?'glass':'',right:sweet?'glass':''})
+ scene(o)
+ let sources=list.map((f,n)=>btn(rooms[f.room],'watchRoom('+n+')',k===n?'sel':'')).join('')
+ let choice=hot&&s.stolen!==s.ep?['Save the recording',"liftMic("+k+")"]:['Look up '+nameOf(i),'notes('+i+')']
+ over.innerHTML=nav(room,o.slug)+'<div class="record">'+nameOf(i)+' & '+nameOf(j)+'</div>'+caption(o)+'<div class="shelf"><div class="navrow">'+sources+'</div>'+strip([['Talk to '+nameOf(i),'choose('+i+')'],choice,['Back to Kit','draw()']])+castbar(house(),'choose',i)+'</div>'
+}
+function bankClip(e){
+ if(!e?.hot||s.stolen===s.ep||s.phase!=='talk')return
+ let r=s.rumors[e.hot.id];s.stolen=s.ep;r.proof=true
+ if(!r.paths[0])tell(r,e.i,0)
+ let c={i:e.i,target:e.hot.victim,keep:false,k:'pickup',ep:s.ep,room:e.room,cut:false,listener:e.j}
+ s.takes.push(c)
+ s.edit+=3;s.heat+=5
+ log('Recorded '+nameOf(e.i)+'’s conversation with '+nameOf(e.j)+'.','Recordings')
+}
+function liftMic(k){
+ let e=cameraList()[k]
+ bankClip(e)
+ reel([two(e.i,e.j,e.room,'Is that little light meant to be on?','ask','shock',{slug:'Recording saved',seconds:1.55,bg:false,push:.24,axis:889})],draw)
+}
+function incident(){
+ const [i,head,line,a,b]=cut()
+ let {A,B,C,F}=s.castMark
+ let opening=[
+  null,
+  two(A,C,2,'I’d vote out '+nameOf(B)+' before I’d vote out Kit.','whisper','nod',{right:'mic'}),
+  two(B,0,3,'Can I sleep in your room? My roommate snores.','ask','listen',{third:A}),
+  two(A,0,3,'Vote out '+nameOf(B)+' with me tonight or we’re next.','whisper','listen',{right:{text:nameOf(B),d:-1}}),
+  two(F,0,4,'Who got me voted out?','angry','listen',{right:'mic'}),
+  two(A,0,2,'You get two guests. Please don’t invite '+nameOf(B)+'.','whisper','listen',{right:{text:'VIP',d:-1},third:C}),
+  two(B,A,4,'Kit, tell us. Did '+nameOf(A)+' set up the last vote?','angry','shock',{right:'mic',third:C}),
+  two(A,0,1,'If I win immunity, I’ll take you to the final. Will you do the same?','ask','listen')
+ ][s.ep]
+ let o={...opening,bg:false,slug:'After hours',axis:900,push:.045}
+ if(o.third!=null)o.cs.unshift(L(o.third,'shock','',628,215,.59,-1,true))
+ showPanel(o,head,[[a[0],'after(0)'],[b[0],'after(1)']])
+}
+function cutaway(choice){
+ let {A,B,C,F}=s.castMark,yes=choice===0
+ chooseCut(choice)
+ s.phase='edit'
+ s.on=s.takes.findIndex(c=>s.rumors[c.bait]?.firstLeak);if(s.on<0)s.on=0
+ s.splice=false
+ let reaction=[
+  null,
+  yes?two(A,0,2,'I thought that mic was off. Thank you.','say','nod'):two(B,A,2,'So I’m the easy vote?','angry','shock'),
+  two(yes?B:A,0,3,yes?'Great. Another sleepless night.':'I thought you were saving that bed for me.','cut','listen'),
+  yes?two(A,0,3,'Good. We’re both voting for '+nameOf(B)+'.','deal','deal'):two(A,0,3,'Fine, I’ll ask someone else.','cut','listen'),
+  two(F,0,4,yes?'At least you said it.':'I’ll ask '+nameOf(B)+' when they get here.','say','listen'),
+  yes?two(C,A,2,'I was dressed an hour ago.','clink','clink',{right:'glass',left:'glass'}):two(B,0,3,'They can have the minibar. I’ve got your back.','say','listen'),
+  two(yes?A:B,C,4,yes?'Thank you for believing me.':'Kit saw it too.','say','nod'),
+  yes?two(A,0,1,'See you at the end.','deal','deal'):two(A,0,1,'Right. Enjoy the spotlight.','cut','listen')
+ ][s.ep]
+ reel([{...reaction,seconds:1.82,bg:false,slug:'After hours'}],draw)
+}
+function appeal(){
+ let target=s.nominee
+ campaign(target);if(!s.whip)return
+ let speaker=s.whip.voters[0],arr=[two(0,target,4,'If you want the prize, send '+nameOf(target)+' home tonight.','angry','shock',{right:'mic',slug:'Live appeal',seconds:1.9})]
+ if(speaker)arr.push(two(speaker,target,4,'I’m with Kit.','say','cut',{right:'mic',slug:'On air',seconds:1.18}))
+ else arr.push(two(target,0,4,'That went well.','say','cut',{slug:'On air',seconds:1.25}))
+ reel(arr,draw)
+}
+function publicFloor(k){
+ let f=s.floor,arr=[]
+ if(f.round===0){
+  openFloor(k)
+  if(f.line)arr.push(two(0,f.target,4,f.line,f.style==='own'?'say':'angry','shock',{right:'mic',slug:'Hot seat',seconds:2.33}))
+ }else if(f.round===1){
+  finishFloor(k)
+  if(f.gotcha)arr.push(two(f.target,0,4,'Let’s see the footage.','angry','shock',{right:'mic',slug:'Replay',seconds:1.38}))
+ }else leaveFloor()
+ if(s.phase==='vote')threadPlay()
+ if(arr.length)reel(arr,draw)
+ else draw()
+}
+
+;
+'use strict'
+function beginSeason(seed){
+ season(seed)
+ s.rooms.forEach((g,k)=>{if(g.includes(1)){[s.rooms[k],s.rooms[0]]=[s.rooms[0],s.rooms[k]]}})
+ s.rooms.forEach((g,k)=>g.forEach(i=>s.brain[i].room=k))
+ s.line='Kit, let’s get to the final together. I won’t vote for you if you won’t vote for me. Deal?'
+ s.place=0;s.focus=1;s.premiere=true;s.events=[];s.finale={}
+ tab=0;feedback=null;draw()
+}
+const ageOf=i=>cast[i][1]
+function tapeOptions(){return s.rumors.filter(r=>available(r)&&r.paths[0])}
+const directTalk=(i,k)=>['tail','pass','forge','leak'].includes(k)?'whisper':k==='deal'&&s.cover.includes(i)||k==='group'&&allies(i,0)?'deal':k==='play'?'clink':link(i,0).memory[0]?.[3]<0?'angry':k==='listen'?'say':'ask'
+function choose(i){
+ if(s.phase!=='talk')return
+ s.premiere=false;feedback=null;selected(i);s.place=s.brain[i].room;tab=0;draw()
+}
+function perform(k){
+ if(disabled(k))return
+ let i=s.focus,j=s.target,room=s.brain[i].room,w=earshot(i,room)
+ s.place=room;s.popcorn=null;tab=0
+ if(k==='bait')plantName(i,j)
+ else act(k==='promise'?'deal':k)
+ recordTalk(k,i,j,room);s.premiere=false
+ let type=k==='promise'&&s.vows.includes(i)?'deal':k==='bait'?'whisper':directTalk(i,k)
+ feedback=two(i,0,room,s.line,type,type==='deal'?'deal':type==='angry'?'shock':type==='clink'?'clink':'nod',{push:.04,left:type==='clink'?'glass':'',right:type==='clink'?'glass':''})
+ let shotList=[]
+ if(k==='promise'&&type==='deal'){
+  let clip=s.takes.at(-1)
+  clip.ear=w
+  listenIn(feedback,w)
+  shotList.push({...feedback,seconds:2.11})
+  if(w)shotList.push(tapeClose(w,room))
+ }else if(s.phase!=='talk')shotList.push({...feedback,seconds:2.33})
+ let spark=s.clock.find(e=>/made a pact|turn on|walked away|went for/.test(e.text))
+ if(s.popcorn){
+  let a=s.popcorn
+  shotList.push(two(a.speaker,a.to,a.room,'Kit said, “I want '+nameOf(a.victim)+' out.”','whisper','shock',{slug:'Gossip',seconds:2.24,push:.087}))
+ }else if(spark){
+  let harsh=/walked away|went for/.test(spark.text)
+  let line=spark.text.split('“')[1]?.split('”')[0]||(harsh?'There’s the door.':'I’ll vote with you tonight.')
+  shotList.push(two(spark.i,spark.j,spark.room,line,harsh?'angry':'whisper',harsh?'shock':'nod',{slug:'Meanwhile',seconds:2.19,push:.083}))
+ }
+ if(s.phase!=='talk')feedback=null
+ if(shotList.length)reel(shotList,draw)
+ else draw()
+}
+function after(i){cutaway(i)}
+function compete(i){
+ challenge(i)
+ let win=s.safe,j=win===0?house()[0]:0
+ reel([two(win,j,1,'', 'wave','shock',{seconds:1.04,push:.12,slug:'Immunity • '+nameOf(win)})],draw)
+}
+function faceOff(k){publicFloor(k)}
+function tomorrow(){advance();feedback=null;tab=0;s.place=s.brain[s.focus].room;draw()}
+function juryVote(k){verdict(k)}
+
+;
+const colors=['#cdb7ff','#f4be56','#6fd7b8','#ff9fb2','#a5baf8','#ef9974','#e2c9fa','#d9e86f','#74d0e7']
+function portrait(i,full=false,rig=false){
+ let skin=['#ba7557','#92462f','#be724e','#f3ad86','#c17a51','#df9366','#f3b797','#95533d','#bd795a'][i],
+ dark=['#6c322f','#512536','#79332d','#bb5752','#763e39','#9e4934','#ba6254','#562434','#80372e'][i],
+ hair=['#262232','#21172d','#291d27','#d1274b','#201826','#fab33a','#98312f','#272131','#e5dbce'][i],
+ top=['#493187','#f24938','#224451','#372754','#37307c','#8a2335','#f8eadd','#157467','#15293e'][i], bg=colors[i],ink='#211927',
+ cameo=['','M0 0','','','','','','',''][i]
+ let afro=[[80,113,48],[72,70,44],[112,45,43],[158,38,47],[197,52,48],[231,87,37],[239,132,42],[229,176,35],[75,170,41]]
+ const back=[
+ 'M80 184 Q35 130 82 64T215 51Q267 99 222 182Z',
+ '', '',
+ 'M49 218 Q42 90 81 53T205 41Q269 65 252 223Z',
+ 'M62 248 L67 99 Q68 16 153 18 Q241 19 237 106 L250 243Z',
+ '',
+ 'M77 202 Q37 142 73 79 Q96 27 144 25 Q245 10 238 150 L220 220Z',
+ '',
+ 'M73 144 Q36 111 82 61 Q75 20 149 18 Q225 14 238 81 L217 167Z'
+ ][i]
+ let bangs=[
+ 'M73 128 Q58 23 146 28 Q239 15 226 119 L210 81 Q138 92 116 62 Q104 105 73 128',
+ 'M79 119 Q84 63 130 76 L152 66 Q202 81 215 111 Q251 36 148 34T79 119',
+ 'M76 128 Q53 46 92 42 Q110 1 199 33 Q236 41 221 123 L210 115 L199 78 Q132 92 96 73 L86 122Z',
+ 'M62 121 Q57 27 153 22 Q240 15 236 126 L213 106 L201 74 L200 103 L112 96 L103 70 L97 98Z',
+ 'M72 138 Q48 41 130 27 Q220 3 231 102 L216 120 Q216 82 184 57 Q165 93 86 104 L82 139Z',
+ 'M77 122 L59 64 L81 70 L73 29 L102 45 L132 8 L145 30 L186 10 L189 28 L224 31 L235 60 L218 118 L209 77 L144 83 L99 69 L86 123Z',
+ 'M68 142 Q58 39 138 33 Q217 8 232 115 Q190 119 144 65 Q127 104 78 132Z',
+ 'M78 122 Q46 32 132 28 Q234 15 220 124 L205 86 L195 67 L100 69 L88 119Z',
+ 'M77 119 Q37 84 78 50 Q93 15 168 19 Q244 15 232 104 L214 129 Q210 90 193 68 Q139 102 81 96Z'
+ ][i]
+ let beard=[2,5,7].includes(i), round=i===6||i===1, jaw=beard?205:218
+ let eye=(x,d)=>`<g transform="translate(${x} 131) scale(${d} 1)">
+ <path class="brow" d="M-21 -18 Q-10 ${i===4?-30:-23} 16 ${[2,4,8].includes(i)?-12:-19} L16 -14 Q-11 -18 -21 -13Z" fill="${ink}"/>
+ <g class="eye"><path d="M-17 1 Q-6 -10 13 0 Q0 11 -17 1" fill="#fff4e3"/>
+ <ellipse class="iris" cx="${d*-3}" cy="0" rx="5.6" ry="6.8" fill="${ink}"/>
+ <circle class="glint" cx="-1" cy="-2" r="1.5" fill="white"/>
+ <path d="M-23 -5 L-15 -3 Q-5 -10 15 0 Q0 -5 -16 3Z" fill="${ink}"/>
+ </g></g>`
+ return (rig?'':`<svg viewBox="${full?'0 0 300 340':'14 0 272 272'}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`)+`
+ ${!full?'<rect width="300" height="340" fill="'+bg+'"/>':''}
+ <g fill="${hair}">${i===1?afro.map(([x,y,r])=>`<circle cx="${x}" cy="${y+12}" r="${r}"/>`).join(''):''}
+ ${i===6?'<circle cx="158" cy="48" r="46"/><ellipse cx="153" cy="62" rx="58" ry="14" fill="#f3c33d"/>':''}<path d="${back}"/></g>
+ ${rig?'':` <path d="M115 182 L110 234 L45 261 L2 345 H298 L262 263 L190 236 L185 180Z" fill="${skin}"/>
+ <path d="M115 184 L185 177 L187 222 L112 247Z" fill="${dark}"/>
+ <path d="M-10 350 Q0 276 39 260 L105 229 Q153 ${beard?279:307} 195 230 L265 260 Q300 272 310 350Z" fill="${top}"/>
+ ${[2,4,8].includes(i)?'<path d="M50 255 L107 222 L153 299 L193 223 L253 257 L206 279 L217 292 L159 344 L145 344 L78 289 L95 272Z" fill="#ffffff" opacity=".34"/>':''}
+ ${[1,3,7].includes(i)?'<path d="M104 233 Q148 319 196 233" stroke="#ffd466" stroke-width="5" fill="none"/><circle cx="150" cy="278" r="10" fill="#ffc545"/>':''}`}
+ <g class="skull" transform="rotate(${[-3,-5,2,4,-3,4,5,-4,3][i]} 150 140)">
+ <ellipse cx="84" cy="151" rx="16" ry="23" fill="${skin}"/><ellipse cx="216" cy="151" rx="16" ry="23" fill="${dark}"/>
+ <path d="M81 122 Q73 46 149 44 Q229 43 219 123 L211 176 Q208 ${jaw} 160 223 L140 223 Q90 ${jaw} 88 174Z" fill="${skin}"/>
+ <path d="M184 60 L216 87 L219 127 L211 175 Q210 203 161 223 L142 223 Q190 205 194 176 L203 115Z" fill="${dark}" opacity=".52"/>
+ <path d="M99 153 L135 161 L111 169Z M171 161 L201 150 L191 169Z" fill="${dark}" opacity=".4"/>
+ <path d="${bangs}" fill="${hair}"/>
+ ${beard?'<path d="M86 147 L108 176 L132 169 L170 169 L192 176 L215 146 L210 192 L176 225 L137 229 L92 197Z" fill="'+hair+'" opacity=".9"/><ellipse cx="150" cy="187" rx="26" ry="13" fill="'+skin+'"/>':''}
+ <g class="features">${eye(119,1)}${eye(181,-1)}
+ <path d="M150 130 L139 160 L150 166 L161 160 L151 159Z" fill="${dark}"/>
+ <g class="lips"><path d="M127 182 Q143 178 151 181 Q159 176 174 ${i===4?184:179} Q153 ${round||i===7?209:198} 127 182" fill="${beard?ink:'#962944'}"/>
+ <path d="M131 183 Q150 186 171 181 Q151 ${round||i===7?198:189} 131 183" fill="#fff2dd"/></g></g>
+ ${[4,6,8].includes(i)?'<g fill="none" stroke="'+ink+'" stroke-width="4"><rect x="94" y="115" width="49" height="34" rx="15"/><rect x="157" y="115" width="49" height="34" rx="15"/><path d="M143 127 H157 M94 125 L81 117 M206 125 L221 117"/></g>':''}
+ ${[1,3,6,7].includes(i)?'<g fill="none" stroke="#ffdb67" stroke-width="5"><ellipse cx="78" cy="182" rx="11" ry="19"/><ellipse cx="222" cy="182" rx="11" ry="19"/></g>':''}
+ </g>${rig?'':'</svg>'}`
+}
+
+;
+'use strict'
+// A continuous broadcast set. The sky, lit rooms and pool change through the episode.
+function palm(x,y,z,lean,col){
+ let leaves=''
+ for(let i=0;i<11;i++){
+ let a=(i-5)*26
+ leaves+='<g transform="rotate('+a+')"><path d="M0 0Q-16 -84 32 -138Q24 -123 16 -106L19 -88L11 -97L8 -78L13 -61L4 -72L3 -55L9 -36L1 -43Z"/><path d="M0 0Q-43 -72 -17 -119L-17 -93L-8 -101L-15 -82L-7 -61L-3 -73L-5 -43Z"/></g>'
+ }
+ return '<g fill="'+col+'" transform="translate('+x+' '+y+') scale('+z+') rotate('+lean+')"><path d="M-19 0 Q-16 -155 2 -298 Q-2 -146 14 0Z"/><g transform="translate(0 -295)"><g class="fronds">'+leaves+'</g></g></g>'
+}
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+function poolSet(){
+ let night=!['talk'].includes(s.phase)||s.steps===1,mid=!night&&s.steps===2
+ let sky=night?['#201844','#613477','#fe6886']:mid?['#774491','#fd706c','#ffbe71']:['#cb598a','#ff8269','#ffcf80']
+ return `<svg class="resort" viewBox="0 0 1100 660" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1">${sky.map((c,i)=>'<stop offset="'+i/2+'" stop-color="'+c+'"/>').join('')}</linearGradient>
+ <linearGradient id="pool" x2=".15" y2="1"><stop stop-color="${night?'#233572':'#007890'}"/><stop offset=".48" stop-color="${night?'#137aba':'#11c8c0'}"/><stop offset="1" stop-color="#98f6da"/></linearGradient>
+ <linearGradient id="bar"><stop stop-color="#602552"/><stop offset=".5" stop-color="#e34d71"/><stop offset="1" stop-color="#f89573"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffe89c" stop-opacity=".85"/><stop offset="1" stop-color="#ffab61" stop-opacity="0"/></radialGradient>
+ <pattern width="36" height="22" id="tiles" patternUnits="userSpaceOnUse"><path d="M36 0H0V22" fill="none" stroke="#fff" opacity=".34" stroke-width="2"/></pattern>
+ </defs>
+ <rect width="1100" height="355" fill="url(#sky)"/>
+ ${night?many(54,i=>'<circle cx="'+i*167%1100+'" cy="'+i*29%176+'" r="'+(i%2+1)+'" fill="#ffffcd"/>'):''}
+ <circle cx="477" cy="176" r="205" fill="url(#glow)"/>
+ <circle cx="477" cy="${night?118:mid?218:178}" r="${night?43:76}" fill="#fff6bb"/>
+ <g class="haze" fill="#fff4cc" opacity=".38"><path d="M0 97L260 84L408 98ZM389 135L516 122L689 134ZM235 191L414 179L565 190Z"/></g>
+ <path fill="#9c4374" d="M0 169L140 123L257 197L317 192L430 254L551 231L662 210L820 229V289H0Z"/>
+ <path fill="#633160" d="M0 208L206 198L307 247L485 265L600 238L684 259V281H0Z"/>
+ <rect y="270" width="1100" height="115" fill="#49669a"/>
+ <path d="M416 270h99l-66 6 84 3-112 6 99 5-72 7h-88l92-13-41-6 69-2z" fill="#ffd999"/>
+ ${palm(224,370,.96,12,'#722753')}${palm(348,348,.72,14,'#5e2854')}
+ <path fill="#ffd1a4" d="M630 75L894 24L1160 58V170L644 200Z"/>
+ <path fill="#f58980" d="M894 24L1160 58V178L894 195Z"/>
+ <path fill="#482552" d="M661 88L887 52V173L661 182Z"/>
+ <path fill="url(#bar)" d="M690 90L896 60V177H689Z"/>
+ ${many(9,i=>'<path stroke="#482552" stroke-width="6" d="M'+(685+i*26)+' '+(89-i*4)+'v105"/>')}
+ <path fill="#613160" d="M965 60H1110V154H965Z"/>
+ <path d="M596 147L921 118L1144 141V193H596Z" fill="#9bd1db" opacity=".55"/>
+ <path d="M596 147L921 118L1144 141M596 147V184M760 133V180M921 118V180M1054 132V183" stroke="#fffadd" fill="none" stroke-width="4"/>
+ <path d="M578 180L935 155L1110 170V199L935 182L578 208Z" fill="#fff0ca"/>
+ <path d="M578 208L935 182L1110 199V354H579Z" fill="#46224b"/>
+ <path d="M646 224L915 207V345H643Z" fill="url(#bar)"/>
+ ${many(10,i=>'<rect x="'+(932+i*17)+'" y="207" width="6" height="144" fill="#bb4a62"/>')}
+ <g stroke="#321e46" stroke-width="4">${many(3,i=>'<path d="M'+(677+i*70)+' 206v44"/><path d="M'+(654+i*70)+' 249q23-47 46 0" fill="#ffb24c"/>')}</g>
+ <path d="M628 302H940V353H628Z" fill="#ffa480"/><path d="M622 300H944" stroke="#ffe8be" stroke-width="9"/>
+ ${many(16,i=>'<rect x="'+(646+i*15)+'" y="'+(266+i%3*7)+'" width="10" height="29" rx="3" fill="'+['#2b4257','#ffcf63','#bc536a'][i%3]+'"/>')}
+ <path d="M603 200H634V350H603ZM898 188H926V354H898Z" fill="#ffdbad"/>
+ <g transform="translate(793 97) rotate(-8)"><path d="M-6 28L-33 0C-50 -23 -15 -40 0 -18C20 -42 49 -20 31 1L4 29" stroke="#fa4882" stroke-width="16" fill="none"/><path d="M-6 28L-33 0C-50 -23 -15 -40 0 -18C20 -42 49 -20 31 1L4 29" stroke="#fff7cd" stroke-width="5" fill="none"/></g>
+ ${palm(1048,354,1.05,-10,'#30214d')}${palm(1102,348,.73,12,'#51315e')}
+ <path d="M0 321H594V359H0Z" fill="#a5c4db" opacity=".46"/><path d="M0 321H594" stroke="#fff9cb" stroke-width="4"/>
+ <rect y="349" width="1100" height="311" fill="#ee9c83"/>
+ <path d="M0 375H981L1178 558H0Z" fill="#ffdfae"/>
+ <path d="M0 389H965L1111 538H0Z" fill="url(#pool)"/>
+ <path d="M0 389H965L1111 538H0Z" fill="url(#tiles)" opacity=".55"/>
+ <g class="ripples">${many(108,i=>'<rect x="'+(i*73%980)+'" y="'+(i*37%138+396)+'" width="'+(12+i*29%63)+'" height="'+(1+i%4)+'" rx="2" fill="'+(i%4?'#b8ffec':'#0e80aa')+'" opacity=".62"/>')}</g>
+ <g class="float"><ellipse cx="534" cy="470" rx="65" ry="20" stroke="#ad396b" stroke-width="22" fill="none"/><ellipse cx="534" cy="461" rx="65" ry="20" stroke="#ff7091" stroke-width="22" fill="none"/><path d="M484 454q15-9 48-10" stroke="#ffdbcb" stroke-width="6" fill="none"/></g>
+ <path d="M993 492V436q0-24 18-21t22 14l29 29M1046 492V436q0-24 18-21t22 14l29 29" fill="none" stroke="#ffe9d0" stroke-width="8"/>
+ <path d="M0 561H1100V660H0Z" fill="#bf6173"/>${many(14,i=>'<path stroke="#8f4161" stroke-width="3" d="M'+i*90+' 562l-68 100"/>')}
+ ${palm(-50,547,1.62,19,'#22203e')}
+ <path d="M0 41Q300 200 634 56" fill="none" stroke="#3d2149" stroke-width="3"/>
+ ${many(11,i=>{let t=i/11;return '<circle cx="'+(634*t)+'" cy="'+(46+318*t-303*t*t)+'" r="6" fill="#fff4a8"/>'})}
+ </svg>`
+}
+
+;
+'use strict'
+function fixedPool(){
+ return poolSet().replace('<svg ','<svg x="-10" width="1300" height="740" y="-75" ')
+}
+function lamps(){
+ return many(15,i=>'<g transform="translate('+(i*91)+' '+(72+68*Math.sin(i*.22))+')"><circle r="25" fill="#ffb55324"/><circle r="7" fill="#ffe38b"/></g>')+strokeD('M0 72 Q640 207 1280 72','#452348',3)
+}
+function rooftops(){
+ return '<rect width="1280" height="430" fill="url(#violet)"/><circle cx="850" cy="228" r="95" fill="#ffdda2"/>'+many(32,i=>{
+ let h=46+i*31%126,x=i*42
+ return '<g transform="translate('+x+' '+(405-h)+')"><rect width="47" height="'+h+'" fill="'+(i%2?'#362648':'#29223e')+'"/>'+many(6,j=>'<path d="M'+(6+14*(j%3))+' '+(7+Math.floor(j/3)*14)+'v8" stroke="'+((j+i)%3?'#74415e':'#ffe99f')+'" stroke-width="5"/>')+'</g>'
+ })+path('M0 367H1280V720H0Z','#3c2342')+strokeD('M0 349H1280','#ebb3b6',8)
+}
+function bottles(){
+ return many(19,i=>'<g transform="translate('+(365+i*32)+' '+(298-i*13%25)+')">'+path('M-3 -38H3V-19L10 -11V27H-10V-11L-3 -19Z',['#ce405d','#46bbbb','#db9358','#5c4466'][i%4])+path('M-5 -2H6V14H-5Z','#ffe8d6')+'</g>')
+}
+function setPiece(room){
+ if(room===0)return fixedPool()
+ if(room===1)return '<rect width="1280" height="720" fill="url(#gold)"/><circle cx="710" cy="195" r="90" fill="#fff3ca"/>'+path('M0 271L225 146L340 241L397 219L538 275L870 279L1090 186L1280 228V404H0Z','#9b516b')+path('M0 269H1280V720H0Z','#21628c')+many(74,i=>strokeD('M'+(i*97%1250)+' '+(278+i*71%232)+'h'+(20+i*11%93),i%4?'#70c8d6':'#f8debf',i%3+1,'opacity=".71"'))+
+ path('M0 473L1280 439V720H0Z','#d58d79')+many(20,i=>strokeD('M'+i*69+' 458l-160 270','#7b3b58',4))+many(7,i=>strokeD('M'+(60+198*i)+' 361v107','#573745',23))+strokeD('M-10 384Q148 424 254 384T640 384T1080 384T1400 384','#ffe5bd',8)+
+ path('M588 262H734L707 280H611ZM664 99L663 257H574Z','#fff1d2')+path('M671 145L729 255H672Z','#fe5e42')+palm(110,466,1.58,18,'#40213f')
+ if(room===2)return rooftops()+path('M313 0H984L947 74H330Z','#34132d')+strokeD('M376 0V360H892V0','#f26f7a',22)+path('M396 113H875V311H396Z','#351939')+many(15,i=>strokeD('M'+(412+i*32)+' 120V288','#632b55',7))+strokeD('M386 119H893','#ff834e',7)+
+ '<g transform="translate(630 201) rotate(-8)">'+strokeD('M-52 -31H53L0 19L-52 -31M0 19V57M-23 57H23M23 -14L61 -66','#ff609c',8)+'<circle cx="49" cy="-49" r="10" fill="#eaff66"/></g>'+bottles()+path('M281 296H998V430H281Z','#983552')+many(20,i=>strokeD('M'+(313+i*34)+' 314v108','#703352',14))+strokeD('M269 306H1012','#ffc586',18)+lamps()
+ if(room===3)return '<rect width="1280" height="720" fill="#623763"/>'+path('M0 0H815V720H0Z','#af466b')+many(24,i=>strokeD('M'+(i*58)+' 0V522','#3d214d',6))+
+ '<rect x="422" y="46" width="425" height="312" rx="150" fill="url(#violet)" stroke="#ffb598" stroke-width="16"/><circle cx="659" cy="164" r="45" fill="#ffe5c0"/>'+palm(731,353,.62,-24,'#452447')+path('M424 207L455 78L484 64L468 298L548 378H409ZM852 290L864 41L763 19L785 251L741 380Z','#f98f8b')+path('M113 420Q66 245 178 262H1150Q1218 245 1184 418V544H113Z','#461f4d')+'<rect x="99" y="378" width="1091" height="211" rx="62" fill="#e2958d"/>'+many(4,i=>'<rect x="'+(229+i*212)+'" y="315" width="201" height="99" rx="25" fill="#ffe2c0" transform="rotate('+(i%2?-6:4)+' '+(221+i*212)+' 345)"/>')+lamps()
+ let stage=room===5
+ return '<rect width="1280" height="720" fill="#170e30"/>'+many(9,i=>'<path class="beam" d="M'+(i*167)+' 0l-245 540h241Z" fill="'+(i%2?'#a53eae':'#2b92f4')+'" opacity=".22"/>')+
+ many(16,i=>'<path d="M'+(i*86)+' 0v351" stroke="#483456" stroke-width="33"/>')+
+ '<ellipse cx="640" cy="557" rx="870" ry="233" fill="#302046" stroke="#eb4780" stroke-width="11"/><ellipse cx="640" cy="493" rx="488" ry="116" fill="#110e28" stroke="#ffd097" stroke-width="5"/>'+
+ many(26,i=>'<circle cx="'+(i*52)+'" cy="346" r="7" fill="#faeeaf"/>')+
+ (stage?'<rect x="508" y="22" width="264" height="396" fill="#ffd7a3"/><g id="doors"><rect x="510" y="22" width="128" height="396" fill="#8e214f"/><rect x="642" y="22" width="128" height="396" fill="#8e214f"/></g>':'<rect x="426" y="74" width="428" height="242" rx="4" fill="url(#violet)" stroke="#ff738a" stroke-width="7"/>')+
+ many(5,i=>strokeD('M'+(391-i*57)+' 20v324M'+(889+i*57)+' 20v324',i%2?'#ff5582':'#4aa3d8',7))+
+ wallMark(stage)
+}
+function audienceArt(){
+ return '<g transform="translate(0 632)">'+many(21,j=>{
+  let x=j*65,y=7+j*53%47
+  return '<g transform="translate('+x+' '+y+')"><g class="fans" style="animation-delay:-'+j*.239+'s">'+
+   path('M-51 93Q-49 14 -14 14L-20 -6Q-26 -45 0 -41Q28 -40 21 -9L15 12Q58 22 56 93Z',j%3?'#1e1636':'#2e1d4b')+
+   (j%3===0?strokeD('M0 50L-42 -19L-33 -77M3 52L51 -37L33 -80','#1e1636',15):'')+
+   (j%3===0?path('M-39 -67l-10 -25l10 -4l13 17l-2 14ZM34 -68l-6 -22l10 -7l8 24Z','#1e1636'):'')+'</g></g>'
+ })+'</g>'
+}
+function luggage(){
+ return '<g class="suitcase" transform="translate(-116 376) rotate(-17)">'+strokeD('M56 178V70H114V182','#f8dec8',9)+
+ '<rect x="2" y="146" width="172" height="172" rx="19" fill="#331b40"/><rect x="8" y="144" width="148" height="162" rx="17" fill="#ffb238"/>'+
+ many(6,i=>strokeD('M'+(21+23*i)+' 161v121','#d37b2d',6))+
+ '<path d="M66 141H79V306H66Z" fill="#291b47"/><path d="M78 157l47 13l-6 28l-45 -15Z" fill="#f7ebd8"/><circle cx="27" cy="320" r="13" fill="#231634"/><circle cx="135" cy="320" r="13" fill="#231634"/></g>'
+}
+function wallMark(stage){
+ if(stage)return '<g fill="#ffeeae">'+many(21,i=>'<circle cx="'+(506+i*13)+'" cy="30" r="4"/>')+'</g>'
+ return '<g transform="translate(640 185)">'+many(6,k=>strokeD('M-156 -72L-82 0L-156 72M156 -72L82 0L156 72',k%2?'#fd577d':'#ffa666',5,'transform="scale('+(1.16-k*.12)+')"'))+
+ path('M-40 -41L45 -33L38 37L-48 26Z','#fff2c6')+path('M-31 -26L37 -20L35 -11L-32 -18Z','#e84269')+strokeD('M-22 8L-11 20L19 -3','#442249',8)+'</g>'
+}
+const gradients='<defs><linearGradient id="violet" x2="0" y2="1"><stop stop-color="#22134a"/><stop offset=".54" stop-color="#b83d82"/><stop offset="1" stop-color="#ff8b67"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#9061ab"/><stop offset=".78" stop-color="#ff996d"/><stop offset="1" stop-color="#ffdb85"/></linearGradient><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#180e28" stop-opacity=".85"/><stop offset="1" stop-color="#180e28" stop-opacity="0"/></linearGradient></defs>'
+
+;
+'use strict'
+const tones=['#ba7557','#92462f','#be724e','#f3ad86','#c17a51','#df9366','#f3b797','#95533d','#bd795a']
+const shades=['#6c322f','#512536','#79332d','#bb5752','#763e39','#9e4934','#ba6254','#562434','#80372e']
+const wardrobe=['#51389f','#ff453d','#1b4959','#402566','#34367d','#a3253f','#fff2dd','#008876','#15293e']
+const trims=['#d8b8ff','#feaa39','#7fcaaa','#f883ad','#9faae6','#fa805e','#659272','#f5e482','#b7c8db']
+function path(d,fill,attr=''){return '<path d="'+d+'" fill="'+fill+'" '+attr+'/>'}
+function strokeD(d,color,w,attr=''){return path(d,'none','stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+attr)}
+const at=(x,y)=>'translate('+x+' '+y+')'
+const move=(el,str)=>el.setAttribute('transform',str)
+function attire(i){
+ let skin=tones[i],shirt=wardrobe[i],hem=trims[i],dark=shades[i]
+ let jacket=path('M62 258L111 230Q150 260 189 230L240 256Q254 269 247 313L223 385L231 449Q145 471 74 441L82 370L54 298Q49 268 62 258Z',shirt)
+ let lapel=path('M92 235L112 221L145 299L192 223L218 241L189 275L206 282L145 339L97 278L111 270Z',hem)
+ let necklace=strokeD('M103 230Q144 299 195 232','#ffdc78',4)+'<circle cx="147" cy="265" r="9" fill="#ffc94e"/>'
+ let shirtArt=[
+  path('M76 248L110 227L130 268L109 279ZM180 268L189 226L227 244L211 283Z',hem)+strokeD('M157 267V443M217 318H177',hem,4)+path('M171 315H216L209 349L171 346Z','#291649')+many(3,k=>'<circle cx="157" cy="'+(299+k*47)+'" r="4" fill="#ffe393"/>'),
+  path('M84 240L111 231Q153 307 187 228L211 243Q184 329 90 348L71 308Z','#cb2637')+necklace+path('M190 288L214 291L200 307L191 321L182 307Z','#ffd275')+strokeD('M78 371Q146 350 218 283','#ff8270',6),
+  lapel+path('M138 314L156 312L154 451H139Z','#102535')+many(4,j=>'<circle cx="147" cy="'+(332+j*32)+'" r="4" fill="#ffd28a"/>'),
+  necklace+many(13,j=>'<path transform="translate('+(98+j*71%118)+' '+(296+j*67%121)+')" d="M0 -9L3 -2L9 0L2 2L0 9L-2 2L-9 0L-3 -2Z" fill="'+(j%2?'#f273aa':'#ffa563')+'"/>'),
+  lapel+path('M155 259L174 240L149 321L133 242Z','#ffeddb')+strokeD('M153 332V432','#191a42',4),
+  path('M65 269L104 232L115 284L76 340ZM211 239L230 248L199 306L188 294Z',hem)+path('M118 317L151 274L186 317L151 346Z','#6f1d3c'),
+  strokeD('M99 236Q161 318 202 238',hem,5)+many(6,j=>'<g transform="translate('+(106+j*17)+' '+(289+j*53%88)+')"><circle r="9" fill="#e76a65"/><circle r="4" fill="#ffcc5e"/></g>'),
+  necklace+path('M67 304L233 265L225 287L73 326Z',hem)+path('M76 344L224 300L223 314L83 357Z','#025854'),
+  lapel+path('M156 308L188 235L116 235Z','#f0ece9')+strokeD('M191 332L222 326',hem,5)
+ ][i]
+ let mic='<g transform="translate(129 267) rotate(-17)"><rect x="-6" y="-8" width="12" height="19" rx="4" fill="#20192c"/><circle cy="-9" r="6" fill="#32273e"/><path d="M-3 -11H3" stroke="#fff4e8" stroke-width="2"/></g>'
+ return path('M115 183L108 230L77 254L136 318L223 247L189 228L185 188Z',skin)+path('M116 191L187 177L189 222L111 251Z',dark)+jacket+path('M53 287L79 274L118 353L90 370L113 448L76 442Z','#170c383d')+shirtArt+mic
+}
+function limb(i,d,prop,replay=false){
+ let col=tones[i],fabric=wardrobe[i],cuff=trims[i]
+ let glass='<g transform="rotate(-6)"><path d="M-21 -69H20L14 17H-13Z" fill="#fee7e4" opacity=".8"/><path d="M-16 -46H16L11 12H-10Z" fill="#fc7357"/><path d="M0 -36L12 -94" stroke="#fff9cd" stroke-width="4"/><circle cx="-16" cy="-64" r="14" fill="#d2ed67"/><circle cx="-16" cy="-64" r="10" fill="#84ae59"/></g>'
+ let mic='<g transform="scale(-1 1)"><rect x="-8" y="-65" width="16" height="94" rx="3" fill="#1e1932"/><ellipse cy="-65" rx="16" ry="20" fill="#2c2844"/><rect x="-18" y="-48" width="36" height="25" fill="#efff57"/><path d="M-12 -43V-29M-3 -43V-29M-12 -36H-3M12 -43H4V-29H12" fill="none" stroke="#301f38" stroke-width="4"/></g>'
+ let note=prop&&prop.text?'<g transform="scale('+prop.d+' 1)"><path d="M-61 -92H61V-16H-61Z" fill="#151329"/><rect x="-58" y="-96" width="116" height="76" rx="3" fill="#fff5db"/><path d="M-51 -86H51" stroke="#f5475e" stroke-width="6"/><text y="-44" text-anchor="middle" fill="#191128" font-size="31" font-family="Georgia" font-style="italic" font-weight="bold">'+prop.text+'</text></g>':''
+ let deck='<g transform="scale('+d+' 1)"><path d="M-50 13V-126L-43 -134H41L51 -125V11L39 26H-41Z" fill="#100b24"/><path d="M-49 -125H44V15H-49Z" fill="#746783"/><path d="M-45 -120H40V13H-45Z" fill="#302439"/><rect x="-38" y="-89" width="72" height="52" rx="4" fill="#fff1cd"/><rect x="-34" y="-82" width="64" height="5" fill="#ff164d"/><rect x="-31" y="-68" width="58" height="21" rx="7" fill="#291630"/><path d="M-37 -115H4M-37 -109H4M-37 -103H4M-37 -97H4" stroke="#18142b" stroke-width="3"/><circle cx="23" cy="-107" r="13" fill="#75003d"/><circle class="redlight" cx="23" cy="-107" r="8" fill="#ff3652"/><rect x="-39" y="-139" width="16" height="8" rx="2" fill="#ff284c"/><path d="M-36 -30H33M-36 -23H33" stroke="#ae96a2" stroke-width="3"/>'+[-18,14].map(x=>'<g transform="translate('+x+' -58)"><g class="spindle"><circle r="8" fill="#f3dbb2"/><path d="M-7 0H7M0 -7V7" stroke="#301f38" stroke-width="3"/></g></g>').join('')+'</g>'
+ let thread=d===1&&(replay||(i===0?s.vows.length:s.vows.includes(i)))?strokeD('M-25 -14L-21 16M-21 -12L-17 18','#fa184d',5)+path('M-20 11L-42 23L-33 32Z','#ef1c48'):''
+ let arm=(w,c)=>strokeD('M0 0L0 1',c,w,'class="bone"')
+ return '<g class="limb">'+arm(44,shades[i])+arm(39,col)+strokeD('M0 0L0 1',fabric,58,'class="sleeve"')+strokeD('M0 0L0 1',cuff,9,'class="band"')+
+ '<g class="hand"><ellipse rx="23" ry="21" fill="'+col+'"/>'+(prop==='deck'?deck:prop==='glass'?glass:prop==='mic'?mic:note)+
+ many(4,j=>'<rect class="finger" x="-7" y="'+(-16+j*8)+'" width="'+(30-Math.abs(1-j)*3)+'" height="9.5" rx="5" fill="'+col+'" stroke="'+shades[i]+'" stroke-opacity=".52" stroke-width="1.1"/>')+
+ strokeD('M-16 -4L-6 -19L9 -21',col,11)+thread+'</g></g>'
+}
+let troupe=[]
+function person(i,x,y,z,d=1,act='listen',prop='',extra=false,replay=false){
+ let key='a'+troupe.length
+ troupe.push({key,i,x,y,z,d,act,prop,extra})
+ let pant=['#282146','#a21735','#dbad70','#832d69','#231e4b','#f2dbc0','#438473','#252146','#bfa588'][i]
+ let feet=[-1,1].map(side=>'<g class="leg">'+path('M'+(150+side*37)+' 440l'+side*9+' 211',pant,'stroke="'+pant+'" stroke-width="69" stroke-linecap="round"')+path('M'+(150+side*46-33)+' 641h64l42 35l-1 16h-107Z','#fff2cb')+'</g>').join('')
+ return '<g id="'+key+'"><ellipse cx="149" cy="693" rx="144" ry="19" fill="#230b2c55"/>'+feet+(act==='exit'?luggage():'')+'<g class="body">'+limb(i,-1,'')+attire(i)+'<g class="head">'+portrait(i,true,true)+'</g>'+limb(i,1,prop,replay)+'</g></g>'
+}
+function bindCast(){
+ for(let o of troupe){
+  let a=o.el=document.getElementById(o.key)
+  o.head=a.querySelector('.head');o.body=a.querySelector('.body')
+  o.arms=Array.from(a.querySelectorAll('.limb'),v=>({bars:v.querySelectorAll('.bone'),hand:v.querySelector('.hand'),sleeve:v.querySelector('.sleeve'),band:v.querySelector('.band'),digits:v.querySelectorAll('.finger')}))
+  for(let key of ['brow','eye','iris','leg'])o[key]=a.querySelectorAll('.'+key)
+  o.spins=a.querySelectorAll('.spindle');o.lamp=a.querySelector('.redlight')
+  o.features=a.querySelector('.features')
+  o.mouth=a.querySelector('.lips')
+  if(['shock','cut','exit'].includes(o.act)){
+   let surprised=o.act==='shock'
+   o.mouth.innerHTML=surprised?'<ellipse cx="151" cy="186" rx="18" ry="7" fill="#400f28"/>':strokeD('M131 185Q150 171 170 184','#690e31',6)
+  }
+ }
+}
+const cap=(x)=>Math.max(0,Math.min(1,x)),smooth=x=>(x=cap(x),x*x*(3-2*x))
+function playCast(t,beat){
+ const sin=Math.sin
+ for(let o of troupe){
+  let {x,y,z,d,i,el,act,extra}=o,p=t*2.7+i*2.43
+  let talking=['say','ask','angry','whisper','press','wipe'].includes(act)&&beat<Math.max(1.38,(shot.line?.length||0)*.061)
+  let whisper=act==='whisper',livid=act==='angry'||act==='cut',bye=act==='exit',shock=act==='shock',wave=act==='wave'
+  let grab=act==='deal'||act==='clink',card=!!o.prop?.text
+  let advance=smooth(beat*2.45),pop=sin(cap(beat*1.72)*Math.PI)
+  let walk=bye?cap((beat-.36)/2.3):extra&&act==='walk'?.5+.5*sin(p*.18):0
+  let step=walk>0?sin(beat*9):0
+  let raise=smooth((beat-.07)*1.95),erase=act==='wipe'?smooth((beat-.83)*3.9):0
+  if(o.lamp){
+   for(let spool of o.spins)move(spool,'rotate('+(beat*145-erase*1050)+')')
+   o.lamp.setAttribute('fill',erase>.82?'#531537':sin(beat*11)>0?'#fff990':'#ff163c')
+  }
+  if(bye)el.style.opacity=1-smooth((beat-2.27)*2.1)
+  if(bye){x+=d*walk*384;y-=walk*59;z*=1-walk*.48}
+  else if(act==='walk')x+=d*walk*94
+  x+=d*((grab?49:whisper?17:livid?25:shock?-47:0)*advance+pop*7)
+  let lean=(bye?-12:whisper?7:shock?-9:livid?6:grab?6:act==='press'?9:1.6)*advance+sin(p)*.61
+  move(el,at(x,y+z*(sin(p)*2.1-9*Math.abs(step)))+' scale('+z*d+' '+z+') translate(-150 -131)')
+  if(extra&&z<.36){
+    move(o.body,'rotate('+(-lean*.48)+' 150 430)')
+  }else move(o.body,'rotate('+(-lean*.4)+' 150 373)')
+  o.leg.forEach((v,j)=>move(v,'rotate('+(step*(j?19:-19))+' 150 434)'))
+  let avert=act==='cut'||(bye&&walk<.68),tilt=(talking?2.45*sin(beat*6):1.12*sin(p))+(shock?-13:whisper?12:avert?11:act==='nod'?sin(cap((beat-.14)*1.2)*6.28)*5:act==='record'?8-12*raise:act==='press'?5*raise:0)
+  move(o.head,at(150+lean*.55,140)+' rotate('+tilt+') scale('+(avert?-1:.969)+' 1) translate(-150 -140)')
+  let blink=Math.pow(Math.max(0,sin(p*.893)),104)
+  if(!extra||z>.33){
+   let yaw=(avert?8:card?2:whisper?14:livid?13:talking?9:7)+sin(p*.49)*1.4
+   if([4,6,8].includes(i))yaw*=.52
+   move(o.features,at(150+yaw,0)+' scale('+(1-yaw*.009)+' 1) translate(-150 0)')
+   for(let v of o.eye)move(v,'scale(1 '+((1-blink*.96)*(shock?1.29:whisper?.72:1))+')')
+   o.brow.forEach((v,j)=>move(v,at(0,shock?-7:talking?-2-pop*3:0)+' rotate('+(livid?20:shock?-19:j?-6:4)+')'))
+   o.iris.forEach((v,j)=>move(v,at((j?-1:1)*(5.6+sin(p)*1.27),0)))
+  }
+  let syllable=talking?.32+.93*Math.abs(sin(t*11+i)*sin(t*5.4)):0
+  move(o.mouth,'translate(150 186) scale('+(shock?.54:1)+' '+(act==='cut'||bye?.69:livid?-(.62+syllable):shock?1.55:talking?.66+syllable:avert?-.32:.51)+') translate(-150 -186)')
+  o.arms.forEach((a,j)=>{
+   let side=j?1:-1,ax=j?230:70,ay=280,dx=ax+side*29,dy=463
+   let reach=grab?158:livid?153:talking?107:58
+   if(j){
+    dx=ax+reach*advance;dy=318+sin(p)*9-pop*49
+    if(talking)dy-=20+14*sin(t*4.6)
+    if(o.prop==='glass'){dx=303+pop*11;dy=292+sin(p)*8-pop*21}
+    if(o.prop==='mic'){dx=247+sin(p)*6;dy=251+sin(p)*6}
+    if(whisper){dx=225+sin(p)*3;dy=212+sin(p)*3}
+    if(wave){dx=313+sin(t*10)*21;dy=122+sin(p)*6}
+    if(livid&&o.prop!=='mic'){dy=270+sin(p)*16-pop*52}
+    if(shock){dx=202;dy=210+sin(p)*3}
+    if(card){dx=300;dy=366-132*advance}
+    if(o.prop==='deck'){dx=288+68*raise-48*erase;dy=390-156*raise+94*erase+sin(p)*3}
+    if(grab){dx=317+78*advance;dy=261+5*sin(beat*12)*Math.exp(-Math.max(0,beat-.51))}
+   }else if(act==='cut'||whisper){dx=48;dy=451}
+   else if(shock||card){dx=137;dy=286+pop*43}
+   else if(!bye){dx=51;dy=460+sin(p)*2}
+   if(act==='clap'){dx=174+side*(14+Math.abs(sin(t*7))*47);dy=304+sin(t*14)*4}
+   if(act==='cut'){dx=ax+side*22;dy=448}
+   if(step){dx=ax+step*side*46;dy=449}
+   if(bye&&!j){dx=9;dy=404}
+   let vx=dx-ax,vy=dy-ay,len=Math.max(1,Math.hypot(vx,vy)),bend=Math.sqrt(Math.max(0,103**2-(len*.5)**2))
+   let ex=(ax+dx)*.5-vy/len*bend*side,ey=(ay+dy)*.5+vx/len*bend*side
+   if(!j&&vy>145){ex=38+step*23;ey=373}
+   if(vy<0&&dx<ax+44)ex+=(ax+side*85-ex)*smooth((-vy)/35)*smooth((ax+44-dx)/15)
+   let line='M'+ax+' '+ay+'L'+ex+' '+ey+'L'+dx+' '+dy
+   for(let b of a.bars)b.setAttribute('d',line)
+   let px=ex-ax,py=ey-ay
+   a.sleeve.setAttribute('d','M'+ax+' '+ay+'l'+px*.46+' '+py*.46)
+   a.band.setAttribute('d','M'+(ax+px*.53-py*.205)+' '+(ay+py*.53+px*.205)+'l'+py*.41+' '+(-px*.41))
+   move(a.hand,at(dx,dy)+' rotate('+(j&&o.prop==='deck'?(-14+14*raise-20*erase):j&&o.prop?sin(p)*1.6:wave?-89:whisper?-133:shock?-97:j?sin(p)*9:72)+')')
+   if(!extra&&j)a.digits.forEach((f,k)=>move(f,'scale('+(o.prop?1:wave||whisper||shock||livid&&k===0?1.89:1.19)+' 1) rotate('+(wave?8*(k-2):0)+')'))
+  })
+ }
+}
+
+;
+'use strict'
+const tv=document.querySelector('#tv'),world=document.querySelector('#world'),over=document.querySelector('#over'),book=document.querySelector('#book')
+function fit(){tv.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1280,innerHeight/720)+')'}
+onresize=fit;fit()
+let track=[],shot=null,start=0,lastPaint=-1,finish=null,take=0,mute=false,ac,noise
+const frozen=()=>!!window.frozen
+function fx(type){
+ if(mute||frozen())return
+ try{
+ if(!ac){ac=new AudioContext;noise=ac.createBuffer(1,ac.sampleRate*1.6,ac.sampleRate)
+ let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ if(ac.state==='suspended')ac.resume()
+ function hit(f,to,t,v,delay=0,rough=false){
+  let x=ac.currentTime+delay,amp=ac.createGain(),unit=rough?ac.createBufferSource():ac.createOscillator(),node=unit
+  if(rough){unit.buffer=noise;node=ac.createBiquadFilter();node.type='bandpass';unit.connect(node)}
+  else unit.type='sine'
+  node.frequency.setValueAtTime(f,x);node.frequency.exponentialRampToValueAtTime(to,x+t)
+  amp.gain.setValueAtTime(.0001,x);amp.gain.exponentialRampToValueAtTime(v,x+Math.min(.025,t*.1));amp.gain.exponentialRampToValueAtTime(.0001,x+t)
+  node.connect(amp);amp.connect(ac.destination);unit.start(x);unit.stop(x+t)
+ }
+ if(type==='spool'){hit(520,175,.078,.19);hit(870,1070,.39,.058,.035,true);hit(320,135,.06,.17,.42);hit(2540,2010,.096,.073,.48)}
+ else if(type==='exit'||type==='verdict'){hit(132,31,.99,.34);hit(120,1740,1.56,.36,.19,true);hit(650,2700,1.26,.28,.37,true)}
+ else if(type==='vote'){hit(286,62,.27,.25);hit(4550,610,.23,.18,.01,true)}
+ else if(type==='shock'||type==='cut'){hit(520,151,.62,.18);hit(271,2700,.58,.21,.03,true)}
+ else if(type==='deal'||type==='clink'){hit(1480,1350,.66,.095);hit(1934,1914,.36,.041,.045)}
+ else{hit(1250,350,.09,.056);hit(3900,620,.1,.063,0,true)}
+ }catch{}
+}
+function scene(o){
+ shot=o;start=performance.now();lastPaint=-1
+ let room=o.room,troupeList=[...o.cs]
+ if(room<=3&&o.bg!==false){
+  let used=troupeList.map(v=>v.i)
+  let rest=(s.rooms[room]||[]).filter(i=>live(i)&&!used.includes(i))
+  let p=rest[0],q=rest.find(v=>v!==p&&allies(p,v))??rest[1]
+  if(p!==undefined)troupeList.unshift(L(p,'whisper','',546,room===0?215:room===1?305:266,.217,1,true))
+  if(q!==undefined)troupeList.unshift(L(q,'nod','glass',639,room===0?217:room===1?310:270,.217,-1,true))
+  let walker=rest.find(v=>v!==p&&v!==q)
+  if(walker!==undefined&&room===0)troupeList.unshift(L(walker,'listen','',744,214,.215,-1,true))
+ }
+ troupe=[]
+ let actors=troupeList.map(a=>person(a.i,a.x,a.y,a.z,a.d,a.a,a.prop,a.extra,o.replay)).join('')
+ world.innerHTML='<svg id="stage" viewBox="0 0 1280 720">'+gradients+'<g id="lens">'+setPiece(room)+actors+'</g>'+((o.doors||o.winner||o.badge&&o.cs.length>2)?audienceArt():'')+(o.winner?many(95,i=>'<path class="confetti" d="M'+(i*67%1320)+' -35l9 15h-9Z" fill="'+colors[i%9]+'" style="animation-delay:-'+(i*7%40)/10+'s"/>'):'')+'<rect width="1280" height="122" fill="url(#shade)"/></svg>'
+ bindCast()
+ if(o.fx)fx(o.fx)
+ paint(start+1,true)
+}
+function paint(now,reset=false){
+ if(!shot||(!reset&&lastPaint>=0&&now-lastPaint<32))return
+ lastPaint=now
+ let dt=frozen()?window.poseTime??1.47:(now-start)/1000
+ if(take&&dt>=take&&!frozen()){nextShot();return}
+ let t=frozen()?dt:now/1000
+ let push=shot.push||0,mag=1+push*smooth(dt/(take||4))
+ let axis=shot.axis??640
+ move(world.querySelector('#lens'),at(axis,255)+' scale('+mag+') '+at(-axis,-255))
+ playCast(t,dt)
+ if(shot.doors){
+  let doors=document.querySelectorAll('#doors rect')
+  doors.forEach((v,j)=>move(v,at((j?1:-1)*134*(smooth((dt-.34)*1.36)-smooth((dt-2.31)*1.9)),0)))
+ }
+}
+function tick(t){if(!book.open)paint(t);requestAnimationFrame(tick)}
+requestAnimationFrame(tick)
+function reel(list,fn){
+ track=list;finish=fn;nextShot()
+}
+function nextShot(){
+ if(!track.length){let f=finish;finish=null;take=0;if(f)f();return}
+ let o=track.shift();take=Math.max(o.seconds||1.56,(o.line?.length||0)*.049);scene(o)
+ over.innerHTML=bug(o.room,o.slug||'Live')+'<button class="skip" onclick="skip()">Skip</button><div class="movie">'+caption(o)+'</div>'+(o.badge?'<div class="exitname">'+o.badge+'</div>':'')
+}
+function skip(){if(!take)return;track=[];nextShot()}
+function bug(room,name){
+ return '<div class="bug">HOUSE<span>CUT</span></div><div class="ep">Episode '+s.ep+' <i></i> '+(name||rooms[room]||'Live')+'</div>'
+}
+function caption(o){
+ if(!o.line)return ''
+ let line=o.line.replace(/^“(.*)”$/,'$1').trim()
+ return '<div class="caption '+(o.speaker===undefined?'narrate':'')+'">'+(o.speaker===undefined?'':'<b style="background:'+colors[o.speaker]+'">'+nameOf(o.speaker)+(o.speaker===0?' • You':'')+'</b>')+'<span>'+line+'</span></div>'
+}
+function castbar(list,fn,active=-1){
+ return '<div class="roster">'+list.map(i=>'<button class="head '+(i===active?'on':'')+'" onclick="'+fn+'('+i+')"><i>'+portrait(i)+'</i><span>'+nameOf(i)+'</span></button>').join('')+'</div>'
+}
+function btn(label,fn,cls='',disabled=false){
+ return '<button '+(disabled?'disabled ':'')+'class="'+cls+'" onclick="'+fn+'">'+label+'</button>'
+}
+function nav(room,name){
+ return bug(room,name)+'<aside>'+btn('Notebook','notes()')+btn('Rules','rules()')+btn(mute?'Sound off':'Sound on','flipSound(this)')+'</aside>'
+}
+function flipSound(el){mute=!mute;el.textContent=mute?'Sound off':'Sound on';fx('tap')}
+function strip(arr){
+ return '<div class="choices">'+arr.map(([txt,code,off],i)=>btn('<small>'+(i+1)+'</small><span>'+txt+'</span>',code,'opt',off)).join('')+'</div>'
+}
+function pop(title,body){
+ book.innerHTML='<header><h2>'+title+'</h2>'+btn('Close ×','book.close()')+'</header><section>'+body+'</section>'
+ if(!book.open)book.showModal()
+}
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||book.open)return
+ if(opening){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();startShow()}return}
+ if(take&&['Enter','Space','Escape'].includes(e.code)){e.preventDefault();skip();return}
+ if(take||e.target.tagName==='SELECT')return
+ if(/^[1-9]$/.test(e.key)){let b=document.querySelectorAll('.opt')[+e.key-1];if(b)b.click()}
+ if(e.code==='KeyN')notes()
+})
+
+;
+'use strict'
+let tab=0,feedback
+const job=i=>nameOf(i)+' · '+cast[i][1]
+function navBtn(title,k){return btn(title,'tab='+k+';draw()',tab===k?'sel':'')}
+function dropdown(list,active,change){
+ return '<select aria-label="Choose a name" onchange="'+change+'">'+list.map(([k,label])=>'<option value="'+k+'" '+(active===k?'selected':'')+'>'+label+'</option>').join('')+'</select>'
+}
+function options(){
+ let i=s.focus,j=s.target
+ let sources=tapeOptions().filter(r=>!r.paths[i])
+ if(!sources.some(r=>r.id===s.clip))s.clip=sources[0]?.id
+ if(s.premiere)return '<div class="deck intro">'+strip([['Deal',"perform('promise')"],['Who are you voting for?', "perform('read')"],['Ask how Nia’s doing', "perform('listen')"],['Secretly record Nia',"perform('tail')"]])+'</div>'
+ let labels={promise:'Promise to reach the final together',bait:'Test them with a fake vote for '+nameOf(j),deal:'Agree not to vote for each other tonight',listen:'Listen to '+nameOf(i),open:'Share my own secret',play:'Make a scene for the cameras',read:'Ask who they’re voting for',mend:'Apologize',pitch:'Ask for a vote against '+nameOf(j),group:'Team up with '+nameOf(i)+' and '+nameOf(j),leak:'Reveal '+nameOf(j)+'’s secret',pass:'Share the rumor',forge:'Lie and say '+nameOf(j)+' wants them out',tail:'Secretly record '+nameOf(i)}
+ let group=[['read','listen','deal','promise','mend'],['pitch','group','forge','bait','play'],['tail','pass','leak','open']][tab]
+ let menu=[navBtn('Talk',0),navBtn('Scheme',1),navBtn('Secrets',2)].join('')
+ if(!tab&&cameraList().length)menu+=btn('Watch replays','watchRoom()','remote')
+ if(tab)menu+=dropdown(house().filter(k=>k!==i).map(k=>[k,nameOf(k)]),j,'s.target=+this.value;draw()')
+ if(tab===2&&sources.length)menu+=dropdown(sources.map(r=>[r.id,story(r)]),s.clip,'s.clip=+this.value;draw()')
+ return '<div class="shelf"><div class="navrow">'+menu+'<span class="map"><em>'+s.steps+'</em> '+(s.steps===1?'talk':'talks')+' left today</span></div>'+strip(group.map(k=>[labels[k],"perform('"+k+"')",disabled(k)]))+castbar(house(),'choose',i)+'</div>'
+}
+function talk(){
+ let i=s.focus
+ let o=feedback||two(i,0,s.place,s.line,s.premiere?'whisper':attitude(i)==='Very low'?'angry':'say','listen',{left:'glass'})
+ if(!feedback)listenIn(o,earshot(i,s.place))
+ scene(o)
+ over.innerHTML=(s.premiere?logo()+'<div class="first">'+caption(o)+'</div>':nav(o.room)+caption(o))+options()
+}
+function deck(header,opts,body='',side=''){
+ return '<section class="deck"><div class="summary"><h2>'+header+'</h2>'+side+'</div>'+body+(opts?strip(opts):'')+'</section>'
+}
+function showPanel(o,title,arr,body='',side=''){
+ scene(o);over.innerHTML=nav(o.room,o.slug)+'<div class="lower">'+caption(o)+'</div>'+deck(title,arr,body,side)
+}
+function dilemma(){incident()}
+function safety(){
+ let j=house().find(i=>i!==s.focus)||house()[0]
+ showPanel(two(j,0,1,'','wave','nod',{slug:'Immunity'}),games[(s.ep-1)%3]+'   <span>•   Win immunity</span>',[['Go all out','compete(0)'],['Take it easy','compete(1)'],['Lose on purpose','compete(2)']])
+}
+function floor(){
+ let f=s.floor,t=f.target,a=f.round,opts,o
+ let slug=nameOf(s.safe)+' has immunity'
+ if(a===0){
+  o=two(t,0,4,accusation(),'angry','listen',{right:'mic',slug})
+  opts=[['Take responsibility',"faceOff('own')"],[(allies(t,0)||s.cover.includes(t)?'Reveal our deal':'Lie that they offered me a deal')+' (6s)',"faceOff('smear')",s.edit<6],['Play my recording',"faceOff('tape')",!tapeFor(t)],['Stay quiet',"faceOff('quiet')"]]
+ }else if(a===1){
+  o=two(t,0,4,f.reply,'say','listen',{right:'mic',slug})
+  opts=[['Ask '+nameOf(f.witness)+' to back me up',"faceOff('witness')"],['Double down',"faceOff('double')"],['Apologize',"faceOff('fold')"]]
+ }else{
+  o=two(f.voice??f.witness,f.voice===t?0:t,4,f.verdict,'say','shock',{right:'mic',slug})
+  opts=[['Vote',"faceOff('leave')"]]
+ }
+ if(f.narrated)delete o.speaker
+ showPanel(o,'Live debate',opts)
+}
+function ballot(){
+ let f=house().filter(i=>i!==s.safe),i=f[0]
+ if(!f.includes(s.nominee))s.nominee=i
+ let j=s.nominee
+ let o=two(j,0,4,'',allies(j,0)?'nod':'listen','listen',{slug:nameOf(s.safe)+' has immunity',left:{text:nameOf(j),d:1}})
+ showPanel(o,'Vote out <span>'+nameOf(j)+'?</span>',null,castbar(f,'nominate',j),(s.whip?'':btn('Campaign against '+nameOf(j)+' (12s of '+s.edit+'s screen time)','appeal()','',s.edit<12))+btn('Vote','onAirVote('+j+')','accent'))
+}
+function nominate(i){s.nominee=i;draw()}
+function recap(){
+ let v=s.records[0],who=v.out,i=v.votes.find(([i,j])=>j===who)[0]
+ showPanel(two(who,i,5,'','cut','listen',{slug:'The vote'}),(who?nameOf(who)+' is out':'You were voted out')+'  <span>• '+v.tally[who]+(v.tally[who]===1?' vote':' votes')+'</span>',[['See every vote','rollcall()'],[who===0?'Play again':s.live.length===2?'Face the jury':'Next episode',who===0?'restart()':'tomorrow()']])
+}
+function rollcall(){pop('Vote history',s.records.map(v=>'<h3>Episode '+v.ep+' • '+nameOf(v.out)+' left</h3><p>'+v.votes.map(([i,j])=>nameOf(i)+' → '+nameOf(j)).join(' &nbsp; / &nbsp; ')+'</p>').join(''))}
+function final(){
+ showPanel(two(0,house()[0],4,'','say','listen',{right:'mic',slug:'Final two'}),'Final speech   <span>•   $250,000</span>',[['Speak from the heart','juryVote(0)'],['Explain the strategy','juryVote(1)'],['Name the promises I kept','juryVote(2)']])
+}
+function result(){
+ let won=s.phase==='won',lost=s.phase==='lost',t=lost?s.records[0].votes.find(([i,j])=>!j)[0]:house()[0],win=won?0:t
+ showPanel(two(win,won?t:0,4,'','wave','cut',{slug:'Season over'}),lost?'You were voted out':(won?'You win':nameOf(win)+' wins')+' <span>$250,000</span>',[['Play again','restart()'],['Vote history','rollcall()']],s.result?'<p>'+s.result.map(([i,j])=>nameOf(i)+' → '+nameOf(j)).join(' &nbsp; ')+'</p>':'')
+}
+function draw(){
+ if(take)return
+ saveCut()
+ ;({talk,edit:editRoom,cut:dilemma,challenge:safety,floor,vote:ballot,hold:holdStage,knot:threadStage,exit:exitStage,recap,question:witnessStage,final,lost:result,runner:result,won:result})[s.phase]()
+}
+function notes(i=0){
+ let top='<nav>'+btn('House','notes()')+btn('Diary','diary()')+btn('Votes','rollcall()')+btn('Restart','confirmNew()')+'</nav>'
+ let info=castbar(range().slice(1),'notes',i)
+ let rel=i?'<h3>'+job(i)+(live(i)?' • Trust – '+attitude(i):' • Jury')+'</h3><p>'+cast[i][3]+'</p><p>'+link(i,0).memory.slice(0,3).map(m=>m[1]).join('<br>')+'</p>':'<h3>Kit • You</h3><p>'+s.edit+' seconds of screen time. '+(s.cover.length?'Tonight’s deals with '+names(s.cover)+'.':'No deals tonight.')+'</p>'
+ if(s.vows.some(live))info+='<p>Final deals • '+names(s.vows.filter(live))+'</p>'
+ let groups=s.pacts.filter(g=>g.filter(live).length>1).map(g=>names(g.filter(live)))
+ pop('Notebook',top+info+rel+'<h3>Alliances</h3><p>'+(groups.join(' / ')||'None yet.')+'</p><h3>Rumors</h3><p>'+tapeOptions().map(r=>story(r)+' • '+r.paths[0].map(nameOf).join(' → ')).join('<br>')+'</p>')
+}
+function diary(){pop('Diary',s.logs.slice(0,80).map(x=>'<article>E'+x.ep+' · '+x.kind+' &nbsp; '+x.t+'</article>').join(''))}
+function rules(){pop('Rules','<p>You’re Kit. Survive seven votes and earn four jury votes to win $250,000.</p><p>Choose a face to talk. You get three talks a day. Others swap secrets too. A red bracelet marks a promise to reach the final together.</p><p>Win immunity and nobody can vote for you tonight. Whoever gets the most votes leaves and joins the jury. In a tie, the bigger threat goes home.</p><p>Use screen time to accuse a rival or campaign against them. Getting attention makes you a bigger threat.</p>')}
+function restart(){book.close();beginSeason(Date.now())}
+function confirmNew(){pop('Leave this season?',btn('Start again','restart()'))}
+
+beginBroadcast()</script></body></html>

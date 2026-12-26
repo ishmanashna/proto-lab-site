@@ -445,5 +445,13 @@
     "pitch": "You’re a barbarian fighting through the undead and climbing a giant beast to reach the Emperor.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-house-cut",
+    "title": "House Cut",
+    "genre": "Reality TV simulation",
+    "pitch": "You’re Kit, a reality TV contestant trying to survive seven votes and convince the people you sent home to award you $250,000.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
