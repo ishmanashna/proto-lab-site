@@ -283,7 +283,7 @@ header button:disabled{opacity:.52}
 #frame.siege .row .aim,#frame.siege .row .aimed{width:52px}
 #frame.siege .row small.trace{white-space:nowrap}
 </style><style>#bell,#chapter:empty,#foe label:empty,#foe p:empty,#frame[data-mode=ready]:not(.theatre) #cinema,
-.simple #campaign,.simple #shop,.simple #weave,.simple #school,.simple #ritual,.simple #phases,.simple #reflex,.simple #journal,.simple .wrath,.simple .hp small,.simple .extra,.simple #rules .rune,.simple .index span,.simple:not(.theatre) #cinema,.early #slots,.early #weave,.basic #school,.basic .extra,.basic #rules .rune,.basic .index span,#frame:not([data-mode=ready]) #school,#frame:not([data-mode=ready]) #weave{display:none!important}
+.firstBattle #campaign,.firstBattle #shop,.simple #weave,.simple #school,.simple #ritual,.simple #phases,.simple #reflex,.simple #journal,.simple .wrath,.simple .hp small,.simple .extra,.simple #rules .rune,.simple .index span,.simple:not(.theatre) #cinema,.early #slots,.early #weave,.basic #school,.basic .extra,.basic #rules .rune,.basic .index span,#frame:not([data-mode=ready]) #school,#frame:not([data-mode=ready]) #weave{display:none!important}
 #frame.simple .heading,#frame.early .heading{justify-content:space-between}
 #frame .row .when{display:flex;flex-direction:column;justify-content:center;height:100%}
 #frame .row .cond{height:auto;min-height:32px;line-height:1.04;padding:2px 3px}
@@ -331,6 +331,23 @@ header button:disabled{opacity:.52}
 #frame .hp small{letter-spacing:1px}
 #frame #action{text-transform:none;font-size:20px}
 #frame #rules .when button:disabled,#frame #rules .move:disabled{opacity:1}
+
+#frame.choosing #rules .row:not(.mainChoice){opacity:.6}
+#frame.choosing #rules .mainChoice{background:#412d22;border-color:#ffc06d;box-shadow:inset 4px 0 #ffc06d}
+#frame.simple #rules .row .when{width:142px}
+#frame.simple #rules .row .cond{width:142px;font-size:18px}
+#frame.simple #rules .row .move{width:159px;font-size:20px;padding-left:9px}
+#frame .moveIcon{display:inline-block;width:19px;height:19px;vertical-align:middle;margin:-3px 6px 0 0}
+#frame.simple .moveIcon{width:22px;height:22px}
+#frame.simple #rules .index{display:grid;place-items:center}
+#frame[data-mode=fight] #rules .row.active{background:#6a3826;border-color:#ffbb62;box-shadow:inset 5px 0 #ffce75,0 0 16px #f90a0020}
+#frame[data-mode=fight] #rules .row.recharging:after{content:"";position:absolute;bottom:0;left:0;right:0;height:5px;background:linear-gradient(to right,#ffc46a var(--readyPct),#100f11 var(--readyPct));pointer-events:none}
+#frame[data-mode=fight] #rules .row.recharging:not(.active){background:linear-gradient(to right,#30363a var(--readyPct),#12171c var(--readyPct))}
+#frame.simple #rules .row.active:before{content:"";position:absolute;right:100%;top:50%;width:26px;height:2px;background:#ffdc87}
+#frame[data-mode=end] #rules .row:before{display:none}
+#frame.simple #rules .move small{display:none}
+#frame.simple #foe p{font-size:17px}
+
 </style></head>
 <body><main id="frame">
 <header><div class="sigil">♛</div><h1>FINAL BOSS</h1><label id="chapter"></label><div class="spacer"></div><button id="audio">Sound on</button><button id="campaign" data-act="campaign">Waves</button><button id="extras" data-act="extras">Extras</button><button id="shop">Shop <b id="gold"></b></button></header>
@@ -394,7 +411,7 @@ const tests = {
 // The original three-move loadout remains an independent, permanently affordable program.
 const defaultBook=()=>[['attack','ward'],['far','rush'],['near','cleave'],['cast','rush'],['always','cleave']]
 const wakingBook=()=>[['poised','ward'],['charged','cross'],['far','rush'],['guard','pommel'],['always','cleave']]
-const orders=['Pilgrims','Oathbound','Penitents','Exiles','Apostates','Seraphim']
+
 const names='Hale Mira Osmund Iris Pell Lenore Cassia Roland Wren Ines Thorn Aster Brigid Niall Orla Titus Isolde Ivar Nessa Galen Edda Osric Cora Sable Ansel Rook Ursula Elio Sigurd Raven Viola Magnus Alaric Agnes Hector Mercy'.split(' ')
 const classes=[
  ['Knight',115,.85,17,107,0,0,'Slow sword. Commits to every swing.'],
@@ -497,7 +514,7 @@ function trigger(s,book){
   if(!forced&&s.raid&&book[j][3]&&!validFor(s,s.h,book[j][3]))continue
   const [name,,cd,wind,rest]=skills[key]
   b.previous=key;b.outcome=null;b.blockWindow=0
-  b.move=key;b.timer=b.duration=wind;b.rest=rest;b.cd[key]=cd;b.fired=false;s.row=j;s.count++
+  s.ruleAt=s.t;b.move=key;b.timer=b.duration=wind;b.rest=rest;b.cd[key]=cd;b.fired=false;s.row=j;s.count++
   b.origin=b.x
   effect(s,'tell',b.x,375,key,wind)
   s.stats[j].used++
@@ -510,7 +527,7 @@ function trigger(s,book){
    prey.evadeAt=wind-.18
    if(s.school===2){
     b.duration+=.34;b.timer+=.34;b.feint=true;s.baits=(s.baits||0)+1
-    effect(s,'feint',b.origin,380,0,b.timer);record(s,'Dodge baited',1)
+    effect(s,'feint',b.origin,380,0,b.timer)
    }
   }
   if(s.watch)Vigil.edge(s,book[j],j)
@@ -536,7 +553,7 @@ function resolve(s){
   s.edge=0;s.returns=(s.returns||0)+1
   effect(s,'riposte',h.x,350,18,.48);record(s,'Counter · pierced guard',1)
  }
- if(k==='pommel'&&h.guard){h.guard=false;h.broken=s.t+2.4;effect(s,'sunder',h.x,368,0,.49);record(s,'Guard broken · '+h.name,1)}
+ if(k==='pommel'&&h.guard){h.guard=false;h.broken=s.t+2.4;effect(s,'sunder',h.x,368,0,.49);record(s,'GUARD BROKEN!',1)}
  const guarded=!riposte&&h.guard&&k!=='quake'&&k!=='crown'
  const resist=h.tier===1&&b.last===k?.25:h.tier===4&&!['strike','cast','stun'].includes(h.intent)?.5:1
  let dmg=Math.ceil(base*(guarded?1-h.block:1)*resist)+(riposte?18:0)
@@ -544,7 +561,7 @@ function resolve(s){
  b.outcome=guarded||resist<1?'resist':'hit'
  if(guarded)s.losses.guarded+=base-Math.ceil(base*(1-h.block))
  if(resist<1)s.losses.resisted+=Math.ceil(base*(guarded?1-h.block:1))-dmg
- if(guarded||resist<1)effect(s,'armor',h.x,335,guarded?'GUARD':h.tier===1?'MIRROR':'SANCTUARY',.6)
+ if(guarded||resist<1)effect(s,'armor',h.x,335,guarded?'GUARD':'RESISTED',.6)
  b.last=k
  if(h.tier===2&&b.shield<=0)hit(s,'b',6)
  const dealt=hit(s,'h',dmg)
@@ -554,14 +571,14 @@ function resolve(s){
  if(k==='hook')h.x=Math.min(872,b.x+128)
  if(k==='drain')hit(s,'b',-18)
  if(k==='hook'||k==='cut'||(k==='spear'&&['cast','heal'].includes(h.intent))){
-  if(['strike','cast','heal'].includes(h.intent))record(s,'Interrupted '+h.intent,1)
+  if(['strike','cast','heal'].includes(h.intent)){s.interruptAt=s.t;record(s,'INTERRUPTED!',1)}
   intent(h,'stun',k==='hook'?1:.45);h.evadeAt=0
  }
  if(s.school===1&&h.hp>0){
   if(h.cracks&&h.weakTo!==k){
    h.cracks=0;h.broken=s.t+2.8;h.evadeAt=0
    intent(h,'stun',Math.max(h.intent==='stun'?h.timer:0,.95))
-   s.sunders=(s.sunders||0)+1;effect(s,'sunder',h.x,363,h.id,.56);record(s,'Stance broken · '+h.name,1)
+   s.sunders=(s.sunders||0)+1;effect(s,'sunder',h.x,363,h.id,.56);record(s,'GUARD BROKEN!',1)
   }else{h.cracks=1;h.weakTo=k}
  }
 }
@@ -594,7 +611,7 @@ function heroStep(s,dt){
    if(b.shield>0){
     if(s.school===0&&b.veil==='ward'&&s.t-b.raised<=.32){
      s.edge=s.t+4;s.parries=(s.parries||0)+1
-     effect(s,'parry',b.x,344,1,.54);record(s,'Counter primed',1)
+     effect(s,'parry',b.x,344,1,.54);record(s,'COUNTER!',1)
     }
     b.blockWindow=s.t+1.6
     record(s,'Blocked'+(b.veil==='shade'?'':' · 12 reflected'),1)
@@ -604,7 +621,7 @@ function heroStep(s,dt){
     hit(s,'b',n);record(s,h.name+' hits · '+n,-1)
     if(h.kind===4){s.losses.siphoned+=Math.min(18,h.max-h.hp);hit(s,'h',-18)}
     if(h.kind===1){b.x=Math.max(105,b.x-198);h.x=Math.min(872,h.x+102)}
-    if(b.move==='feast'&&!b.fired){b.fired=true;b.timer=.25;record(s,'Heal interrupted',-1)}
+    if(b.move==='feast'&&!b.fired){b.fired=true;b.timer=.25;s.interruptAt=s.t;record(s,'INTERRUPTED!',-1)}
    }
    if(h.kind===5&&h.hp<h.max/2&&!h.follow){h.follow=true;intent(h,'strike',.39);notice(s,5)}
    else{h.follow=false;intent(h,'recover',.83-h.tier*.065)}
@@ -648,13 +665,13 @@ function step(s,book,dt=1/60,second=null){
 // A siege is a deterministic layer around the duel language. All three invaders
 // own real intent, gear, dodge, potion and stun state. Only the boss has a book.
 const crusades=[
- ['Wave 1',[0,1,3],'Vanguard','The Warden takes blows for wounded allies.'],
- ['Wave 2',[2,4,1],'Triage','The Oracle restores the weakest ally when she casts.'],
- ['Wave 3',[5,2,0],'Reprisal','Their Reaver lunges when you use a room attack.'],
- ['Wave 4',[3,1,4],'Discipline','The Warden braces everyone against repeated attacks.'],
- ['Wave 5',[4,5,3],'Heal on kill','Every death hastens the survivors and mends them.'],
- ['Wave 6',[3,2,4],'Last rites','The first fallen hero rises once. The Oracle heals allies.'],
- ['Wave 7',[5,4,2],'Judgment','Your upgrade changes the final wave.']
+ ['Wave 1',[0,1,3],'','The Warden protects hurt allies.'],
+ ['Wave 2',[2,4,1],'','The Oracle restores the weakest ally when she casts.'],
+ ['Wave 3',[5,2,0],'','The Reaver jumps at you when you hit everyone at once.'],
+ ['Wave 4',[3,1,4],'','The Warden braces everyone against repeated attacks.'],
+ ['Wave 5',[4,5,3],'','When one dies, the others heal and speed up.'],
+ ['Wave 6',[3,2,4],'','The first hero you kill comes back once. The Oracle heals allies.'],
+ ['Wave 7',[5,4,2],'','Your upgrade changes the final wave.']
 ]
 const bodies=[
  ['Knight','Hits charge your ultimate by 5% more. Parry reflects 8 more damage.'],
@@ -666,7 +683,7 @@ const laws=[
  ['When full',s=>true],['Two attacking',s=>live(s).filter(attacking).length>=2],['Spell begins',s=>live(s).some(h=>h.intent==='cast')],
  ['After a block',s=>s.b.blockWindow>s.t],['Enemy is blocking',s=>live(s).some(h=>h.guard)],['Enemy heals',s=>live(s).some(h=>h.intent==='heal')],
  ['My health < 57%',s=>s.b.hp<s.b.max*.57],['They dodge',s=>live(s).some(h=>h.dodge>0)],['Last hero',s=>live(s).length===1],
- ['After a miss',s=>s.b.outcome==='miss'],['Rally begins',s=>!!s.rally],['Rally stopped',s=>s.reward>s.t]
+ ['After a miss',s=>s.b.outcome==='miss'],['Party is attacking',s=>!!s.rally],['Party attack blocked',s=>s.reward>s.t]
 ]
 const cataclysms=[
  ['Meteors','Hit all enemies 3 times for 12 each. Can be dodged.',0],
@@ -714,7 +731,7 @@ const court=[0,2,1,4,5]
 const patrons=[
  ['Extra health','Gain 18 max health per win. Combos heal 22.'],
  ['Triple attack','Use 3 different moves in a row to hit the weakest hero.'],
- ['Retaliation','Every 22 resisted damage breaks guard, stuns and hits all for 18.']
+ ['Retaliation','When they resist you, hit everyone back.']
 ]
 Object.assign(tests,{
  armed:['Combo started',s=>!!s.raid&&!!s.lastCast&&s.lastCast===s.plan[s.stage][5]&&s.sealAt<=s.t],
@@ -722,7 +739,7 @@ Object.assign(tests,{
  recalled:['Last move resisted',s=>!!s.cup&&s.lessons.includes(s.history.at(-1))],
  woundedTeam:['One enemy left',s=>!!s.raid&&live(s).length===1],
  underFire:['Two attacking',s=>!!s.raid&&live(s).filter(attacking).length>=2],
- breach:['Rally stopped',s=>!!s.raid&&s.reward>s.t]
+ breach:['Party attack blocked',s=>!!s.raid&&s.reward>s.t]
 })
 function patron(s,i,x){
  effect(s,'relic',x,384,i,1.29);s.blessings++
@@ -860,7 +877,7 @@ function tactic(s){
  s.nextRally=s.t+4.42;s.rally=null
  if(broken){
   s.broken++;s.reward=s.t+2.35;charge(s,31)
-  effect(s,'collapse',h.x,351,s.index,.81);record(s,'Rally stopped · +31% ultimate',1)
+  effect(s,'collapse',h.x,351,s.index,.81);record(s,'+31% ultimate',1)
   return
  }
  const b=s.b,k=s.index
@@ -893,7 +910,7 @@ function raidHit(s,target,n,reactive){
   if(s.cup&&s.lessons.includes(b.move)){
    const loss=Math.floor(n*.62)
    s.adapted+=loss;s.turns++;n-=loss
-   effect(s,'armor',h.x,284,'INHERITED',.69)
+   effect(s,'armor',h.x,284,'RESISTED',.69)
    if(s.turns%2===0&&h.intent!=='stun'){h.roll=0;h.timer=Math.min(h.timer,.2)}
   }
   let w=live(s).find(a=>a.kind===3&&a!==h&&a.guard&&a.broken<=s.t)
@@ -955,7 +972,7 @@ function decree(s,k){
  const reaver=live(s).find(h=>h.kind===5)
  if(reaver&&reaver.intent!=='stun'){
   reaver.x=s.b.x+135
-  intent(reaver,'strike',.45);reaver.follow=true;record(s,'Reaver • countercharge',-1)
+  intent(reaver,'strike',.45);reaver.follow=true;record(s,'Reaver attacks',-1)
  }
 }
 function siegePhase(s){
@@ -1003,8 +1020,8 @@ function siegeResolve(s){
  intercede(s,k)
  let last=s.history.slice(-4)
  if(last.filter(v=>v===k).length>=3){
-  s.readMove=k;s.braced=s.t+(s.index===3?4.7:3.1)
-  if(s.t-s.readAt>1){s.reads++;s.readAt=s.t;record(s,'Party resisted '+skills[k][0],-1)}
+  s.lastLearned=k;s.readMove=k;s.braced=s.t+(s.index===3?4.7:3.1)
+  if(s.t-s.readAt>1){s.reads++;s.readAt=s.t;record(s,'They learned '+skills[k][0],-1)}
   if(k==='ward'||k==='feast')for(let a of live(s))a.temper=Math.max(a.temper,s.t+3.2)
   if(k==='rush')for(let a of live(s))if(a.rollCD)a.roll=0
  }
@@ -1461,6 +1478,7 @@ const Duellists=(()=>{
   }
  }
  function blade(k,pal,boss,heat,draw=0,facet=0){
+  if(boss&&mode==='fight')swordPoint=c.getTransform().transformPoint({x:47,y:0})
   const [s,d,f,h,g]=pal
   L(B,8,-29,0,18,0);L(g,2,-25,-2,20,-2)
   for(let i=0;i<5;i++)L('#6d3727',2,-26+4*i,-2,-24+4*i,3)
@@ -1790,16 +1808,9 @@ const InkStage=(()=>{
   }
   for(const a of p.persons){
    if(!a.h.hp)continue
-   const seen=w.known[a.h.id],armed=a.h.copying
+   const seen=(s.braced>s.t?s.readMove:w.known[a.h.id]),armed=a.h.copying
    if(!seen&&!armed)continue
-   const f=armed?1-sat((armed-s.t)/.92):s.b.move===seen&&!s.b.fired?1:.27
-   alpha(.66+.34*f,()=>X(a.x,a.y-229,0,()=>{
-    const r=armed?27:16
-    Q(K,-r,0,-r*.48,-8,0,-13,r*.48,-8,r,0,0,12)
-    L(Y,1.4,-r,0,0,-11,r,0,0,11,-r,0)
-    O(0,0,3+f*3,3+f*5,armed?R:C)
-    if(armed)A(0,0,23,R,2,-1.57,-1.57+tau*f)
-   }))
+   if(seen)X(a.x,a.y-229,0,()=>shieldIcon(c,seen,armed||s.b.move===seen))
   }
  }
  function bloodwork(s,p,t,elapsed){
@@ -1888,7 +1899,7 @@ const InkStage=(()=>{
    if(s.spirit)alpha(.37,()=>X(p.x-100,482,-.06,()=>Duellists.draw(0,0,{n:s.spirit.kind,t,scale:.82}),-1,1))
    for(let o of [...p.persons].sort((a,b)=>Number(a.h.hp>0)-Number(b.h.hp>0)||a.y-b.y))drawHero(o,p.x,t,s,elapsed)
    actor(s,p.x,t,elapsed)
-   effects(s,p,t,elapsed);bloodwork(s,p,t,elapsed)
+   effects(s,p,t,elapsed);bloodwork(s,p,t,elapsed);linkRule(c,s)
   })
   rect(0,0,960,142,Ink.tint(0,142,'#0d1219fa','#101824ac','#0f192400'))
   rect(0,500,960,90,Ink.tint(500,90,'#1b142200','#13121be1'))
@@ -1986,7 +1997,7 @@ function strongest(){
 function reflexPanel(){
  const pair=equipped(),newest=s.fresh?.length
  let title=pair?signals[pair[0]]+'　›　'+memories[pair[1]][1]:data.seen.length?'Choose a reaction':'Reactions'
- if(newest)title='Learned '+s.fresh.map(i=>memories[i][1]).join(' · ')
+ if(newest)title=s.fresh.map(i=>memories[i][1]).join(' · ')
  $('reflex').innerHTML=btn('<span class="star">✧</span><span class="chosenReflex">'+title+'</span><span class="ready"></span>','memory','echo',mode==='fight'||mode==='pause'||mode==='replay')
  reflexHud()
 }
@@ -2156,11 +2167,14 @@ function raidHud(){
  $('clock').textContent=s.t<1?'1:00':'0:'+('0'+Math.max(0,Math.ceil(60-s.t))).slice(-2)
  $('action').textContent=combatRead()
  Array.from($('rules').children).forEach((el,j)=>{
-  el.classList.toggle('active',s.row===j)
+  el.classList.toggle('active',mode!=='end'&&s.row===j)
+  const move=book()[j][1],left=b.cd[move]||0
+  el.style.setProperty('--readyPct',100*Math.max(0,1-left/Math.max(.01,skills[move][2]+(book()[j][4]===4?1:0)))+'%')
+  el.classList.toggle('recharging',left>0&&mode==='fight')
   let cd=b.cd[book()[j][1]]
   let why=(mode==='pause'||mode==='replay')&&s.trace
   let label=el.querySelector('.move small')
-  label.textContent=why?s.trace.rows[j]||'':cd>0?cd.toFixed(1)+' s':'Then'
+  label.textContent=why&&!simple()&&!b.cd[book()[j][1]]?s.trace.rows[j]||'':''
   label.classList.toggle('trace',!!why)
  })
  reflexHud()
@@ -2169,7 +2183,7 @@ function raidHud(){
  row.classList.toggle('armed',casting<=0&&s.wrath>=100)
  $('journal').innerHTML=''
  if(s.rally)$('action').textContent=commands[s.index][0]+'    ·    '+s.team[s.rally.id].job+'    ·    '+Math.ceil(s.rally.needed-s.rally.taken)+' to break'
- else if(s.reward>s.t)$('action').textContent='Rally stopped    ·    +35% damage'
+ else if(s.reward>s.t)$('action').textContent='+35% damage'
  if((mode==='replay'||mode==='pause')&&s.trace){
   $('journal').innerHTML='<p>'+(s.row<0?'No matching rule':'Rule '+(s.row+1)+' → '+s.trace.rows[s.row].slice(2))+'</p>'
  }
@@ -2182,7 +2196,7 @@ function raidRefresh(){
  let go=mode==='ready'?btn('Start','fight','primary'):mode==='end'?btn('Review','review')+btn(s.result==='win'?(s.index===6?'Finish':'Next wave'):'Retry',s.result==='win'?'advance':'reset','primary'):btn('Edit rules','reset')+btn(speed+'×','speed')+btn(mode==='pause'?'Resume':'Pause','pause','primary')
  $('go').innerHTML=go
  const heading=mode==='end'?resultName()+(s.prize?'   +5 ✦':''):mode==='pause'?'Paused':mode==='ready'?group[0]:stageNames[s.stage]
- const detail=mode==='ready'&&editStage?bodies[plan()[editStage][0]][1]:s.index&&mode==='ready'?commands[s.index][0]+' · '+commands[s.index][1]:''
+ const detail=mode==='end'?resultNote():mode==='ready'&&editStage?bodies[plan()[editStage][0]][1]:s.index&&mode==='ready'?commands[s.index][0]+' · '+commands[s.index][1]:''
  $('foe').innerHTML='<label></label><h2>'+heading+'</h2><p>'+detail+'</p>'
  rules();raidHud()
  courtHud()
@@ -2190,7 +2204,7 @@ function raidRefresh(){
 }
 function siegeFinish(){
  mode='end'
- if(!s.cup){s.firstResult=simple();data.played=true}
+ if(!s.cup)data.played=true
  s.fresh=[]
  for(let id of s.observed)if(!data.seen.includes(id)){data.seen.push(id);s.fresh.push(id)}
  if(s.cup){settleCup();return}
@@ -2204,13 +2218,12 @@ function siegeFinish(){
 }
 function raidReview(){
  let stages=[...s.phaseStats,s.stats]
- let analysis=s.reads?'The party resisted repeated moves '+s.reads+' times.':s.losses.evaded?'Enemies dodged '+s.losses.evaded+' damage.':s.losses.guarded?'Shields blocked '+s.losses.guarded+' damage.':'Ultimates dealt '+s.totalMagic+' damage.'
- if(s.landed)analysis=commands[s.index][0]+' hit '+s.landed+' times.'
+ const analysis=resultNote()
  show(s.result==='win'?'Victory'+(s.prize?'   ·   +5 ✦':''):resultName(),
   '<p>'+crusades[s.index][0]+'　·　'+s.t.toFixed(1)+' s　·　'+s.count+' moves　·　'+s.effectsTally+' ultimates</p><p>'+analysis+'</p>'+
  '<div class="grid phasesReport">'+stages.map((stats,i)=>'<div><label>'+stageNames[i]+'</label><h3>'+bodies[s.plan[i][0]][0]+'</h3>'+stats.map((q,j)=>q.used?'<p>'+skills[books()[i][j][1]][0]+' ×'+q.used+' <b>'+q.dmg+'</b></p>':'').join('')+'<p>✦ '+cataclysms[s.plan[i][3]][0]+' ×'+s.marks.filter(m=>m[1]===i).length+'</p></div>').join('')+'</div>'+
- (s.observed.length?'<p>Reactions　'+s.observed.map(k=>memories[k][1]).join('  ·  ')+'</p>':'')+
- '<details><summary>Battle log</summary><div class="feed">'+s.feed.map(e=>'<p><b>'+e.t.toFixed(1)+'s</b>　'+e.msg+'</p>').join('')+'</div></details><div class="pair">'+btn('Replay','replay')+btn('Reactions','memory')+btn('Retry','reset')+(s.result==='win'?btn(s.cup?'Next round':s.index===6?'Finish':'Next wave','advance','primary'):'')+'</div>')
+ (!simple()&&s.observed.length?'<p>Reactions　'+s.observed.map(k=>memories[k][1]).join('  ·  ')+'</p>':'')+
+ '<details><summary>Battle log</summary><div class="feed">'+s.feed.map(e=>'<p><b>'+e.t.toFixed(1)+'s</b>　'+e.msg+'</p>').join('')+'</div></details><div class="pair">'+btn('Replay','replay')+(simple()?'':btn('Reactions','memory'))+btn('Retry','reset')+(s.result==='win'?btn(s.cup?'Next round':s.index===6?'Finish':'Next wave','advance','primary'):'')+'</div>')
 }
 function council(){
  show('Waves　'+data.conquered.length+' / 7','<div class="grid">'+
@@ -2549,7 +2562,7 @@ const Vigil=(()=>{
  ]
  const replies=['holds guard','slips back','rolls late','shields an ally','steals health','swings first']
  Object.assign(tests,{
-  foreseen:['They know this move',s=>!!s.watch?.known[s.h.id]],
+  foreseen:['They learned this move',s=>!!s.watch?.known[s.h.id]],
   vulnerable:['Long recovery',s=>s.h.intent==='recover'&&s.h.timer>.22],
   marked:['Enemy hit me last',s=>s.watch?.wound===s.h.id],
   unpaid:['Override ready',s=>!!s.watch&&!s.watch.paid],
@@ -2654,7 +2667,7 @@ const Vigil=(()=>{
    else if(h.kind===5){intent(h,'strike',.24)}
   }
   if(learning[k]>=2&&w.known[h.id]!==k){
-   w.known[h.id]=k;w.newTell={id:h.id,t:s.t,k}
+   s.lastLearned=k;w.known[h.id]=k;w.newTell={id:h.id,t:s.t,k}
    record(s,h.name+' learned '+skills[k][0],-1)
   }
  }
@@ -2831,7 +2844,7 @@ const ScriptRoom=(()=>{
    rows.forEach((el,j)=>{
     el.classList.toggle('active',!!v&&j===v.j)
     const n=book()[j][4]||0
-    el.querySelector('.move small').textContent=n?Vigil.runes[n][0]:'Then'
+    el.querySelector('.move small').textContent=n?Vigil.runes[n][0]:''
    })
    const legacy=data.apprentice
    journal.innerHTML='<div class="proof"><label>'+(v?skills[v.key][0]+'　'+v.at.toFixed(2)+' s':forecast.length?'Preview':'No matching rule')+'</label>'+forecast.map((a,i)=>btn(String(a.j+1),'proof '+i,i===hot?'played':'')).join('')+'</div><p>'+(legacy&&s.index&&!s.cup&&w.rival!==undefined?s.team[w.rival].job+' knows '+skills[legacy.key][0]+'.':v?'Rule '+(v.j+1)+' strikes '+s.team[v.target].name+'.':'')+'</p>'
@@ -2846,9 +2859,9 @@ const ScriptRoom=(()=>{
    const progress=act&&!s.b.fired?1-s.b.timer/s.b.duration:0
    el.style.setProperty('--u',Math.max(0,progress)*100+'%')
    if(mode==='fight'||mode==='end'){
-    q.textContent=act&&!s.b.fired?'Windup '+Math.max(0,s.b.timer).toFixed(1):trained?'Learned':cd>0?cd.toFixed(1)+' s':book()[i][4]?Vigil.runes[book()[i][4]][0]:''
+    q.textContent=''
    }
-   el.classList.toggle('studied',trained)
+   el.classList.toggle('studied',false)
    el.classList.toggle('scar',w.cut===i&&w.phase===s.stage)
    if(mode==='pause'||mode==='end')el.querySelector('.rune').innerHTML='<b>'+Math.round(w.rows[s.stage+':'+i]||0)+'</b>'
   }
@@ -2857,9 +2870,9 @@ const ScriptRoom=(()=>{
   const last=w.last
   const known=s.team.find(h=>h.hp&&w.known[h.id])
   let summary=last?strongest.name+' dealt '+Math.round(w.harm[strongest.id])+'  ·  '+(last.k?skills[last.k][0]+' '+(last.wind?'windup':'recovery'):'waiting'):'No damage taken'
-  if(mode==='fight'&&known)summary=known.name+' '+Vigil.replies[known.kind]+' vs '+skills[w.known[known.id]][0]
+
   if(mode==='end')summary=last?strongest.name+' dealt '+Math.round(w.harm[strongest.id])+' to you.':'No damage taken'
-  if(mode==='fight'&&w.newTell&&s.t-w.newTell.t<1.38)summary=s.team[w.newTell.id].name+' learned '+skills[w.newTell.k][0]
+
   if(prompt)summary='Skip windup and cooldown for 24 health.'
   if(mode==='fight'&&w.rival!==undefined&&s.team[w.rival].copying)summary=s.team[w.rival].job+' copies '+skills[w.legacy.key][0]
   journal.innerHTML=(mode==='end'?'<label>Health lost per rule</label>':btn(prompt?'Choose a rule':w.paid?'Used on rule '+(w.cut+1):'Override rule   −24 health','cutin','bloodcut',w.paid||s.b.hp<=24))+'<p>'+summary+'</p>'
@@ -2916,15 +2929,78 @@ resize();window.onresize=resize
 function btn(txt,act,cl='',dis=false){return '<button class="'+cl+'" data-act="'+act+'" '+(dis?'disabled':'')+'>'+txt+'</button>'}
 function show(title,html){focusStage(false);$('title').innerHTML=title;$('body').innerHTML=html;$('veil').hidden=false;$('title').closest('article').scrollTop=0}
 function closeModal(){$('veil').hidden=true}
-function simple(){return !!s.firstResult||s.raid&&!s.cup&&!s.index&&!data.played&&!data.conquered.length}
+let swordPoint
+const glyphs={
+ ward:'M12 2L21 5V11Q21 17 12 22Q3 17 3 11V5Z M12 6V17L17 11V8Z',
+ rush:'M1 4L9 12L1 20H7L15 12L7 4ZM10 4L18 12L10 20H16L24 12L16 4Z',
+ cross:'M1 17L16 1L8 16ZM8 23L23 7L15 22Z',
+ pommel:'M1 12L8 9L6 2L13 7L19 2L18 10L24 12L17 15L19 22L12 18L6 22L8 15Z',
+ cleave:'M3 22L1 20L6 15L3 12L5 10L8 13L18 3L23 1L21 7L11 16L14 19L12 21L9 18Z',
+ spear:'M1 21L14 8L12 6L23 1L18 12L16 10L3 23Z',
+ quake:'M1 8L9 12L7 2L15 13L22 7L17 17H7ZM2 19H22V22H2Z',
+ drain:'M12 1Q-5 22 12 22Q29 22 12 1Z',
+ hook:'M3 2H7V14Q13 24 17 12H12L21 5V14Q13 31 3 15Z',
+ cut:'M0 10H15L12 6L24 12L12 18L15 14H0Z',
+ flame:'M11 1Q12 10 5 9Q0 21 12 22Q24 20 19 6L16 11Z',
+ crown:'M3 7L8 1L22 9L17 15L12 12L5 23L2 21L9 10Z',
+ shade:'M3 12Q8 22 21 18Q6 30 3 12ZM9 1Q2 12 19 14Q23 3 9 1Z',
+ feast:'M9 2H15V9H22V15H15V22H9V15H2V9H9Z'
+}
+function moveIcon(key){
+ return '<svg class="moveIcon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="'+glyphs[key]+'"/></svg>'
+}
+function shieldIcon(c,key,active){
+ c.save()
+ const scale=active?1.2:1
+ c.scale(scale,scale)
+ c.fillStyle='#18202a'
+ c.strokeStyle=active?'#fff2b0':'#91e4f9'
+ c.lineWidth=2
+ const badge=new Path2D('M0 -21L19 -15V1Q17 15 0 24Q-17 15 -19 1V-15Z')
+ c.fill(badge);c.stroke(badge)
+ c.translate(-12,-13);c.fillStyle=c.strokeStyle
+ c.fill(new Path2D(glyphs[key]),'evenodd')
+ c.restore()
+}
+function linkRule(c,state){
+ if(mode!=='fight'||theatre||state!==s||!swordPoint||state.row<0)return
+ const f=(state.t-state.ruleAt)/.49
+ if(!(f>=0&&f<1))return
+ const row=$('rules').children[state.row]
+ if(!row)return
+ const a=row.getBoundingClientRect(),b=c.canvas.getBoundingClientRect()
+ const y=(a.top+a.height/2-b.top)*c.canvas.height/b.height
+ const x=c.canvas.width,u=Math.min(1,f*2.7),v=Math.max(0,(f-.34)/.66)
+ const dx=swordPoint.x-x,dy=swordPoint.y-y
+ c.save();c.resetTransform()
+ c.globalAlpha=.88*(1-f*f);c.strokeStyle='#ffdc87';c.lineWidth=3
+ c.shadowColor='#ff882a';c.shadowBlur=11
+ c.beginPath();c.moveTo(x+dx*v,y+dy*v);c.lineTo(x+dx*u,y+dy*u);c.stroke()
+ c.fillStyle='#fff7ca';c.beginPath();c.arc(x+dx*u,y+dy*u,6,0,Math.PI*2);c.fill()
+ c.restore()
+}
+
+function simple(){return !!s.raid&&!s.cup&&s.index<3}
+function openingChoice(){return simple()&&!s.index&&!data.played&&!data.edited&&!data.conquered.length}
+function resultNote(){
+ const lost=s.losses
+ const learned=s.lastLearned||s.watch?.newTell?.k
+ const worst=['guarded','evaded','resisted','missed'].sort((a,b)=>lost[b]-lost[a])[0]
+ if(learned&&(worst==='resisted'||!lost[worst]||s.watch?.acts.some(a=>a.key===learned&&a.read)))
+   return 'They learned '+skills[learned][0]+'. Use something else.'
+ if(!lost[worst])return ''
+ return {guarded:'Shields blocked ',evaded:'Enemies dodged ',resisted:'Enemies resisted ',missed:'Out of range · '}[worst]+lost[worst]+' damage.'
+}
 function resultName(){return s.result==='win'?'Victory':s.b.hp<=0?'You died':'Time up'}
 function rules(){
  $('frame').classList.toggle('simple',simple())
+ $('frame').classList.toggle('firstBattle',simple()&&!data.played&&!data.conquered.length)
+ $('frame').classList.toggle('choosing',mode==='ready'&&openingChoice())
  $('frame').classList.toggle('basic',simple()||!!(s.raid&&!s.cup&&data.conquered.length<2))
  $('frame').classList.toggle('early',!!(s.raid&&!s.cup&&data.conquered.length<2))
  $('frame').dataset.mode=mode
  const frozen=mode==='replay'||mode==='fight'||mode==='pause'
- $('rules').innerHTML=book().map(([cond,key,and],j)=>'<div class="row"><div class="index">'+(j+1)+'</div><div class="when">'+btn(tests[cond][0],'cond '+j,'cond',frozen)+btn(and?'& '+tests[and][0]:'＋ condition','and '+j,'extra',frozen)+'</div><em>›</em>'+btn('<small>Then</small>'+skills[key][0],'move '+j,'move',frozen)+'<div class="arrows">'+btn('▲','up '+j,'',!j||frozen)+btn('▼','down '+j,'',j===4||frozen)+'</div></div>').join('')
+ $('rules').innerHTML=book().map(([cond,key,and],j)=>'<div class="row"><div class="index">'+(j+1)+'</div><div class="when">'+btn(tests[cond][0],'cond '+j,'cond',frozen)+btn(and?'& '+tests[and][0]:'＋ condition','and '+j,'extra',frozen)+'</div><em>›</em>'+btn('<small></small>'+moveIcon(key)+skills[key][0],'move '+j,'move',frozen)+'<div class="arrows">'+btn('▲','up '+j,'',!j||frozen)+btn('▼','down '+j,'',j===4||frozen)+'</div></div>').join('')
  $('phases').innerHTML=second()?btn('Phase 1','phase 0',!editingSecond?'chosen':'',frozen)+btn('Phase 2 · 50%','phase 1',editingSecond?'chosen':'',frozen):'<label></label>'
  reflexPanel()
  $('slots').innerHTML=[0,1,2].map(j=>btn(['1','2','3'][j],'slot '+j,j===data.slot?'selected':'',frozen)).join('')
@@ -2935,16 +3011,22 @@ function rules(){
  $('school').textContent='Passive · '+arts[data.schools[data.slot][s.raid?editStage:0]][0]
 
  if(s.raid)raidRules(frozen)
+ if(simple()){
+  $('slots').hidden=true
+  for(const [j,row] of Array.from($('rules').children).entries()){
+   row.classList.toggle('mainChoice',book()[j][0]==='always')
+   row.firstElementChild.textContent=j+1
+  }
+ }else $('slots').hidden=false
  ScriptRoom.install()
 }
 function combatRead(){
  const b=s.b
  if(mode==='ready')return ''
  if(s.result)return resultName()
- if(s.edge>s.t)return 'Counter   ·   +18 through guard'
- const recent=s.fx.findLast(e=>s.t-e.t<.62&&['sunder','riposte','collapse','feint'].includes(e.type))
- if(recent)return {sunder:'Guard broken',riposte:'Counter   ·   +18',collapse:'Rally stopped   ·   +31% ultimate',feint:'Feint   ·   delayed strike'}[recent.type]
- if(s.braced>s.t)return 'Party resists '+skills[s.readMove][0]
+ if(s.interruptAt!=null&&s.t-s.interruptAt<.6)return 'INTERRUPTED!'
+ const recent=s.fx.findLast(e=>s.t-e.t<.62&&['sunder','riposte','parry'].includes(e.type))
+ if(recent)return recent.type==='sunder'?'GUARD BROKEN!':'COUNTER!'
  if(!b.move)return 'Waiting'
  const action=skills[b.move][0]
  const effect=b.fired?({miss:'Missed',resist:'Resisted',hit:'Hit'}[b.outcome]||(b.shield>0?'Shield up':'Recovery')):'Windup'
@@ -2959,9 +3041,12 @@ function hud(){
  $('clock').textContent=s.t<1?'1:00':'0:'+('0'+Math.max(0,Math.ceil(60-s.t))).slice(-2)
  $('action').textContent=combatRead()
  Array.from($('rules').children).forEach((el,j)=>{
-  el.classList.toggle('active',s.row===j)
+  el.classList.toggle('active',mode!=='end'&&s.row===j)
+  const move=book()[j][1],left=b.cd[move]||0
+  el.style.setProperty('--readyPct',100*Math.max(0,1-left/Math.max(.01,skills[move][2]+(book()[j][4]===4?1:0)))+'%')
+  el.classList.toggle('recharging',left>0&&mode==='fight')
   let cd=b.cd[book()[j][1]]
-  el.querySelector('.move small').textContent=cd>0?cd.toFixed(1)+' s':'Then'
+  el.querySelector('.move small').textContent=''
  })
  reflexHud();$('journal').innerHTML=fightNotes()
 }
@@ -3011,7 +3096,7 @@ function action(a){
  if(op==='startMove'){action('set '+v+' '+k);action('fight');return}
  if(op==='extras'){show('Extras','<div class="grid">'+btn('Duels  '+data.done.length+'/36','roster')+btn('Tournament','tourney')+btn('Intro','intro')+'</div>');return}
  if(op==='intro'){closeModal();Bell.begin();return}
- if(op==='fight'&&simple()&&!data.edited){
+ if(op==='fight'&&openingChoice()){
    const i=Math.max(0,book().findIndex(r=>r[0]==='always'))
    action('move '+i)
    $('body').querySelectorAll('[data-act^="set "]').forEach(el=>el.dataset.act='startMove '+el.dataset.act.slice(4))
@@ -3036,7 +3121,7 @@ function action(a){
   return
  }
  useMemory(op,j)
- if(op==='fight'){editStage=0;editingSecond=false;awaken();s=opening();Vigil.attach(s,data.apprentice);s.schools=data.schools[data.slot].slice();startedWithPhase=!!second();s.onEffect=onEffect;s.reflex=equipped()?.slice()||null;mode='fight';refresh();}
+ if(op==='fight'){editStage=0;editingSecond=false;awaken();s=opening();Vigil.attach(s,data.apprentice);s.schools=data.schools[data.slot].slice();startedWithPhase=!!second();s.onEffect=onEffect;s.reflex=simple()?null:equipped()?.slice()||null;mode='fight';refresh();}
  if(op==='phase'){editingSecond=!!j;reset()}
  if(op==='pause'){mode=mode==='pause'?'fight':'pause';refresh()}
  if(op==='speed'){speed=speed===4?1:speed*2;refresh()}

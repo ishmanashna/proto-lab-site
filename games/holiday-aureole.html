@@ -93,7 +93,7 @@ function sever(g){
   g.relics.push({x:720+509*cos(t),y:450+275*sin(t),a:t})
  }
  g.fire=[];g.warnings=[]
- announce(g,'Collect 3 feathers before the rival',2.4)
+ announce(g,'Grab 3 feathers before your rival!',2.4)
 }
 function ordeal(g,dt){
  const h=g.h
@@ -112,7 +112,7 @@ function ordeal(g,dt){
  g.relics=g.relics.filter(v=>!v.claimed)
  if(h.prayer>=3){metamorph(g);g.relics=[]}
  else if(h.deadline<=0||g.relics.length+h.prayer<3){
-  h.form=0;h.hp=max(1,h.hp-3);h.wings=0;g.relics=[];announce(g,'Race lost  ·  Wings lost',2)
+  h.form=0;h.hp=max(1,h.hp-3);h.wings=0;g.relics=[];announce(g,'No wings',2)
   flash(g,12);g.sound('hurt')
  }
 }
@@ -267,7 +267,7 @@ function metamorph(g){
  h.form=2;h.wings=3;h.hp=h.max;h.inv=3;h.dash=0;h.born=g.t
  g.shake=8;g.fracture=1;g.jolt=.55;g.sound('break')
  g.court=[];g.sentence=1.24;g.legion=0
- g.fire=[];announce(g,'Wings restored  ·  Full health',3)
+ g.fire=[];announce(g,'Wings back! Full health.',3)
  pulse(g,h,380,46,rose);radial(g,h,54,10);g.direction=-1
 }
 function host(g){
@@ -1103,7 +1103,7 @@ function pane(gm){
  }
  if(gm.fracture>0){
   at(h.x,h.y,.27*h.rank)
-  ctx.globalAlpha=gm.fracture*.65
+  ctx.globalAlpha=gm.fracture*.32
   around(7,i=>{
    line(0,0,26,-90,lamp,2);line(26,-90,-8,-198,lamp,1.5)
    line(-8,-198,60,-306,lamp);line(-8,-198,-123,-314,lamp,1.7)
@@ -1335,13 +1335,13 @@ function warning9(s,w,foreground){
   ctx.clip('evenodd')
  }
  if(!foreground){
-  slab(-1920,-radius-6,3840,2*radius+12,'#100619d9')
-  slab(-1920,-radius,3840,radius*2,active?'#ce2441':'#a321436b')
+  slab(-1920,-radius,3840,radius*2,active?'#ff254043':'#ff25401c')
  }else if(active){
   ctx.globalAlpha=Math.min(1,1+w.t*4)
-  line(-1920,0,1920,0,'#260c23',radius*2+9)
-  line(-1920,0,1920,0,'#fc2c49',radius*2)
-  line(-1920,0,1920,0,'#fff0c8',Math.max(3,radius*(1.15+w.t*4)))
+  for(const a of [-1,1]){
+   line(-1920,a*radius,1920,a*radius,'#fc2c49',10)
+   line(-1920,a*radius,1920,a*radius,'#fff0c8',3)
+  }
  }else{
   const squeeze=(1-stage)*radius
   for(const a of [-1,1]){
@@ -1450,7 +1450,6 @@ function battlefield(s){
  shadows9(s)
  crownFight9(s)
  seraph(r,rivalSize,s.t)
- seraph(p,size,s.t)
  ctx.restore()
  theft9(s)
  for(let v of s.veils){
@@ -1505,6 +1504,10 @@ function battlefield(s){
  for(let b of s.fire){
   at(b.x,b.y,b.a,b.rim?.88:1);show(thorn9);end()
  }
+ at(p.x,p.y)
+ glow(76,'#58fff56b')
+ end()
+ seraph(p,size,s.t)
  soulLight(s)
  if(p.pose?.hurt>0){
   ctx.globalAlpha=Math.min(1,p.pose.hurt*4)
@@ -2055,7 +2058,7 @@ function frontispiece(){
    line(39,-17,39,17,copper,1.4);label('Enter',91,1,20,lead);end()
   }
  }
- label('WASD    Move        ✦        Space    Dash        ✦        P    Pause',720,729,20,'#daefe9')
+ label('WASD    Move        ✦        Space    Dash',720,729,20,'#daefe9')
 }
 function meter(x,y,w,v,c){
  const n=Math.max(0,Math.min(v,1))
@@ -2079,15 +2082,17 @@ function hud9(s){
  if(!s.duel){
   const limit=Math.max(6,Math.ceil((Math.max(h.rank,r.rank)+1)/6)*6)
   for(const o of [h,r]){
-   const y=o.id?884:859
-   bold9((o.id?'Rival':'You')+'   Lv. '+(o.rank+1),103,y,18,o.hue)
+   const y=873,x=o.id?827:176
+   bold9((o.id?'Rival':'You')+'   Lv. '+(o.rank+1),o.id?1353:87,y,20,o.hue)
    const f=(o.rank+o.xp/o.need)/limit
-   meter(192,y,990,f,o.hue)
-   gem(192+990*Math.min(1,f),y,10,o.hue,W)
+   at(o.id?1264:x,y)
+   if(o.id)ctx.scale(-1,1)
+   meter(0,0,437,f,o.hue)
+   gem(437*Math.min(1,f),0,11,o.hue,W)
+   end()
   }
-  for(let i=1;i<limit;i++)line(192+i*990/limit,851,192+i*990/limit,892,'#080e20',2)
  }
- at(s.duel?0:603,0)
+ at(0,0)
  if(h.form===1){
   bold9(h.prayer+'/3   '+Math.ceil(h.deadline)+'s',705,873,21,ruby)
  }else if(h.form===2){
@@ -2143,7 +2148,7 @@ function choices(s){
   const effect=!forbidden&&o.levels[j]&&j===5?'Larger explosions':!forbidden&&o.levels[j]&&j===3?'+2 lightning damage':data[1]
   label(effect,0,482,19,forbidden?'#ff9b9f':W)
   if(forbidden){
-   label(o.wings===1?'Lose last 2 wings':'Lose 2 wings',0,563,21,'#ff9b9f')
+   label(o.wings===1?'Lose your last 2 wings':'Lose 2 wings',0,563,21,'#ff9b9f')
   }else{
    for(let p=0;p<4;p++)gem((p-1.5)*26,563,10,p<o.levels[j]?G:p===o.levels[j]?W:lead,p===o.levels[j]?A:copper)
   }
@@ -2156,7 +2161,6 @@ function choices(s){
   const x=1225
   seraph({...o,x,y:419,inv:0},.353,clock,true)
  }
- if(o.wings===1&&s.vow>=0)label('Win the 12s feather race to restore wings and health. Lose up to 3 health if you fail.',720,736,21,W)
 }
 function silence9(s){
  const paused=s.state==='pause',won=s.state==='victory'
@@ -2170,13 +2174,17 @@ function silence9(s){
  bold9(paused?'Resume    P':'Retry    Enter',0,1,25,lead)
  end()
  if(paused)label(muted?'Unmute    M':'Mute    M',720,706,22,W)
- label('Title    T',720,773,22,G)
+ label('Menu',720,773,22,G)
 }
 function tripDraw(){
  const s=pilgrimage
  if(!s){frontispiece();edging9();return}
  if(s.curtain){riteOpening9(s,1-s.curtain/1.63);edging9();return}
  if(s.state==='victory'&&s.end<1.84){verdict9(s);edging9();return}
+ if(s.state==='lost'||s.state==='victory'){
+  cathedralSky9(s,true)
+  silence9(s);edging9();return
+ }
  at(s.shake*sin(s.t*147),s.shake*cos(s.t*136));battlefield(s);end()
  if(!s.started&&s.state==='flight'){
   at(s.h.x,s.h.y)

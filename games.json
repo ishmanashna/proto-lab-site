@@ -557,5 +557,13 @@
     "pitch": "As a knight and a wizard, fight monsters and throw each other at targets to beat a living castle.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-el-autobus-que-no-podia-ir-mas-despacio",
+    "title": "el autobus que no podia ir mas despacio",
+    "genre": "Arcade racing",
+    "pitch": "Drive a bus full of passengers to the ferry and stay above the minimum speed or you’ll explode.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
