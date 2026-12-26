@@ -565,5 +565,13 @@
     "pitch": "Drive a bus full of passengers to the ferry and stay above the minimum speed or you’ll explode.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-axial",
+    "title": "Axial",
+    "genre": "Arcade racing",
+    "pitch": "You’re a cube racing four rivals on twisting tracks, rolling to match gate symbols for a speed boost.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
