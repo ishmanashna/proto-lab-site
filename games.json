@@ -341,5 +341,13 @@
     "pitch": "You and a partner play as two dolls who take turns spinning the cylinder and shielding each other to survive three rounds.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-fermata",
+    "title": "Fermata",
+    "genre": "Rhythm strategy",
+    "pitch": "You conduct an orchestra through three concerts and decide when to encourage your players and when to pressure them.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
