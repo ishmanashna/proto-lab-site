@@ -269,5 +269,29 @@
     "group": "Ten genres, one formula",
     "source": "proto-formula/protos/chess/builds/chess.html",
     "shot": "proto-formula/protos/chess/shots/chess-in-play.png"
+  },
+  {
+    "slug": "holiday-lemma",
+    "title": "Lemma",
+    "genre": "Incremental strategy",
+    "pitch": "Run an AI lab, train models to solve open problems, and teach them to design their own upgrades.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-aethermill",
+    "title": "Aethermill",
+    "genre": "Automation RPG",
+    "pitch": "You're a mage who builds a machine that combines elemental orbs and casts spells in battle.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-aureole",
+    "title": "Aureole",
+    "genre": "Bullet heaven",
+    "pitch": "As a six-winged angel, dodge enemy fire and collect gems to upgrade your automatic attacks before facing your rival.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
