@@ -461,5 +461,13 @@
     "pitch": "You’re a drifter in 1958 hopping freight trains from Portland to Cape Town and back before winter.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-rift-ascendant",
+    "title": "Rift Ascendant",
+    "genre": "Incremental MOBA",
+    "pitch": "Lead a team of bots as one of five champions, farm minions to evolve, and destroy the enemy base.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
