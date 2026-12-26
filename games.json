@@ -437,5 +437,13 @@
     "pitch": "You run a 1969 rock festival, book bands, build stalls and direct the live show.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-blood-sun",
+    "title": "Blood Sun",
+    "genre": "Barbarian brawler",
+    "pitch": "You’re a barbarian fighting through the undead and climbing a giant beast to reach the Emperor.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
