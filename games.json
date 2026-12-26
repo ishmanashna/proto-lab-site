@@ -309,5 +309,21 @@
     "pitch": "You’re a plague that spreads across walls and floors, growing turrets and vines to eat the squads sent to burn you out.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-broken-computer",
+    "title": "Broken Computer",
+    "genre": "Repair puzzle",
+    "pitch": "You're a repair technician fixing a computer that won't start, from its jammed fan to its scrambled desktop.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-spellworks",
+    "title": "Spellworks",
+    "genre": "3D spell shooter",
+    "pitch": "You’re a wizard who chains spells together to fight through four rooms and defeat a dragon.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
