@@ -349,5 +349,13 @@
     "pitch": "You conduct an orchestra through three concerts and decide when to encourage your players and when to pressure them.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-well-nine",
+    "title": "Well Nine",
+    "genre": "First-person shooter",
+    "pitch": "You’re an engineer fighting through a burning oil field to blow up the pumps poisoning your village’s water.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
