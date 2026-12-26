@@ -365,5 +365,29 @@
     "pitch": "You drive to the beach, photograph roadside attractions and choose which views stay free of billboards.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-tidefold",
+    "title": "Tidefold",
+    "genre": "Flight race",
+    "pitch": "You're a bird chasing a giant manta through floating islands, dodging spikes and racing to clear a wave.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-household",
+    "title": "Household",
+    "genre": "First-person parkour",
+    "pitch": "You're a runner escaping a flood by jumping between concrete towers, sliding down rain channels and grappling through giant doorways.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-les-sans-nom",
+    "title": "Les Sans-Nom",
+    "genre": "First-person soulslike",
+    "pitch": "You’re an explorer trapped in the Paris Catacombs, fighting the dead and ringing two bells to open the gate.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
