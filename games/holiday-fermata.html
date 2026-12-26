@@ -888,15 +888,64 @@ function concertCurtain(){
 <script>
 "use strict";
 
+const argumentsByPlayer=[
+ ["Alma vs Ruth","Alma has added notes to her violin part. They run over Ruth's horn entrance.","If I wait for Ruth, the tune dies.","Play what's written.","Keep it, Alma."],
+ ["Nico moved his chair","Nico sits by the drums now, where he can hardly see you.","I follow Ezra's shoulders. Your stick tells me I'm late.","Back to your seat. Now.","Stay there."],
+ ["Ruth wants the long note","She wants to hold her high note into Alma's part. They aren't speaking.","She has thirty bars. I want one.","You stop when I stop you.","Hold it as long as you like."],
+ ["Ezra wants the opening","He wants to start the premiere alone on the drums. Nico hates it.","They'll feel that first hit all week.","You'll count like everyone else.","The opening is yours."]
+]
+function weekPortrait(i,x,y,s){
+ local(x,y,s);oval(0,0,110,110,black);ring(0,0,110,col[i],2);save();c.beginPath();c.arc(0,0,108,0,tau);c.clip()
+ local(0,-2,1.08,i%2?-1:1);let d=passive(i);d.rage=g.players[i].grudge>0?.97:.13;d.look=.8;portrait(i,now,d,1,1);restore();restore();restore()
+}
+function argumentChanges(i,hard){
+ const p=g.players[i],foe=g.players[rival(i)]
+ return [[p,"skill",hard?22:5],[p,"strain",hard?18:-12],[p,"trust",hard?-17:21],[foe,"trust",hard?9:-13]]
+  .map(([who,key,amount])=>[who,key,cap(who[key]+amount)-who[key]])
+}
+function settleArgument(i,hard){
+ if(screen!=="argument"||g.decisions?.[i])return
+ for(const [p,key,delta] of argumentChanges(i,hard))p[key]+=delta
+ const foe=g.players[rival(i)]
+ foe.grudge=(foe.grudge||0)+(hard?-1:2)
+ g[hard?"fear":"heart"]+=2
+ g.decisions??=[];g.decisions[i]=hard?"pressure":"encourage"
+ if(i!==3)sel=i
+ hits[i]=1;pit.tone(i,works[g.work].root+[19,0,7,-12][i],.44,.138)
+ screen=i===3?"ready":null
+ storeGame()
+}
+function argumentScene(){
+ const i=g.decisions?.[g.work]?3:g.work,p=g.players[i],foe=g.players[rival(i)]
+ const [title,scene,quote,...orders]=argumentsByPlayer[i].map(line=>
+  line.replace(/Alma|Nico|Ruth|Ezra/g,name=>named(g.players[artists.findIndex(a=>a[0].startsWith(name))])))
+ panel(1220,726,"",title)
+ if(p.sub){local(459,454,2.7);picture(i,0,0);restore()}else weekPortrait(i,459,454,1.36)
+ label(p.name+"   /   "+sections[i],459,644,16,col[i],"center")
+ para(scene,675,293,656,24,paper,"",1.24)
+ write("“"+quote+"”",675,395,28,ivory,"i","left",0,655)
+ orders.forEach((order,j)=>{
+  const hard=j===0,x=670,y=458+j*142,w=664,h=122
+  const tint=hard?col[0]:mint
+  hot(x,y,w,h,()=>settleArgument(i,hard))
+  bevel(x,y,w,h,hard?"#77242e":"#124c43",tint)
+  label(hard?"1   Pressure":"2   Encourage",x+22,y+35,16,hard?"#ffb49f":"#a4f6db","left",1)
+  write(order,x+212,y+35,26,ivory,"b","left",0,w-235)
+  line(tint,1,x+22,y+65,x+w-22,y+65)
+  const values=argumentChanges(i,hard).map(([who,key,v])=>v>0?"+"+v:v<0?"−"+(-v):"0")
+  write("Skill "+values[0]+"     Strain "+values[1]+"     Trust "+values[2]+"     ·     "+named(foe)+" trust "+values[3],x+22,y+92,20,ivory,"s","left",0,w-44)
+ })
+}
 function seasonScreen(){
  if(g.departures?.length)return "letter";
  if(g.offer)return "offer";
  if(g.work===works.length)return "end";
+ if(!g.decisions?.[g.work])return "argument";
  return null
 }
 function decision(i){
  if(screen==="letter"){g.departures.shift();storeGame();screen=seasonScreen();return}
- if(screen==="offer"){sign(g,i);storeGame();screen=null;return}
+ if(screen==="offer"){sign(g,i);storeGame();screen=seasonScreen();return}
 }
 function setChair(i){
  g.solo=i;sel=i;select(i);
@@ -2002,7 +2051,9 @@ function expressionScene(){
  }
  const q=f.duet
  if(f.ultimatum>0){
-  const [x,y]=[[228,343],[1372,356],[401,92],[1199,92]][q.lead]
+  const [cx,cy]=[[178,187],[1422,187],[401,92],[1199,92]][q.lead]
+  local(cx,cy,q.lead<2?.79:1)
+  const x=0,y=0
   bevel(x-203,y-46,406,92,"#101724ed",gold)
   write(named(g.players[q.lead]),x-180,y,24,ivory)
   for(let n=0;n<q.track.length;n++){
@@ -2012,6 +2063,7 @@ function expressionScene(){
   }
   ring(x+158,y,24,brass,4);ring(x+158,y,24,gold,5,-tau/4,-tau/4+tau*f.ultimatum/8)
   write(f.ultimatum,x+158,y,22,ivory,"bs","center")
+  restore()
 
  }else{
   const message=count?String(Math.ceil(-b)):f.resolved&&b-q.win<2?named(g.players[q.lead])+"   ·   "+(f.forced?"pressured":"in time"):f.life>0?f.call:f.give>=0?g.players[f.give].name+"   /   solo":""
@@ -2562,7 +2614,7 @@ function train(i){
 
  hits[sel]=1;pit.tone(sel,works[g.work].root+[19,0,7,-12][sel],.53,.174);storeGame()
 }
-function brief(){g.solo=sel;screen="ready"}
+function brief(){g.solo=sel;screen=g.work===2&&!g.decisions?.[3]?"argument":"ready"}
 function studyBrief(){if(g.time>=5){g.solo=sel;screen="study"}}
 function readThrough(){
  if(g.time<5)return;
@@ -2672,7 +2724,8 @@ function panel(w,h,kicker,t){
 function popup(){
  let w=works[g.work]||works[2];
 
- if(screen==="reviews")eveningReview();
+ if(screen==="argument")argumentScene();
+ else if(screen==="reviews")eveningReview();
  else if(screen==="deskGuide")deskGuide();
  else if(screen==="office")meeting();
  else if(screen==="ready"||screen==="study")appointment();
@@ -2735,7 +2788,7 @@ function popup(){
    button("Play again",622,613,356,58,reset,"red","ENTER")
  }
 }
-function reset(){g=fresh();storeGame();backPrep()}
+function reset(){g=fresh();storeGame();backPrep();screen=seasonScreen()}
 function backPrep(){pit.wake();screen=null;mode="prep";response="";sel=0;r=null;energy=0}
 function accept(){advance(g,r);storeGame();backPrep();screen=seasonScreen();if(g.work===works.length)mode="end"}
 function closeMenu(){
@@ -2767,6 +2820,7 @@ function press(key){
   if(screen==="study"&&keys.includes(key)){setChair(keys.indexOf(key));return}
   if(screen==="letter"){if(key==="ENTER")decision(0);return}
   if(screen==="offer"){if(key==="1"||key==="2")decision(+key-1);return}
+  if(screen==="argument"){if(key==="1"||key==="2")settleArgument(g.decisions?.[g.work]?3:g.work,key==="1");return}
   if(screen==="ready"&&keys.includes(key)){setChair(keys.indexOf(key));return}
   if(screen==="result"){if(key==="R")start();if(key==="ENTER")accept();return}
   if(screen==="end"){if(key==="ENTER")reset();return}
