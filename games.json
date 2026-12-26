@@ -541,5 +541,13 @@
     "pitch": "You defend a sandcastle from six waves by building walls, firing sand mortars and draining floodwater.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-solo-queue",
+    "title": "Solo Queue",
+    "genre": "Gamer life sim",
+    "pitch": "You’re a ranked player picking champions and chasing wins while juggling exams, work and a girlfriend.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
