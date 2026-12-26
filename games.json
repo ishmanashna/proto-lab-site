@@ -293,5 +293,21 @@
     "pitch": "As a six-winged angel, dodge enemy fire and collect gems to upgrade your automatic attacks before facing your rival.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-crooked-poker",
+    "title": "Crooked Poker",
+    "genre": "Poker tournament",
+    "pitch": "You're playing poker against three cheats, and you can catch them, steal their cards or swap in a card from your sleeve.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-carnivora",
+    "title": "Carnivora",
+    "genre": "First-person strategy",
+    "pitch": "You’re a plague that spreads across walls and floors, growing turrets and vines to eat the squads sent to burn you out.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
