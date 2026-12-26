@@ -477,5 +477,21 @@
     "pitch": "You're a cat with 90 seconds to switch between windows and beat as many minigames as you can.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-highcourt",
+    "title": "Highcourt",
+    "genre": "Single-player MOBA",
+    "pitch": "Pick a champion, push your lane with four bots and destroy the enemy base to climb the ranked ladder.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-crown-draw",
+    "title": "Crown Draw",
+    "genre": "Chess poker",
+    "pitch": "You play chess cards against a cat dealer, capturing crowned pieces and making poker hands to multiply your score.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
