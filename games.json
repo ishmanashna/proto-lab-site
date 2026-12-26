@@ -357,5 +357,13 @@
     "pitch": "You’re an engineer fighting through a burning oil field to blow up the pumps poisoning your village’s water.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-free-country",
+    "title": "Free Country",
+    "genre": "Road trip",
+    "pitch": "You drive to the beach, photograph roadside attractions and choose which views stay free of billboards.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
