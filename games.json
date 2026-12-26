@@ -413,5 +413,13 @@
     "pitch": "Play White against five increasingly strong opponents and pick augments that change how your pieces move and capture.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-laguna",
+    "title": "Laguna",
+    "genre": "Gondola chase",
+    "pitch": "You’re a gondolier chasing a rival through Venice to grab the golden sun and carry it to the finish.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
