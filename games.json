@@ -389,5 +389,13 @@
     "pitch": "You’re an explorer trapped in the Paris Catacombs, fighting the dead and ringing two bells to open the gate.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-heavy-salvage",
+    "title": "Heavy Salvage",
+    "genre": "Grapple platformer",
+    "pitch": "You're a scavenger racing a rising flood, ripping parts off mechs and trying to reach a lift before your loot gets too heavy.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
