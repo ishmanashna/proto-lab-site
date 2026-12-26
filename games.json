@@ -397,5 +397,13 @@
     "pitch": "You're a scavenger racing a rising flood, ripping parts off mechs and trying to reach a lift before your loot gets too heavy.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-dead-air",
+    "title": "Dead Air",
+    "genre": "Horror shooter",
+    "pitch": "You're a TV camera operator trying to film a black hole, save your crew and earn $12,000 before the bank takes the van.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
