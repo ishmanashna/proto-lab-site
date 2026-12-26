@@ -549,5 +549,13 @@
     "pitch": "You’re a ranked player picking champions and chasing wins while juggling exams, work and a girlfriend.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-mimic",
+    "title": "Mimic!",
+    "genre": "Co-op dungeon brawler",
+    "pitch": "As a knight and a wizard, fight monsters and throw each other at targets to beat a living castle.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
