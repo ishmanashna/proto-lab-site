@@ -453,5 +453,13 @@
     "pitch": "You’re Kit, a reality TV contestant trying to survive seven votes and convince the people you sent home to award you $250,000.",
     "group": "Holiday prototypes",
     "date": "2026-12-26"
+  },
+  {
+    "slug": "holiday-on-the-road",
+    "title": "On the Road",
+    "genre": "Travel platformer",
+    "pitch": "You’re a drifter in 1958 hopping freight trains from Portland to Cape Town and back before winter.",
+    "group": "Holiday prototypes",
+    "date": "2026-12-26"
   }
 ]
