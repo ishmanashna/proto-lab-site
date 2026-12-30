@@ -1,5 +1,101 @@
 [
   {
+    "slug": "city-that-turns",
+    "title": "The City That Turns",
+    "genre": "Puzzle heist",
+    "pitch": "Turn rooms, connect bridges and slip past guards.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
+    "slug": "ricochet-royal",
+    "title": "Ricochet Royal",
+    "genre": "Physics combat",
+    "pitch": "Aim bank shots, break shields and defeat the opposing fighters.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
+    "slug": "redline-atlas",
+    "title": "Redline Atlas",
+    "genre": "Racing",
+    "pitch": "Race mountain and coastal roads. Balance speed, gears and heat.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
+    "slug": "drownline",
+    "title": "Drownline",
+    "genre": "Co-op rescue",
+    "pitch": "Share control of rescue drones and bring survivors to the surface.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
+    "slug": "silt",
+    "title": "Silt",
+    "genre": "Rescue strategy",
+    "pitch": "Plan a rescue team’s actions, then watch the plan unfold.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
+    "slug": "long-succession",
+    "title": "The Long Succession",
+    "genre": "Strategy",
+    "pitch": "Fight successive wars on a map shaped by earlier rulers.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
+    "slug": "dock-company",
+    "title": "Dock Company",
+    "genre": "Company management",
+    "pitch": "Compete for jobs and votes in one shipping company.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
+    "slug": "pack-street",
+    "title": "Pack Street",
+    "genre": "Deckbuilding",
+    "pitch": "Buy, trade and collect cards. Build your deck and win the league.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
+    "slug": "crossroads",
+    "title": "Crossroads",
+    "genre": "Strategy",
+    "pitch": "Build towns, move leaders and fight for points in shared regions.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
+    "slug": "missing-persons",
+    "title": "Missing Persons",
+    "genre": "Detective game",
+    "pitch": "Question witnesses, check evidence and find missing people.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
+    "slug": "guesthouse",
+    "title": "Guesthouse",
+    "genre": "Relationship sim",
+    "pitch": "Two people decide what to do with a house and their own lives.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
+    "slug": "bumper",
+    "title": "Bumper",
+    "genre": "Spectator racing",
+    "pitch": "Predict the races, interfere at gates and beat the other fans.",
+    "group": "Tabletop-inspired games",
+    "date": "2026-12-30"
+  },
+  {
     "slug": "nachtzug",
     "title": "Nachtzug",
     "genre": "German Expressionism",

@@ -1,0 +1,1190 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drownline</title><style>
+:root{color-scheme:dark;--ink:#13110e;--bone:#f1ddba;--helm:#e0e5c4;--winch:#eebd69;--gold:#ab8652;--rust:#8b4937}
+*{box-sizing:border-box}body{margin:0;background:#100e0b;color:var(--bone);font:13px/1.35 Georgia,serif;overflow:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 40% 40%,#44311b46,transparent 70%),repeating-linear-gradient(90deg,transparent 0,transparent 3px,#c3a77f04 4px);pointer-events:none}
+#frame{height:100vh;min-height:570px;display:grid;grid-template-rows:66px minmax(0,1fr) 128px;max-width:1800px;margin:auto;padding:0 24px;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #6f5635;gap:12px;background:linear-gradient(90deg,#1d160d,#17120f 65%,#21180e);padding:0 22px;position:relative} header:before,header:after{content:"◆";color:#a67b45;font-size:12px;position:absolute;top:24px}header:before{left:4px}header:after{right:4px}
+.kicker{letter-spacing:.2em;font:700 9px/1.3 Arial,sans-serif;color:#b29262;text-transform:uppercase}.logotype{font-family:Georgia,serif;font-size:24px;font-weight:bold;letter-spacing:-.03em;line-height:1}.logotype b{color:#d5a060;font-weight:normal}.mission{flex:1;display:flex;align-items:center;justify-content:center;gap:14px}.mission .n{font:36px/1 Georgia,serif;color:#d4a970}.mission h2{margin:0;font:700 18px/1.2 Georgia,serif;letter-spacing:.05em}.mission p{margin:2px 0 0;color:#a89c83;font:11px/1.2 Georgia,serif}.depth{min-width:170px;text-align:right;display:flex;gap:12px;align-items:center}.depth strong{font:700 24px/1 Georgia,serif;color:#e9dfbc}.depth.warning strong{color:#f18a5c}
+#meter{width:53px;height:53px;border-radius:50%;border:3px double #b8975d;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#a7874d,#4b361f 60%,#170e08);box-shadow:0 2px 5px #000}.needle{position:absolute;width:3px;height:19px;bottom:50%;left:calc(50% - 1.5px);background:#f1d89b;transform-origin:50% 100%;transform:rotate(120deg);box-shadow:0 0 4px #000}.dialCenter{width:7px;height:7px;background:#d9b37a;border:1px solid #3c2918;border-radius:50%;z-index:1}.dialTicks{position:absolute;inset:5px;border:1px dashed #d2b37a88;border-radius:50%}
+main{min-height:0;display:flex;align-items:stretch;justify-content:center;padding:8px 0}#stage{min-width:0;min-height:0;position:relative;width:100%;height:100%;border:1px solid #4f402a;background:#090a08;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 11px 40px #0008;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}
+#corner1,#corner2{position:absolute;width:23px;height:23px;pointer-events:none;border-color:#967344;border-style:solid}#corner1{top:7px;left:7px;border-width:2px 0 0 2px}#corner2{right:7px;bottom:7px;border-width:0 2px 2px 0}
+#toast{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:#2a1c12ef;border:1px solid #be9863;color:#f5e1b5;padding:9px 18px;opacity:0;transition:.18s;white-space:nowrap;pointer-events:none;font-size:13px;font-weight:bold;z-index:3;box-shadow:0 5px 25px #000d}
+footer{display:grid;grid-template-columns:1fr .95fr 1.25fr;gap:14px;border-top:1px solid #6f5635;padding:6px 0 9px;min-width:0;background:linear-gradient(180deg,#1a150e,#120f0c)}
+.operator{display:grid;grid-template-columns:104px 1fr;gap:7px;border:1px solid #7b5c3a;background:linear-gradient(120deg,#302619,#18130d 70%);padding:7px 10px;box-shadow:inset 0 0 18px #0008;position:relative}.operator:before,.operator:after{content:"";height:4px;width:4px;border-radius:50%;background:#c2975e;position:absolute;top:4px}.operator:before{left:4px}.operator:after{right:4px}.operator#pilotA{--role:#c7e4c2}.operator#pilotB{--role:#efbd76}.roleTitle{font:700 17px/1.0 Georgia,serif;color:var(--role);margin:5px 0 2px}.roleIcon{color:var(--role);font:19px/1 monospace;letter-spacing:-.08em;opacity:.8}.selected{font:10px/1 'Courier New',monospace;font-weight:bold;color:#d7c7a6;margin-top:8px}.roleFleet{display:grid;grid-template-columns:repeat(3,minmax(45px,1fr));gap:4px;margin:3px 0 6px}.unitCard{border:1px solid #70553a;padding:3px;text-align:center;font:700 11px/1 Arial,sans-serif;background:#1f180f;position:relative}.unitCard.sel{outline:2px solid var(--role);outline-offset:-2px;background:#503921}.unitCard span:last-child{display:block;color:#b7a283;font-size:9px;white-space:nowrap;margin-top:4px}.unitCard i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px}.keys{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}.keyrow{color:#baaa8d;display:flex;gap:3px;align-items:center;white-space:nowrap;font:10px Arial,sans-serif}.key{display:inline-block;border:1px solid #a48a61;border-bottom:2px solid #6e5031;border-radius:2px;min-width:16px;text-align:center;padding:2px 3px;color:#eddfbc;font:700 12px/1 monospace;background:#2c2317}.signalState{font:9px monospace;letter-spacing:.04em;color:var(--role);margin-top:5px;white-space:nowrap}
+.missionplate{display:flex;flex-direction:column;justify-content:center;text-align:center;min-width:0;padding:2px 8px;position:relative}.goalLine{font-weight:bold;font-size:14px;margin:2px 0 4px;line-height:1.1}.steps{display:flex;gap:7px;margin:4px auto 0;width:85%}.missionbar{height:3px;flex:1;background:#52432a}.missionbar.active{background:#e8c080}.missionbar.done{background:#b4d2ad}.cargo{display:flex;gap:4px;justify-content:center;margin:3px 0}.capsule{border:1px solid #72583b;padding:3px 5px;width:77px;background:#281e12;text-align:center;font:700 8px/1.0 monospace;color:#ad9977}.capsule b{display:block;font:12px/1.1 Georgia,serif;color:#e6c998}.capsule.saved{background:#37412b;color:#d7e5b7;border-color:#9cbd74}.capsule.carry{background:#593b21;border-color:#d4a46d;color:#ffe1a8}.footEnd{position:absolute;right:8px;top:-41px;display:flex;align-items:center;gap:8px;z-index:3}.footEnd button{font:10px monospace;text-transform:uppercase;color:#e1c89d;background:#251c12;border:1px solid #a27a48;padding:7px 9px;cursor:pointer}.footEnd button:hover{color:white;border-color:white}
+#overlay{position:absolute;inset:0;display:grid;align-items:center;justify-items:start;z-index:10;overflow:auto;padding:5.5vw;background:linear-gradient(90deg,#080705f7,#0b0907dd 34%,#0d0b0955 58%,transparent 84%)}.sheet{width:min(560px,47vw);text-align:left;position:relative;padding:15px 20px 24px;border-top:1px solid #b19161;border-bottom:1px solid #785b37;background:linear-gradient(90deg,#120d07d9,#100b076b);box-shadow:0 20px 70px #0005}.sheet:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 75% 4%,#eac48b14,transparent 66%)}.sheet h1{font:700 clamp(46px,6.6vw,89px)/.87 Georgia,serif;letter-spacing:-.085em;margin:19px 0;color:#f0d7ab;text-shadow:0 2px #44281a}.sheet h1 span{display:block;font:700 11px/1.3 monospace;text-transform:uppercase;letter-spacing:.32em;color:#d8ab65;margin:16px 0 5px}.sheet h2{font:normal 35px Georgia,serif;margin:12px 0}.sheet p{color:#cdbb9a;max-width:480px;margin:14px 0;font-size:15px}.sheet .dispatch{font-style:italic;border-left:2px solid #a87b47;padding-left:9px;color:#e3c18d;font-size:14px}.sheet .intro{color:#f3dec2;font-size:18px;max-width:500px;line-height:1.35}.legendGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #8a6c45;border-bottom:1px solid #8a6c45;padding:13px 0;margin:20px 0}.legendGrid strong{display:block;color:#d2e6c6;font:700 16px Georgia,serif}.legendGrid .right strong{color:#edb86f}.legendGrid span{font-size:12px;color:#b8a78a}.buttons{display:flex;gap:12px;flex-wrap:wrap}.primary,.secondary{padding:14px 18px;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;font:700 12px monospace;border:1px solid #dfb879;background:#dcb277;color:#211308;box-shadow:3px 4px 0 #7f4e27}.secondary{background:#2d2216;color:#e1c9a0;box-shadow:none;border-color:#ab8557}.primary:hover,.secondary:hover{filter:brightness(1.2)}.small{font-size:10px!important;letter-spacing:.04em;color:#b29970!important}.number{font:90px/.8 Georgia,serif;color:#ac85564e;position:absolute;right:15px;top:10px}.tag{border:1px solid #987248;padding:6px 9px;display:inline-block;color:#d2b78a;font:700 10px monospace;letter-spacing:.08em}#introSeal{display:none}
+body.title #frame,body.cinema #frame{grid-template-rows:1fr;padding:0;max-width:none}body.title header,body.title footer,body.cinema header,body.cinema footer{display:none}body.title main,body.cinema main{padding:0}body.title #stage,body.cinema #stage{border:0}body.title .sheet{background:linear-gradient(90deg,#100b07ce,#100b0722)}
+@media(max-width:1210px){#frame{padding:0 12px;grid-template-rows:59px minmax(0,1fr) 116px}footer{gap:7px}.operator{grid-template-columns:80px 1fr;padding:6px 7px}.roleTitle{font-size:15px}.unitCard{font-size:9px}.roleFleet{gap:2px}.unitCard span:last-child{font-size:7px}.keyrow{font-size:8px}.keys{gap:3px}.sheet{width:48vw;padding:15px}.sheet p{font-size:13px}.sheet h1{font-size:60px}}
+@media(max-height:700px){.sheet h1{font-size:48px}.sheet p{margin:7px 0;font-size:13px}.legendGrid{margin:9px 0;padding:8px}.sheet .intro{font-size:15px}.sheet{padding:13px 16px}.sheet .small{margin-top:12px}}
+.selected{font-size:13px;color:var(--role)}.signalState{font-size:10px;letter-spacing:0}.unitCard.sel{box-shadow:inset 0 0 12px #ccb57547}.unitCard{padding:5px 3px}.operator .roleIcon{opacity:1}.missionplate .goalLine{font-size:13px}
+
+#frame{grid-template-rows:66px 37px minmax(0,1fr) 128px}
+#serviceStrip{display:flex;align-items:center;gap:12px;padding:3px 12px;border-bottom:1px solid #6c5735;background:linear-gradient(90deg,#241a11,#171f19 55%,#221a11);overflow:hidden}
+#serviceLabel{font:700 12px Georgia,serif;color:#e3c696;white-space:nowrap;min-width:122px}
+#manifestNames{display:flex;justify-content:space-between;align-items:center;gap:6px;flex:1}
+.manifestGroup{display:flex;align-items:center;justify-content:center;gap:5px;border-left:1px solid #70593c;padding-left:8px;white-space:nowrap}
+.manifestGroup>b{color:#ac9064;font:700 10px monospace}
+.manifestName{font:11.6px Georgia,serif;color:#877964;white-space:nowrap}
+.manifestName i{display:inline-block;width:7px;height:7px;border-radius:50%;border:1px solid #826e49;background:#332a1b;margin-right:3px}
+.manifestName.watch{color:#e0c58f}.manifestName.safe{color:#ffdc94}.manifestName.safe i{background:#ffdf8d;box-shadow:0 0 7px #efc975}
+body.title #serviceStrip,body.cinema #serviceStrip{display:none}
+body.title #frame,body.cinema #frame{grid-template-rows:1fr}
+.archiveSheet{width:min(710px,65vw)}.archiveMode{font:13px Georgia;margin-bottom:12px}.archiveMode select{background:#30281b;border:1px solid #b48b55;color:#e7d4a9;padding:5px 10px}
+.contractRow{display:grid;grid-template-columns:1.55fr 1fr auto auto;gap:9px;align-items:center;border-top:1px solid #755b39;padding:8px 0}.contractRow b{font:14px Georgia}.contractRow span{font:11px monospace;color:#c4ad85}.contractRow button{padding:7px 10px;font-size:10px}.contractRow button:disabled{opacity:.42;cursor:default}
+#overlay.ending{padding:0;background:transparent;align-items:end;justify-items:center;pointer-events:none;overflow:visible}
+.endControls{display:flex;gap:14px;justify-content:center;margin:0 0 24px;pointer-events:auto}
+.endControls button{box-shadow:0 4px 8px #0006}.endControls .secondary{background:#2b2920e9}
+@media(max-width:1210px){#frame{grid-template-rows:59px 32px minmax(0,1fr) 116px}.manifestGroup{gap:3px;padding-left:4px}.manifestName{font-size:9px}.manifestName i{width:5px;height:5px;margin-right:2px}#serviceLabel{font-size:10px;min-width:100px}#serviceStrip{gap:6px;padding:2px 6px}}
+</style></head><body>
+<div id="frame"><header><div><div class="kicker">Rescue team · 1912</div><div class="logotype">DROWN<b>LINE</b></div></div><div class="mission"><div class="n" id="chapterNum">I</div><div><h2 id="chapterTitle">Winter Garden</h2><p id="chapterBrief">Rescue three survivors.</p></div></div><div class="depth"><div id="meter"><div class="dialTicks"></div><div class="needle" id="needle"></div><div class="dialCenter"></div></div><div><div class="kicker">Hull integrity</div><strong id="timer">100%</strong></div></div></header><div id="serviceStrip"><span id="serviceLabel">Rescue record</span><div id="manifestNames"></div></div>
+<main><div id="stage"><canvas id="screen" width="1320" height="760"></canvas><div id="corner1"></div><div id="corner2"></div><div id="toast"></div></div></main>
+<footer><div class="operator" id="pilotA"><div><div class="kicker">Operator A</div><div class="roleTitle">Left / right</div><div class="roleIcon">◂ ━ ▸</div><div class="selected" id="selectA">VESSEL / 01</div></div><div><div class="roleFleet" id="fleetA"></div><div class="keys"><div class="keyrow"><span class="key">A</span><span class="key">D</span> move</div><div class="keyrow"><span class="key">Q</span><span class="key">E</span> select</div><div class="keyrow"><span class="key">F</span> flash</div></div><div class="signalState" id="signalA">SIGNAL READY</div></div></div>
+<div class="missionplate"><div class="kicker">Goal</div><div class="goalLine" id="directive">Rescue the survivors</div><div class="cargo" id="cargo"></div><div class="steps" id="steps"></div><div class="footEnd"><span class="kicker" id="radio">No talking</span><button id="pauseBtn">Esc: pause · Tab: map</button></div></div>
+<div class="operator" id="pilotB"><div><div class="kicker">Operator B</div><div class="roleTitle">Up / down</div><div class="roleIcon">▴ / ▾</div><div class="selected" id="selectB">VESSEL / 01</div></div><div><div class="roleFleet" id="fleetB"></div><div class="keys"><div class="keyrow"><span class="key">I</span><span class="key">K</span> move</div><div class="keyrow"><span class="key">U</span><span class="key">O</span> select</div><div class="keyrow"><span class="key">J</span> winch</div><div class="keyrow"><span class="key">L</span> flash</div></div><div class="signalState" id="signalB">SIGNAL READY</div></div></div></footer></div>
+<div id="overlay"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('screen');let ctx=canvas.getContext('2d'),worldCache=null,worldCacheIndex=-1;
+const W=1320,H=760,T=82,OX=250,OY=170;
+let camera={x:660,y:380,z:1,ready:false},overview=false,escapePhase=false,surge={phase:'calm',next:6},waveMarks=[],flare=0,chapterTime=0;
+const worldW=()=>OX*2+(map[0]?.length||19)*T,worldH=()=>OY*2+(map.length||9)*T;
+const VESSEL=[{name:'Tern',color:'#c7e3b2'},{name:'Mako',color:'#e7ad5c'},{name:'Rook',color:'#e89d85'}], ROMAN=['I','II','III','IV','V'];
+function makeMap(w,h,blocks,holes,marks,sea=[]){
+ let m=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>x===0||y===0||x===w-1||y===h-1?'#':'.'));
+ for(let [x,y,ww,hh] of blocks)for(let yy=y;yy<y+hh;yy++)for(let xx=x;xx<x+ww;xx++)m[yy][xx]='#';
+ for(let [x,y,k] of holes)m[y][x]=k||'.';
+ for(let [x,y,ww,hh] of sea)for(let yy=y;yy<y+hh;yy++)for(let xx=x;xx<x+ww;xx++)if(m[yy][xx]!=='#')m[yy][xx]='s';
+ for(let [x,y,k] of marks)m[y][x]=k;
+ return m.map(r=>r.join(''));
+}
+const LEVELS=[
+{title:'Winter Garden',brief:'The flooded ballroom wall is breaking.',seconds:235,directive:'Rescue the three passengers',hint:'The entry is safe while you learn the controls. Operator B starts with Tern; A starts with Mako. Use a flash instead of talking. Hold Tab to see the map.',story:'Halia was in the ballroom. Ceto and Neris reached the music room. The lower garden wall may break after the first rescue.',names:['Halia','Ceto','Neris'],map:makeMap(21,10,
+ [[6,1,1,8],[4,2,1,1],[4,4,1,1],[12,4,1,5],[16,1,1,3],[8,7,3,1]],
+ [[6,3,'.'],[12,6,'.'],[16,2,'.']],
+ [[1,1,'X'],[19,1,'X'],[2,2,'A'],[5,3,'B'],[3,7,'C'],[9,2,'*'],[15,7,'*'],[19,6,'*']])},
+{title:'Boiler Room',brief:'The boiler room has a pressure lock and a timed door.',seconds:255,directive:'Hold the lock and rescue the engineers',hint:'Stand on either pressure plate to open Lock I. Send another drone through and onto the far plate before moving the first drone. The second door opens and closes on a timer. The left rescue bell accepts all three engineers.',story:'Marlow is in the furnace room, Inez on the upper walkway, and Soren beside the machinery.',names:['Inez','Marlow','Soren'],map:makeMap(21,10,
+ [[6,1,1,8],[14,1,1,8],[9,2,3,1],[9,6,3,1]],
+ [[6,4,'G'],[14,4,'P']],
+ [[2,1,'X'],[2,2,'A'],[2,5,'B'],[3,7,'C'],[5,6,'o'],[8,4,'o'],[9,3,'*'],[16,2,'*'],[18,7,'*']])},
+{title:'Broken Promenade',brief:'Strong currents run between the broken hull sections.',seconds:260,directive:'Cross the currents and rescue three people',hint:'The upper current flows right and the lower one left. The broken funnel shelters Ada’s position. When the ribbons pull tight, move into shelter before the surge. Vertical currents separate the shelter from the far hull. Cross in calm water, but do not stop in the current. Either bell accepts all three survivors.',story:'Ada, Mina and Elian are in emergency pods along the promenade.',names:['Mina','Ada','Elian'],exterior:true,map:makeMap(24,11,
+ [[6,1,1,9],[17,1,1,9],[1,8,4,1],[18,8,4,1],[7,1,10,2],[7,8,10,2],[7,4,2,2],[15,4,2,2]],
+ [[6,3,'.'],[6,6,'.'],[17,3,'.'],[17,6,'.']],
+ [[1,1,'X'],[22,1,'X'],[2,2,'A'],[2,5,'B'],[3,7,'C'],[9,4,'*'],[19,3,'*'],[22,7,'*'],
+ [8,3,'>'],[9,3,'>'],[10,3,'>'],[11,3,'>'],[12,3,'>'],[13,3,'>'],[14,3,'>'],[15,3,'>'],
+ [8,6,'<'],[9,6,'<'],[10,6,'<'],[11,6,'<'],[12,6,'<'],[13,6,'<'],[14,6,'<'],[15,6,'<'],
+ [11,4,'v'],[11,5,'v'],[12,4,'v'],[12,5,'v']],
+ [[7,1,10,9]])},
+{title:'Sleeping Quarters',brief:'Flooded cabins surround the sickbay.',seconds:300,directive:'Hold both locks and rescue the cabin crew',hint:'Each lock has a pressure plate on both sides. Hold both locks with two drones so the third can cross. Move the holding drones to the far plates before releasing the near ones. Do not trap a loaded drone behind a closed door. Leaking pipes damage drones in the marked cells; the bunks are safe.',story:'Maeve, Tomas and Luca are trapped near the cabins and sickbay.',names:['Tomas','Maeve','Luca'],map:makeMap(23,11,
+ [[7,1,1,9],[14,1,1,9],[10,2,2,1],[10,7,2,1],[18,3,4,1],[18,7,4,1]],
+ [[7,4,'G'],[14,6,'H']],
+ [[2,1,'X'],[2,2,'A'],[2,5,'B'],[3,8,'C'],[6,6,'o'],[8,5,'o'],[13,5,'p'],[15,5,'p'],[10,5,'*'],[20,2,'*'],[19,8,'*'],
+ [12,3,'~'],[12,4,'~'],[12,6,'~'],[12,7,'~']])},
+{title:'Stern',brief:"Three survivors are trapped near the propeller machinery.",seconds:340,directive:'Rescue the bridge crew and all three drones',hint:'Use the pressure plates to cross the first lock, then wait for the timed door to open. Falling metal will open the upper route and close the lower one after drones have cleared it. Leave red columns before beams fall. Once all three survivors are safe, move the three drones to separate marked spots at the central escape bell. New upper escape routes will open.',story:'The captain, Orla and Felix are the last three survivors. Bring everyone and all three drones back.',names:['Orla','Felix','Captain'],exterior:true,final:true,map:makeMap(25,11,
+ [[7,1,1,9],[16,1,1,9],[10,2,3,1],[11,8,3,1],[20,3,1,4]],
+ [[7,4,'G'],[16,5,'P'],[20,5,'.']],
+ [[2,1,'X'],[23,1,'X'],[2,2,'A'],[2,5,'B'],[3,8,'C'],[6,6,'o'],[8,5,'o'],[11,6,'*'],[19,2,'*'],[23,8,'*'],
+ [10,4,'>'],[11,4,'>'],[12,4,'>'],[13,4,'>'],[14,4,'>'],[10,7,'<'],[11,7,'<'],[12,7,'<'],[13,7,'<'],[14,7,'<']],
+ [[8,1,8,9],[21,2,3,8]])}
+];
+let fracture={col:7,state:'quiet',next:10},debris=[],camEnergy=0;
+let mode='menu',stageIndex=0,style='couch',drones=[],pods=[],pads=[],gates=[],exits=[],map=[],sel=[0,0],time=0,capacity=100,started=false,ticks=0,last=0,remainder=0,blink=[-999,-999],ping=[],particles=[],shake=0,toastUntil=0,cut=0,cutStart=0,stageTime=0,muted=false,audio;
+let held=new Map(),prelude=false,lastSignal=[null,null],signalSeen=false,lastOpeningHint='',wreckEvent={state:'idle',at:0},revealUntil=0,revealed=false,impact={at:-999,label:'',loss:0},anchorHistory={};
+// The manifest is a physical service log, not an assumed chapter number.
+// Only completed winches write a named entry; retries discard the current chamber's provisional log.
+const PEOPLE={
+ Halia:{role:'Ballroom passenger',keepsake:'Wedding ribbon',color:'#9b5042',hair:'#523024',skin:'#e3ae84',hat:'ribbon',accent:'#ead2a2'},
+ Ceto:{role:'Music salon steward',keepsake:'Salon key',color:'#405e6b',hair:'#342c24',skin:'#c1956d',hat:'cap',accent:'#d6c5a4'},
+ Neris:{role:'Pianist',keepsake:'Music folio',color:'#627052',hair:'#8b6948',skin:'#e7b994',hat:'none',accent:'#b1c28e'},
+ Inez:{role:'Upper catwalk engineer',keepsake:'Brass caliper',color:'#607581',hair:'#382921',skin:'#b9896c',hat:'band',accent:'#d0b38b'},
+ Marlow:{role:'Stokehold engineer',keepsake:'Pocket watch',color:'#715d42',hair:'#3b3028',skin:'#d3aa80',hat:'cap',accent:'#ddb579'},
+ Soren:{role:'Cam engineer',keepsake:'Gear tooth',color:'#5d6e55',hair:'#ad9571',skin:'#e1bc9e',hat:'none',accent:'#c9ce99'},
+ Mina:{role:'Promenade passenger',keepsake:'Silk scarf',color:'#885c72',hair:'#422932',skin:'#e4b090',hat:'ribbon',accent:'#f2c8a9'},
+ Ada:{role:'Emergency capsule',keepsake:'Blue enamel brooch',color:'#438089',hair:'#68452f',skin:'#d3a87e',hat:'band',accent:'#b1deca'},
+ Elian:{role:'Promenade attendant',keepsake:'Polished whistle',color:'#8a7448',hair:'#49352c',skin:'#ac7b53',hat:'cap',accent:'#e5d09c'},
+ Tomas:{role:'Cabin crew',keepsake:'Cabin tally',color:'#586b80',hair:'#543e2d',skin:'#d8a67d',hat:'none',accent:'#c5cecc'},
+ Maeve:{role:'Sickbay attendant',keepsake:'Sickbay cross',color:'#9a9d8b',hair:'#513e32',skin:'#efc5a6',hat:'nurse',accent:'#be5547'},
+ Luca:{role:'Cabin boy',keepsake:'Wooden boat',color:'#9a6947',hair:'#a17947',skin:'#e7bd91',hat:'cap',accent:'#e0d1a1',child:true},
+ Orla:{role:'Chart room officer',keepsake:'Folded chart',color:'#984d44',hair:'#4c3326',skin:'#d8a07b',hat:'band',accent:'#e5c4a0'},
+ Felix:{role:'Bridge crew',keepsake:'Compass rose',color:'#48715f',hair:'#332e24',skin:'#b78765',hat:'none',accent:'#b9d1ac'},
+ Captain:{role:'Captain of Étoile',keepsake:'Ship crest',color:'#273f57',hair:'#b4aa91',skin:'#dfb797',hat:'captain',accent:'#e1be73'}
+};
+const ALL_NAMES=LEVELS.flatMap(l=>l.names);
+const STORE='drownline-wave6-service',PROFILE='drownline-wave6-archive';
+let service=[],stageLog=[],serviceReplay=false,variant='standard',chapterFlashes=0,records=[],archive={unlocked:0,completed:false,records:[]},lastRecovered=null,launch=null,radioRestored=false,ascentSaved=[];
+function manifest(){return serviceReplay?stageLog:[...service,...stageLog]}
+function getArchive(){try{let v=JSON.parse(localStorage.getItem(PROFILE)||'null');if(v&&Number.isInteger(v.unlocked)&&v.unlocked>=0&&v.unlocked<=4)return{unlocked:v.unlocked,completed:v.completed===true,records:Array.isArray(v.records)?v.records:[]}}catch(e){}return{unlocked:0,completed:false,records:[]}}
+function saveArchive(){try{localStorage.setItem(PROFILE,JSON.stringify(archive))}catch(e){}}
+function nameRecord(name){return manifest().find(e=>e.name===name)}
+function updateManifest(){
+ let safe=new Set(manifest().map(e=>e.name)),label=serviceReplay?'Replay record':'Rescue record';
+ $('serviceLabel').textContent=label+' · '+safe.size+'/'+(serviceReplay?3:15)+' safe';
+ $('manifestNames').innerHTML=LEVELS.map((l,i)=>'<div class="manifestGroup"><b>'+ROMAN[i]+'</b>'+l.names.map(n=>'<span class="manifestName '+(safe.has(n)?'safe':i===stageIndex?'watch':'')+'" title="'+PEOPLE[n].role+' · '+PEOPLE[n].keepsake+'"><i></i>'+n+'</span>').join('')+'</div>').join('');
+}
+function recordRescue(p,d,bell){
+ let data=PEOPLE[p.name],entry={name:p.name,zone:stageIndex,vessel:d.name,bell:bell.x<map[0].length/2?'port':'starboard',keepsake:data.keepsake,at:Math.round(stageTime*10)/10};
+ if(!stageLog.some(e=>e.name===p.name)){stageLog.push(entry);lastRecovered={...entry,shown:stageTime};updateManifest()}
+}
+function readCheckpoint(){try{
+ let p=JSON.parse(localStorage.getItem(STORE)||'null');
+ if(!p||!Number.isInteger(p.zone)||p.zone<1||p.zone>4||!['solo','couch'].includes(p.style)||!Array.isArray(p.service)||!Array.isArray(p.records))return null;
+ let expected=LEVELS.slice(0,p.zone).flatMap(l=>l.names);
+ if(p.service.length!==expected.length||expected.some(n=>!p.service.some(e=>e.name===n&&Number.isInteger(e.zone)&&LEVELS[e.zone]?.names.includes(n)&&VESSEL.some(v=>v.name===e.vessel))))return null;
+ return p;
+ }catch(e){return null}}
+function writeCheckpoint(zone){try{localStorage.setItem(STORE,JSON.stringify({zone,style,service,records}))}catch(e){}}
+function recordChapter(){
+ let rec={zone:stageIndex,style,variant,hull:Math.round(capacity*10)/10,flashes:chapterFlashes,seconds:Math.round(stageTime),names:stageLog.map(e=>e.name)};
+ if(serviceReplay){archive.records.push({...rec,replay:true});archive.records=archive.records.slice(-30);saveArchive();return}
+ service.push(...stageLog);stageLog=[];records.push(rec);
+ archive.unlocked=Math.max(archive.unlocked,Math.min(4,stageIndex+1));archive.records.push({...rec,replay:false});archive.records=archive.records.slice(-30);
+ if(stageIndex===4){archive.completed=service.length===15&&drones.every(d=>d.evacuated);try{localStorage.removeItem(STORE)}catch(e){}}
+ else writeCheckpoint(stageIndex+1);
+ saveArchive();updateManifest()
+}
+const keyBindings={a:[0,'west'],d:[0,'east'],q:[0,'prev'],e:[0,'next'],f:[0,'ping'],i:[1,'north'],k:[1,'south'],u:[1,'prev'],o:[1,'next'],j:[1,'interact'],l:[1,'ping']};
+const rand=(x,y,n=0)=>{let v=Math.sin(x*92.81+y*32.67+n*74.41)*43758.5453;return v-Math.floor(v)};
+function tone(kind){
+ if(muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let t=audio.currentTime;
+ const hit=(f,to,len,vol,shape='sine',offset=0)=>{let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.type=shape;o.frequency.setValueAtTime(f,t+offset);o.frequency.exponentialRampToValueAtTime(to,t+offset+len);g.gain.setValueAtTime(.0001,t+offset);g.gain.exponentialRampToValueAtTime(vol,t+offset+.009);g.gain.exponentialRampToValueAtTime(.0001,t+offset+len);o.start(t+offset);o.stop(t+offset+len+.01)};
+ const rustle=(len,vol,freq)=>{let n=Math.floor(audio.sampleRate*len),buf=audio.createBuffer(1,n,audio.sampleRate),a=buf.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)**2;let b=audio.createBufferSource(),g=audio.createGain(),filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=freq;b.buffer=buf;b.connect(filter);filter.connect(g);g.connect(audio.destination);g.gain.value=vol;b.start(t)};
+ if(kind==='radio'){rustle(.22,.16,2800);hit(920,915,.15,.035,'sine',.22);rustle(.7,.11,1200);return}
+ if(kind==='surge'){rustle(1.7,.16,1200);hit(70,43,1.3,.07,'triangle');return}
+ if(kind==='groan'){rustle(.8,.13,400);hit(125,57,.8,.07,'triangle');return}
+ if(kind==='move'){rustle(.22,.11,650);hit(108,65,.19,.075,'triangle');return}
+ if(kind==='cable'){rustle(.6,.11,1000);for(let n=0;n<6;n++)hit(245+n*11,95,.1,.036,'triangle',n*.16);return}
+ if(kind==='latch'){hit(170,76,.13,.09,'triangle');hit(540,230,.12,.04,'triangle',.04);return}
+ if(kind==='bell'){hit(525,521,.72,.07);hit(1350,1325,.53,.025);hit(804,798,.43,.018);return}
+ if(kind==='pingA'||kind==='pingB'){let f=kind==='pingA'?670:1010;hit(f,f*.97,.38,.07);hit(f*1.9,f*1.86,.24,.02);return}
+ let p={select:[380,250,.08,.05],save:[310,740,.35,.08],gate:[95,45,.4,.06],fail:[90,24,.5,.08],win:[420,1100,.75,.05],deny:[75,50,.09,.04]}[kind]||[110,65,.06,.04];hit(...p,kind==='gate'?'triangle':'sine')
+ }catch(e){}
+}
+function notify(text,secs=2){$('toast').textContent=text;$('toast').style.opacity=1;toastUntil=stageTime+secs}
+function cell(x,y,z){return{x:OX+x*T,y:OY+y*T,z}}
+function center(x,y){return{x:OX+x*T+T/2,y:OY+y*T+T/2}}
+function loadStage(i){
+ stageIndex=i;let L=LEVELS[i];stageLog=[];lastRecovered=null;chapterFlashes=0;launch=null;radioRestored=false;map=L.map.map(x=>x.split(''));drones=[];pods=[];pads=[];gates=[];exits=[];sel=i===0?[1,0]:[0,0];prelude=i===0;lastSignal=[null,null];signalSeen=false;lastOpeningHint='';ping=[];particles=[];blink=[-999,-999];time=L.seconds*(style==='solo'?1.5:1);capacity=100;fracture={col:11,state:'quiet',next:12};wreckEvent={state:'idle',at:0};revealUntil=0;revealed=false;impact={at:-999,label:'',loss:0};anchorHistory={};debris=[];camEnergy=0;started=false;held.clear();stageTime=0;shake=0;overview=false;escapePhase=false;surge={phase:'calm',next:8.5};waveMarks=[];flare=0;chapterTime=0;camera.ready=false;worldCacheIndex=-1;
+ if(serviceReplay&&variant==='alternate'){if(i===0){map[6][19]='.';map[7][15]='.';map[5][15]='*';map[7][19]='*'}if(i===2){map[4][9]='s';map[3][19]='.';map[5][14]='*';map[3][20]='*'}}
+ for(let y=0;y<map.length;y++)for(let x=0;x<map[y].length;x++){let k=map[y][x];if(k==='A'||k==='B'||k==='C'){const n='ABC'.indexOf(k);drones[n]={...VESSEL[n],x,y,px:x,py:y,targetX:x,targetY:y,carrying:null,dir:1,flash:0,rescue:null,pitch:0,evacuated:false,moored:false,thrust:null,blocked:null,swing:0,swingV:0,sag:0}}if(k==='*'){let name=L.names[pods.length];if(serviceReplay&&variant==='alternate'&&i===0)name=x===9?'Halia':x===15?'Neris':'Ceto';if(serviceReplay&&variant==='alternate'&&i===2)name=x===14?'Ada':x===20?'Mina':'Elian';pods.push({x,y,status:'waiting',name,id:pods.length})}if(k==='X')exits.push({x,y,lives:[],lit:-999});if(k==='o'||k==='p')pads.push({x,y,gate:k==='o'?'G':'H'});if(k==='G'||k==='H'||k==='P')gates.push({x,y,k,open:false});}
+ $('chapterNum').textContent=ROMAN[i];$('chapterTitle').textContent=L.title;$('chapterBrief').textContent=L.brief;$('directive').textContent=L.directive;$('steps').innerHTML=LEVELS.map((_,j)=>'<div class="missionbar '+(j===i?'active':j<i?'done':'')+'"></div>').join('');
+ updateHUD();updateManifest();setupGate(false);$('timer').textContent='100%';$('needle').style.transform='rotate(120deg)';$('timer').parentElement.parentElement.classList.remove?.('warning');
+}
+function setupGate(sound=true){
+ for(let g of gates){
+  let anchors=pads.filter(p=>p.gate===g.k).map(p=>drones.find(d=>!d.evacuated&&d.x===p.x&&d.y===p.y)?.name).filter(Boolean);
+  let onDoor=drones.some(d=>!d.evacuated&&d.x===g.x&&d.y===g.y);
+  let open=!g.broken&&((g.k==='P'?(!started||stageTime%9<5.4):anchors.length>0)||onDoor);
+  if(sound&&g.k!=='P'&&anchors.length>0&&anchorHistory[g.k]&&anchors.some(a=>!anchorHistory[g.k].includes(a)))notify('Holding '+anchors.join(' + ')+' / Lock '+(g.k==='G'?'I':'II'),1.8);
+  anchorHistory[g.k]=anchors;
+  if(open!==g.open&&sound){tone('gate');if(g.k!=='P')notify(open?'Pressure lock open':'Pressure lock closed',1.2)}
+  g.open=open;g.anchors=anchors;g.onDoor=onDoor;if(g.slide===undefined)g.slide=open?1:0;
+ }
+}
+function updateHUD(){
+ for(let role=0;role<2;role++){let s=role===0?'A':'B';$('select'+s).textContent=(role===0?'↔ ':'↕ ')+drones[sel[role]].name.toUpperCase();$('fleet'+s).innerHTML=drones.map((d,i)=>'<div class="unitCard '+(i===sel[role]?'sel':'')+'"><span><i style="background:'+d.color+'"></i>'+['△','◇','▣'][i]+' '+d.name+'</span><span>'+(d.evacuated?'SAFE':d.moored?'TETHERED':d.rescue?'WINCHING':d.carrying!==null?'ABOARD':'EMPTY')+'</span></div>').join('');}
+ $('cargo').innerHTML=pods.map(p=>'<div class="capsule '+(p.status==='saved'?'saved':p.status==='carried'||p.status==='lifting'||p.status==='unloading'?'carry':'')+'"><b>'+p.name+'</b>'+(p.status==='saved'?'SAFE':p.status==='carried'?'ABOARD':p.status==='lifting'||p.status==='unloading'?'WINCHING':'WAITING')+'</div>').join('');
+}
+
+function showMenu(){
+ document.body.classList.remove('cinema');document.body.classList.add('title');mode='menu';archive=getArchive();serviceReplay=false;variant='standard';service=[];records=[];loadStage(0);
+ let saved=readCheckpoint();$('overlay').style.display='grid';$('overlay').classList.remove('ending');$('overlay').innerHTML='<div class="sheet"><div class="kicker">1912 / RESCUE TEAM</div><div id="introSeal">RESCUE TEAM<br><b>Ⅲ</b><br>DEPTH / 2800 M</div><h1>DROWNLINE</h1><p class="intro">The passenger ship Étoile has sunk. Fifteen people are trapped inside. Rescue them with three shared drones.</p><p>Operator A moves left/right and B moves up/down. Both can switch between all three drones. Work together without talking, using flashes to signal.</p><div class="legendGrid"><div><strong>OPERATOR A</strong><span>Move any drone left or right. Switch drones and flash.</span></div><div class="right"><strong>OPERATOR B</strong><span>Move any drone up or down. Switch drones, winch and flash.</span></div></div><div class="buttons"><button class="primary" id="startCouch">Two players</button><button class="secondary" id="startSolo">Solo practice</button>'+(saved?'<button class="secondary" id="continueDive">Continue · '+LEVELS[saved.zone].title+' / '+saved.service.length+' safe</button>':'')+'<button class="secondary" id="serviceArchive">Rescue log</button></div><p class="small">SHARED KEYBOARD · LOCAL CO-OP · 5 AREAS</p></div>';
+ $('startCouch').onclick=()=>start('couch');$('startSolo').onclick=()=>start('solo');$('serviceArchive').onclick=showArchive;
+ if(saved)$('continueDive').onclick=()=>start(saved.style,saved.zone,saved);
+}
+function start(m,zone=0,saved=null,replay=false,v='standard'){
+ document.body.classList.remove('title','cinema');$('overlay').classList.remove('ending');
+ style=m;serviceReplay=replay;variant=v;service=saved?saved.service.slice():[];records=saved?saved.records.slice():[];loadStage(zone);briefing();
+}
+function showArchive(){
+ mode='menu';document.body.classList.add('title');$('overlay').classList.remove('ending');$('overlay').style.display='grid';
+ let rows=LEVELS.map((l,i)=>'<div class="contractRow"><b>'+ROMAN[i]+' · '+l.title+'</b><span>'+((archive.records||[]).filter(r=>r.zone===i).at(-1)?.hull!=null?'Last run: '+(archive.records||[]).filter(r=>r.zone===i).at(-1).hull+'% hull · '+(archive.records||[]).filter(r=>r.zone===i).at(-1).flashes+' flashes':'Not played')+'</span><button class="secondary" data-zone="'+i+'" '+(archive.unlocked<i?'disabled':'')+'>'+ (archive.unlocked<i?'Locked':'Replay')+'</button>'+((i===0||i===2)&&archive.completed?'<button class="secondary" data-alt="'+i+'">Alternate</button>':'')+'</div>').join('');
+ $('overlay').innerHTML='<div class="sheet archiveSheet"><div class="kicker">Étoile / rescue log</div><h2>Replay areas</h2><p>Replay a completed area without changing your campaign save. New survivor locations unlock after all five areas.</p><div class="archiveMode"><label>Mode <select id="replayStyle"><option value="couch">Two players</option><option value="solo">Solo practice</option></select></label></div>'+rows+'<div class="buttons"><button class="primary" id="backMenu">Main menu</button></div></div>';
+ $('backMenu').onclick=showMenu;for(let el of document.querySelectorAll('[data-zone],[data-alt]'))el.onclick=()=>{let alt=el.dataset.alt!=null;start($('replayStyle').value,Number(alt?el.dataset.alt:el.dataset.zone),null,true,alt?'alternate':'standard')};
+}
+
+function briefing(){mode='brief';$('overlay').style.display='grid';let L=LEVELS[stageIndex];$('radio').textContent=style==='solo'?'Solo practice':'No talking during the dive';$('overlay').innerHTML='<div class="sheet"><div class="number">'+ROMAN[stageIndex]+'</div><div class="kicker">Area '+(stageIndex+1)+' of '+LEVELS.length+(serviceReplay?' / replay':'')+'</div><h2>'+L.title+'</h2><p class="intro">'+L.brief+'</p><p class="dispatch">'+L.story+'</p><p>'+L.hint+(serviceReplay&&variant==='alternate'?' <em>Survivor locations have changed. The routes and rules are the same.</em>':'')+'</p><div class="tag">'+(stageIndex===0?'SAFE ENTRY · HULL TIMER PAUSED':'HULL TIMER STARTS WHEN YOU MOVE')+'</div><div class="buttons" style="margin-top:20px"><button class="primary" id="descend">Descend</button><button class="secondary" id="switchMode">'+(style==='solo'?'Use two players':'Use solo practice')+'</button><button class="secondary" id="return">Main menu</button></div></div>';$('descend').onclick=()=>{mode='play';$('overlay').style.display='none';tone('gate');if(stageIndex!==0)notify('Hold TAB for the full ship chart',2.2);camera.ready=false;canvas.focus()};$('return').onclick=showMenu;$('switchMode').onclick=()=>{style=style==='solo'?'couch':'solo';loadStage(stageIndex);briefing()}}
+function pause(){if(mode==='play'){mode='pause';held.clear();$('overlay').style.display='grid';$('overlay').innerHTML='<div class="sheet"><div class="kicker">Paused</div><h2>Dive paused</h2><p>The hull timer is paused. You can talk before resuming the dive.</p><div class="buttons"><button class="primary" id="resume">Resume dive</button><button class="secondary" id="retry">Retry area</button><button class="secondary" id="abort">Main menu</button></div></div>';$('resume').onclick=()=>{mode='play';$('overlay').style.display='none'};$('retry').onclick=()=>{loadStage(stageIndex);briefing()};$('abort').onclick=showMenu}else if(mode==='pause'){mode='play';$('overlay').style.display='none'}}
+$('pauseBtn').onclick=pause;
+function fail(){mode='fail';tone('fail');$('overlay').style.display='grid';$('overlay').innerHTML='<div class="sheet"><div class="kicker">Dive failed</div><h2>Hull failed.</h2><p>'+pods.filter(p=>p.status==='saved').length+' of 3 people rescued. Try again.</p><div class="buttons"><button class="primary" id="retry">Retry area</button><button class="secondary" id="abort">Main menu</button></div></div>';$('retry').onclick=()=>{loadStage(stageIndex);briefing()};$('abort').onclick=showMenu}
+function win(){
+ if(mode!=='play')return;
+ ascentSaved=manifest().slice();recordChapter();document.body.classList.add('cinema');$('toast').style.opacity=0;mode='cut';cut=0;cutStart=stageTime;radioRestored=false;tone(stageIndex===4?'bell':'win');held.clear();$('overlay').style.display='none';
+}
+function ending(){
+ if(serviceReplay){mode='complete';$('overlay').classList.add('ending');$('overlay').style.display='grid';$('overlay').innerHTML='<div class="endControls"><button class="primary" id="archiveAgain">Rescue log</button><button class="secondary" id="again">Main menu</button></div>';$('archiveAgain').onclick=showArchive;$('again').onclick=showMenu;return}
+ if(stageIndex<LEVELS.length-1){document.body.classList.remove('cinema');loadStage(stageIndex+1);briefing();return}
+ mode='complete';$('radio').textContent='Surface radio restored';$('overlay').classList.add('ending');$('overlay').style.display='grid';$('overlay').innerHTML='<div class="endControls"><button class="primary" id="archiveAgain">Rescue log</button><button class="secondary" id="again">Main menu</button></div>';$('archiveAgain').onclick=showArchive;$('again').onclick=showMenu;
+}
+
+function move(role,dx,dy){let d=drones[sel[role]];if(d.rescue||d.evacuated){tone('deny');return}let x=d.x+dx,y=d.y+dy,k=map[y]?.[x];if(!k||k==='#'||gates.some(g=>g.x===x&&g.y===y&&!g.open)||drones.some(other=>other!==d&&!other.evacuated&&other.x===x&&other.y===y)){d.blocked={dx,dy,start:stageTime,reason:drones.some(v=>v!==d&&v.x===x&&v.y===y&&!v.evacuated)?'DRONE IN WAY':k==='#'||!k?'WALL':'LOCK CLOSED'};tone('deny');return}
+ if(!started&&(!prelude||x>=7)){started=true;if(LEVELS[stageIndex].exterior)surge.next=stageTime+8.5;prelude=false;$('directive').textContent=LEVELS[stageIndex].directive;if(stageIndex===0)notify('Hull timer started. Rescue Halia.',2.8)}d.thrust={dx,dy,start:stageTime,role};d.blocked=null;d.swingV-=dx*4;d.sag+=Math.abs(dy)*.8;d.x=x;d.y=y;if(stageIndex===2&&!revealed&&x>=7){revealed=true;revealUntil=stageTime+5.0;notify('Find shelter from the current',2.4);tone('groan')}d.dir=dx!==0?dx:d.dir;d.pitch=dy*.23;d.flash=stageTime+.08;let p=center(x,y);for(let n=0;n<6;n++)particles.push({x:p.x,y:p.y,vx:(Math.random()-.5)*53,vy:-(20+Math.random()*65),life:.4+Math.random()*.45,color:'#7db7b7'});tone('move');setupGate();
+ if(k==='~'){damage(2.2,'PIPE DAMAGE');shake=4;notify('Current damaged the hull',.95)}if(escapePhase)refreshMoorings();
+}
+function interact(){
+ const d=drones[sel[1]];
+ if(d.rescue||d.evacuated){tone('deny');return}
+ let pod=pods.findIndex(p=>p.x===d.x&&p.y===d.y&&p.status==='waiting');
+ if(d.carrying===null&&pod>=0){pods[pod].status='lifting';d.rescue={kind:'lift',pod,start:stageTime,duration:2.55};tone('cable');notify('Lifting; keep '+d.name+' steady',1.25);updateHUD();return}
+ if(d.carrying!==null&&exits.some(p=>p.x===d.x&&p.y===d.y)){pods[d.carrying].status='unloading';d.rescue={kind:'unload',pod:d.carrying,start:stageTime,duration:2.65};tone('cable');notify('Transferring '+pods[d.carrying].name,1.3);updateHUD();return}
+ tone('deny');notify('Winch: move onto a survivor or rescue bell',1.4)
+}
+function updateRescues(){
+ for(let d of drones){let r=d.rescue;if(!r||stageTime-r.start<r.duration)continue;let p=pods[r.pod];if(r.kind==='lift'){d.carrying=r.pod;p.status='carried';d.swingV=.8;tone('latch');notify(p.name+' is aboard '+d.name,1.5)}
+ else{let bell=exits.find(e=>e.x===d.x&&e.y===d.y);if(bell){bell.lives.push(r.pod);bell.lit=stageTime}d.carrying=null;p.status='saved';recordRescue(p,d,bell);tone('bell');notify(p.name+' · '+PEOPLE[p.name].keepsake+' aboard',1.8)}
+ d.rescue=null;let c=center(d.x,d.y);for(let n=0;n<16;n++)particles.push({x:c.x,y:c.y+24,vx:(Math.random()-.5)*68,vy:-(20+Math.random()*65),life:.4+Math.random()*.6,color:'#dddbc0'});updateHUD();
+ if(pods.every(p=>p.status==='saved')){if(LEVELS[stageIndex].final){if(!escapePhase)beginLaunch();}else win();break}
+ }
+}
+function beginLaunch(){
+ escapePhase=true;time+=90;capacity=Math.max(capacity,35);map[2][11]='s';map[2][12]='s';worldCacheIndex=-1;breakDust(11,2,24);breakDust(12,2,24);
+ launch={at:stageTime,portAt:stageTime+7.5,port:'warn',camAt:stageTime+15,cam:'waiting',latchAt:0,secured:false,berths:[{x:11,y:1},{x:12,y:1},{x:13,y:1}],history:[]};
+ $('directive').textContent='Move all three drones to the escape bell';
+ notify(manifest().length+' RESCUED. BRING THE THREE DRONES TO THE BELL',3.4);tone('groan');flare=.68;refreshMoorings()
+}
+function refreshMoorings(){
+ if(!launch||launch.secured)return;
+ for(let d of drones){let moored=launch.berths.some(b=>d.x===b.x&&d.y===b.y)&&d.carrying===null;
+  if(moored&&!d.moored){tone('latch');launch.history.push({name:d.name,at:stageTime,berth:d.x});notify(d.name+' attached to the escape bell · '+drones.filter(v=>v.moored).length+' attached',1.8)}
+  if(moored!==d.moored){d.moored=moored;updateHUD()}
+ }
+}
+function tearGate(kind){
+ let g=gates.find(v=>v.k===kind);if(!g)return;
+ const x=g.x,y=g.y,openY=2;map[openY][x]='.';worldCacheIndex=-1;breakDust(x,openY,64);tone('surge');shake=8;
+ notify(kind==='G'?'Upper route on the left is open':'Upper route on the right is open',2.4)
+}
+function sealGate(kind){
+ let g=gates.find(v=>v.k===kind);if(!g||drones.some(d=>d.x===g.x&&d.y===g.y&&!d.evacuated))return false;
+ map[g.y][g.x]='#';g.broken=true;g.open=false;worldCacheIndex=-1;breakDust(g.x,g.y,40);return true
+}
+function updateLaunch(dt){
+ if(!launch||launch.secured)return;
+ if(launch.port==='warn'&&stageTime>=launch.portAt){tearGate('G');launch.port='clearing';launch.portAt=stageTime+1.6;launch.cam='warn';launch.camAt=stageTime+5.4}
+ if(launch.port==='clearing'&&stageTime>=launch.portAt&&sealGate('G')){launch.port='open';notify('Left lock blocked. Use upper route',2.0)}
+ if(launch.cam==='warn'&&stageTime>=launch.camAt){tearGate('P');launch.cam='clearing';launch.camAt=stageTime+1.6}
+ if(launch.cam==='clearing'&&stageTime>=launch.camAt&&sealGate('P')){launch.cam='open';notify('Right door blocked. Use upper route',2.0)}
+ refreshMoorings();
+ const ready=drones.every(d=>d.moored)&&launch.port==='open'&&launch.cam==='open';
+ if(ready&&!launch.latchAt){launch.latchAt=stageTime+1.2;notify('ALL THREE DRONES ATTACHED. RISING NOW',2);tone('bell')}
+ if(!ready)launch.latchAt=0;
+ if(ready&&stageTime>=launch.latchAt){launch.secured=true;for(let d of drones)d.evacuated=true;updateHUD();win()}
+}
+
+function act(role,action){if(mode!=='play')return;if(action==='prev'||action==='next'){for(let n=0;n<3;n++){sel[role]=(sel[role]+(action==='next'?1:2))%3;if(!drones[sel[role]].evacuated)break}tone('select');updateHUD();return}if(action==='ping'){if(stageTime-blink[role]<5)return;blink[role]=stageTime;chapterFlashes++;let d=drones[sel[role]];ping.push({role,id:sel[role],start:stageTime});lastSignal[role]={id:sel[role],time:stageTime};if(prelude&&role===1&&sel[1]===0)signalSeen=true;tone(role===0?'pingA':'pingB');return}if(action==='interact'){interact();return}if(action==='west')move(role,-1,0);if(action==='east')move(role,1,0);if(action==='north')move(role,0,-1);if(action==='south')move(role,0,1)}
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k==='tab'&&mode==='play'){e.preventDefault();overview=true;return}if(k==='escape'){e.preventDefault();pause();return}if(k==='m'&&!e.repeat){muted=!muted;notify(muted?'Sound muted':'Sound enabled',1.2);return}if(k in keyBindings){e.preventDefault();if(e.repeat||held.has(k))return;let a=keyBindings[k];act(...a);if(['west','east','north','south'].includes(a[1]))held.set(k,{a,next:stageTime+.26});}});window.addEventListener('keyup',e=>{if(e.key.toLowerCase()==='tab')overview=false;held.delete(e.key.toLowerCase())});window.addEventListener('blur',()=>{held.clear();overview=false;if(mode==='play')pause()});
+function rect(x,y,w,h,fill,stroke){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);if(stroke){ctx.strokeStyle=stroke;ctx.strokeRect(x+.5,y+.5,w-1,h-1)}}
+function line(x1,y1,x2,y2,col,lw=1){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function circ(x,y,r,fill,stroke,lw=1){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
+function text(txt,x,y,color,size=12,weight='normal',align='left'){ctx.font=weight+' '+size+'px "Courier New",monospace';ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(txt,x,y)}
+function rndRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+// The wreck is an authored side-on diorama; the navigation lattice is never drawn.
+function pathFill(pts,fill,stroke,lw=1){ctx.beginPath();for(let i=0;i<pts.length;i++)i?ctx.lineTo(...pts[i]):ctx.moveTo(...pts[i]);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
+function ellipse(x,y,rx,ry,fill,stroke,lw=1){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
+function linear(x1,y1,x2,y2,stops){let g=ctx.createLinearGradient(x1,y1,x2,y2);for(let z of stops)g.addColorStop(z[0],z[1]);return g}
+function radial(x,y,r,stops){let g=ctx.createRadialGradient(x,y,0,x,y,r);for(let z of stops)g.addColorStop(z[0],z[1]);return g}
+function ornament(x,y,scale=1,col='#a98552'){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.strokeStyle=col;ctx.lineWidth=1.3;
+ for(let h of [-1,1]){ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(h*8,-23,h*25,-24,h*24,-9);ctx.bezierCurveTo(h*23,2,h*5,4,h*10,-6);ctx.bezierCurveTo(h*15,-14,h*24,-4,h*19,3);ctx.stroke();ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(h*18,9,h*35,-8);ctx.stroke()}
+ ellipse(0,-11,3,9,col);circ(0,2,2.4,col);ctx.restore()
+}
+function seaBackdrop(){
+ const g=linear(0,0,W,H,[[0,'#243b37'],[.32,'#122a29'],[.6,'#0e1e20'],[1,'#060e12']]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // shafts from distant surface, gently shifting with water
+ for(let n=0;n<5;n++){ctx.save();ctx.globalAlpha=.10;let x=160+n*300+Math.sin(ticks*.12+n)*28;let light=linear(x,0,x+240,H,[[0,'#ddc89277'],[1,'#d3bd8000']]);pathFill([[x-25,0],[x+45,0],[x+270,H],[x+130,H]],light);ctx.restore()}
+ // Shadow masses, torn cable and drifting dust
+ for(let n=0;n<12;n++){const x=rand(n,60)*W,y=H*(.78+rand(n,61)*.28);ellipse(x,y,65+rand(n,62)*80,35+rand(n,63)*60,'#0a100b80')}
+ for(let n=0;n<130;n++){let x=rand(n,2)*W+Math.sin(ticks*.27+n)*8,y=(rand(n,3)*H-ticks*(2+rand(n,4)*10)%H+H)%H;circ(x,y,.5+rand(n,5)*1.8,'#dace9f'+(n%3===0?'55':'26'))}
+ for(let side of [-1,1]){let bx=side<0?30:W-40;for(let n=0;n<6;n++){ctx.strokeStyle='#1d2c20';ctx.lineWidth=4-n*.3;ctx.beginPath();ctx.moveTo(bx+side*n*9,H);let x=bx+Math.sin(ticks*.22+n)*20;ctx.bezierCurveTo(x-25,H-60,x+40,H-95,x,H-150-n*10);ctx.stroke();for(let j=1;j<=4;j++){let y=H-j*23-n*8;ellipse(x+Math.sin(j)*10,y,12,4,'#29382795')}}}
+}
+function arch(x,y,w,h,body,trim,glass=false){
+ ctx.save();ctx.beginPath();ctx.moveTo(x-w/2,y+h/2);ctx.lineTo(x-w/2,y-h/2+w*.45);ctx.arc(x,y-h/2+w*.45,w/2,Math.PI,0);ctx.lineTo(x+w/2,y+h/2);ctx.closePath();ctx.fillStyle=body;ctx.fill();ctx.strokeStyle=trim;ctx.lineWidth=4;ctx.stroke();
+ if(glass){ctx.clip();ctx.fillStyle=linear(x-w/2,y-h/2,x+w/2,y+h/2,[[0,'#46644b'],[.5,'#18291f'],[1,'#111a12']]);ctx.fillRect(x-w,y-h,w*2,h*2);for(let i=-1;i<=1;i++)line(x+i*w*.22,y-h/2,x+i*w*.22,y+h/2,'#b1aa7388',2);line(x-w/2,y-h*.08,x+w/2,y-h*.08,'#b1aa7388',2);line(x-w/2,y+h*.22,x+w/2,y+h*.22,'#b1aa7388',2);let z=y-h*.25;ellipse(x,z,w*.3,h*.10,'#c4bd7552');}
+ ctx.restore()
+}
+function wallLamp(x,y,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.shadowBlur=32;ctx.shadowColor='#f5c46e';ellipse(0,-4,8,11,'#ebc47680');ctx.shadowBlur=0;line(-15,8,0,8,'#372417',4);line(0,7,0,-13,'#8e653b',4);pathFill([[-12,-11],[-7,-23],[7,-23],[12,-11]],'#a27948','#3a2815');ellipse(0,-10,11,7,'#efca86','#3a2815');ellipse(0,-14,5,4,'#fff2bd');ctx.restore()
+}
+function chandelier(x,y,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);line(0,-72,0,-19,'#94754e',3);circ(0,-18,4,'#d2a35f');for(let i=-2;i<=2;i++){let px=i*17;ctx.strokeStyle='#ad8351';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-18);ctx.quadraticCurveTo(px*.8,24,px,5);ctx.stroke();line(px,5,px,-4,'#c8aa77',3);ellipse(px,-6,3,6,'#fff0bd');ctx.shadowColor='#ffd48b';ctx.shadowBlur=24;circ(px,-6,5,'#f8d9946a');ctx.shadowBlur=0;ellipse(px,8,4,8,'#d3b88f69','#aa996a',1)}
+ ellipse(0,10,8,3,'#b58d57');ctx.restore()
+}
+function sofa(x,y,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.shadowBlur=6;ctx.shadowColor='#090b07';rndRect(-46,-36,92,37,9,'#744a36','#b18a58');rndRect(-42,-33,84,20,7,'#92543e','#bd8b5a');for(let i=-2;i<=2;i++)circ(i*15,-23,2.8,'#392b23');rndRect(-45,-16,90,16,6,'#ad7653','#61402c');rndRect(-56,-20,15,22,6,'#4d3626','#a68153');rndRect(41,-20,15,22,6,'#4d3626','#a68153');for(let i of [-44,44])line(i,2,i,12,'#20160c',5);ctx.restore()
+}
+function piano(x,y,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);line(-38,-2,-44,16,'#3b2a1c',5);line(41,-4,49,16,'#3b2a1c',5);pathFill([[-48,-30],[-45,-58],[42,-61],[54,-48],[54,2],[-48,1]],linear(-50,-60,50,5,[[0,'#a07e52'],[.25,'#4d331f'],[1,'#20190e']]),'#b28a58',2);rect(-42,-10,90,10,'#e1d1a3','#5b3e22');for(let i=0;i<18;i++)line(-40+i*5,-10,-40+i*5,0,'#574939');rect(-40,-9,4,6,'#24190e');for(let i=1;i<17;i++)if(i%7!==3&&i%7!==6)rect(-38+i*5,-9,3,6,'#271a11');ornament(0,-33,.75,'#bd9863');ctx.restore()
+}
+function bed(x,y,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ line(-48,-35,-48,10,'#a78e65',5);line(48,-18,48,10,'#b99b6b',5);for(let i=-48;i<=48;i+=9)line(i,-15,i,5,'#8b704b',2);
+ rndRect(-48,-14,96,17,5,'#c1aa7b','#8b704b');rndRect(-43,-21,27,10,4,'#d9c99e','#b8a077');pathFill([[-14,-19],[44,-20],[46,1],[-5,1]],linear(-15,-20,40,2,[[0,'#a8a07b'],[1,'#72664c']]),'#c1b18a');for(let z=0;z<3;z++)line(-10,-13+z*4,42,-14+z*4,'#60574480');ctx.restore()
+}
+function boiler(x,y,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);let g=linear(-56,0,56,0,[[0,'#241a0e'],[.22,'#8e6440'],[.43,'#ad8b5c'],[.65,'#56412a'],[1,'#211a11']]);rndRect(-55,-81,110,86,32,g,'#9b7952');ellipse(0,-82,40,11,'#716146','#b79665',2);for(let z of [-53,-5]){ellipse(0,z,54,10,null,'#3a271a',3);ellipse(0,z-2,53,8,null,'#c09b63',1)}circ(0,-35,26,'#2d261d','#9f8252',5);circ(0,-35,17,radial(0,-35,18,[[0,'#f0ab67'],[.45,'#a55b35'],[1,'#47301f']]),'#1d150f',2);for(let i=0;i<9;i++)circ(Math.cos(i*Math.PI*2/9)*24,-35+Math.sin(i*Math.PI*2/9)*24,2.1,'#bda46d');line(-25,-85,-25,-110,'#805d39',13);line(-25,-110,40,-110,'#805d39',13);line(40,-110,40,-135,'#805d39',13);line(-25,-86,-25,-108,'#bc9e70',2);line(-20,-112,38,-112,'#bc9e70',2);ctx.restore()
+}
+function flywheel(x,y,scale=1,spin=ticks){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);circ(0,0,35,'#221b11','#a78350',5);circ(0,0,28,null,'#5b402a',3);ctx.rotate(spin*.9);for(let n=0;n<6;n++){let a=n*Math.PI/3;line(Math.cos(a)*7,Math.sin(a)*7,Math.cos(a)*29,Math.sin(a)*29,'#9e7b4c',5)}circ(0,0,8,'#bc9561','#3d2918',3);ctx.restore()
+}
+function drawBookcase(x,y,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);rndRect(-35,-100,70,100,6,'#463020','#a77c49');for(let row=0;row<3;row++){rect(-32,-100+row*32,64,28,'#211b11','#765133');for(let j=0;j<8;j++){let h=12+rand(j,row)*14;rect(-28+j*7,-72+row*32-h,5,h,['#806046','#815c42','#9b8c62','#a45f43'][j%4]);line(-28+j*7,-76+row*32-h,-24+j*7,-76+row*32-h,'#b6a476')}line(-34,-70+row*32,34,-70+row*32,'#ae8050',3)}ctx.restore()}
+function exteriorWater(x,y){return stageIndex===2&&x>=7&&x<=16||stageIndex===4&&(x>=8&&x<=15||x>=21&&y>=2)}
+function roomMask(){ctx.beginPath();for(let y=0;y<map.length;y++)for(let x=0;x<map[y].length;x++)if(map[y][x]!=='#'&&!exteriorWater(x,y))ctx.rect(OX+x*T-.5,OY+y*T-.5,T+1,T+1);ctx.clip()}
+function roomPanel(x,y,w,h,top,bottom,trim){
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle=linear(x,y,x+w*.25,y+h,[[0,top],[.64,top],[1,bottom]]);ctx.fillRect(x,y,w,h);
+ // beveled wall and receding lower deck, seen as a physical cutaway
+ pathFill([[x,y],[x+w,y],[x+w-14,y+15],[x+14,y+15]],'#e4cf982d');
+ pathFill([[x,y],[x+14,y+15],[x+14,y+h-17],[x,y+h]],'#211a145f');
+ pathFill([[x+w,y],[x+w-14,y+15],[x+w-14,y+h-17],[x+w,y+h]],'#1b160d70');
+ pathFill([[x+14,y+h-39],[x+w-14,y+h-39],[x+w,y+h],[x,y+h]],linear(x,y+h-40,x,y+h,[[0,'#1c160b90'],[.2,trim],[1,'#312317']]));
+ line(x+13,y+15,x+w-13,y+15,trim,3);line(x+13,y+h-39,x+w-13,y+h-39,trim,3);line(x+13,y+h-34,x+w-13,y+h-34,'#1a140b',2);
+ // Aged plaster flecks and small water streaks; subtle, never navigation guides.
+ for(let i=0;i<60;i++){let xx=x+rand(i,w)*w,yy=y+rand(i,h)*h;ellipse(xx,yy,4+rand(i,18)*16,.6+rand(i,19)*3,i%4===0?'#ead6ae24':'#20170e21')}
+ for(let n=0;n<9;n++){let xx=x+rand(n,h)*w,yy=y+18+rand(n,w)*h*.5;line(xx,yy,xx-2,yy+22+rand(n,22)*35,'#d7c9a92a',1)}
+ ctx.restore()
+}
+function ovalPortrait(x,y,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ellipse(0,0,29,39,'#452e1e','#deb378',3);ellipse(0,0,24,34,'#1e2b23','#af8657',1.8);
+ ellipse(0,-9,10,13,'#b5a17e');ellipse(-3,-13,8,7,'#3b2a1c');pathFill([[-15,28],[-12,8],[0,2],[11,8],[17,28]],'#78816a');pathFill([[-7,6],[0,14],[7,6],[4,24],[-3,24]],'#d2c49b');ornament(0,-36,.6,'#d2aa70');ctx.restore()
+}
+function curtain(x,y,w,h,col='#873d31'){
+ ctx.save();ctx.translate(x,y);let r=linear(-w/2,0,w/2,0,[[0,'#2d1d1b'],[.18,col],[.33,'#bb7355'],[.5,col],[.72,'#70362e'],[1,'#321b19']]);
+ for(let side of [-1,1]){ctx.save();ctx.scale(side,1);ctx.beginPath();ctx.moveTo(-w/2,0);ctx.lineTo(w*.02,0);ctx.bezierCurveTo(-w*.1,h*.35,-w*.22,h*.58,-w*.32,h*.63);ctx.bezierCurveTo(-w*.28,h*.74,-w*.46,h*.93,-w*.5,h);ctx.lineTo(-w*.5,0);ctx.closePath();ctx.fillStyle=r;ctx.fill();ctx.strokeStyle='#c89c6b';ctx.lineWidth=2;ctx.stroke();for(let i=0;i<5;i++){ctx.strokeStyle='#dca17b2e';ctx.beginPath();ctx.moveTo(-w*.47+i*w*.08,0);ctx.bezierCurveTo(-w*.45+i*w*.03,h*.4,-w*.4+i*w*.03,h*.6,-w*.47+i*w*.03,h);ctx.stroke()}ellipse(-w*.34,h*.64,7,5,'#c7a263','#523822');line(-w*.34,h*.64,-w*.35,h*.78,'#d1a96c',1);ctx.restore()}
+ line(-w*.56,-3,w*.56,-3,'#c0a376',4);circ(-w*.56,-3,4,'#e0c393');circ(w*.56,-3,4,'#e0c393');ctx.restore()
+}
+function stainedWindow(x,y,w,h){
+ arch(x,y,w,h,'#677450','#d5b781',true);
+ ctx.save();ctx.beginPath();ctx.moveTo(x-w/2,y+h/2);ctx.lineTo(x-w/2,y-h/2+w/2);ctx.arc(x,y-h/2+w/2,w/2,Math.PI,0);ctx.lineTo(x+w/2,y+h/2);ctx.closePath();ctx.clip();
+ let yy=y-h*.25;for(let i=0;i<7;i++){let a=Math.PI+i*Math.PI/6;line(x,yy,x+Math.cos(a)*w*.55,yy+Math.sin(a)*w*.55,'#d0b57c',2)}
+ for(let j=0;j<4;j++)for(let i=0;i<3;i++){let xx=x-w*.33+i*w*.33,cy=yy+12+j*(h*.11);pathFill([[xx,cy-11],[xx+12,cy],[xx,cy+11],[xx-12,cy]],['#d5a74c76','#8da77b85','#b572527a'][(j+i)%3],'#b9a875',1)}
+ ellipse(x,yy,13,13,'#dfbe69b0','#d3c092',2);ctx.restore()
+}
+function staircase(x,y,w,h){
+ ctx.save();ctx.translate(x,y);let steps=9;for(let n=0;n<steps;n++){let xx=n*w/steps,yy=-n*h/steps;pathFill([[xx,yy],[xx+w/steps+9,yy],[xx+w/steps+9,yy+12],[xx,yy+12]],linear(xx,yy,xx,yy+12,[[0,'#bb9868'],[.45,'#9b7952'],[1,'#4e341f']]),'#402819');pathFill([[xx,yy+12],[xx+w/steps+9,yy+12],[xx+w/steps+9,yy+20],[xx,yy+20]],'#4d311e','#2b1d12');line(xx+w/steps*.4,yy,xx+w/steps*.4,yy-35,'#a88350',2)}
+ line(0,-35,w,-h-35,'#c69c61',4);line(0,-31,w,-h-31,'#412c1a',2);ctx.restore()
+}
+function tableLamp(x,y,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ellipse(0,5,21,5,'#936d46','#50351f');line(-15,8,-11,32,'#563c24',3);line(15,8,11,32,'#563c24',3);line(0,3,0,-18,'#d9b17b',2);ctx.shadowBlur=22;ctx.shadowColor='#ffc579';ellipse(0,-20,12,8,'#e9c78e');ctx.shadowBlur=0;pathFill([[-15,-19],[-9,-34],[9,-34],[15,-19]],'#d8a76a','#7f6238');ctx.restore()}
+function pipe(x1,y1,x2,y2,thick=14,col='#725238'){
+ line(x1,y1,x2,y2,'#241e16',thick+6);line(x1,y1,x2,y2,col,thick);line(x1,y1-thick*.22,x2,y2-thick*.22,'#bb93636b',2);
+}
+function machinery(x,y,w,h){
+ ctx.save();ctx.translate(x,y);
+ rndRect(-w/2,-h,w,h,14,linear(-w/2,-h,w/2,0,[[0,'#242b27'],[.22,'#64706a'],[.6,'#38423d'],[1,'#232a26']]),'#a0845e')
+ for(let z=0;z<4;z++){rect(-w/2+6,-h+8+z*13,w-12,9,'#292e28','#8d7554');line(-w/2+10,-h+10+z*13,w/2-10,-h+10+z*13,'#a18c6c',1)}
+ ellipse(-w*.2,-h*.35,18,18,'#bd9b61','#241c13',3);ellipse(-w*.2,-h*.35,13,13,'#282c23','#b6a575',1);line(-w*.2,-h*.35,-w*.2+8,-h*.35-6,'#d8be89',2);for(let z=0;z<3;z++)circleBolt(w*.15+z*13,-h*.28,4);
+ ctx.restore()
+}
+function isWall(x,y){return map[y]?.[x]==='#'}
+function drawStructure(){
+ let x=OX,y=OY,w=T*map[0].length,h=T*map.length;
+ for(let j=0;j<map.length;j++)for(let i=0;i<map[0].length;i++)if(isWall(i,j)){
+  if(stageIndex===2&&i>=7&&i<=16&&j>0&&j<map.length-1){drawSeaDebris(i,j);continue}
+  if(LEVELS[stageIndex].exterior&&(j===0||j===map.length-1)&&((stageIndex===2&&i>=7&&i<=16)||(stageIndex===4&&((i>=8&&i<=15)||i>=21))))continue;
+  let xx=x+i*T,yy=y+j*T,bound=j===0||j===map.length-1||i===0||i===map[0].length-1;
+  let fill=bound?linear(xx,yy,xx+T*.8,yy+T,[[0,'#9d8760'],[.21,'#8a6e46'],[.48,'#493522'],[.74,'#5f4329'],[1,'#382617']]):linear(xx,yy,xx+T,yy+T,[[0,'#9b7652'],[.14,'#5f462e'],[.5,'#412f20'],[.9,'#805b38'],[1,'#2c2018']]);
+  if(stageIndex===1)fill=linear(xx,yy,xx+T,yy+T,[[0,'#556259'],[.19,'#394540'],[.54,'#243732'],[.84,'#5e6350'],[1,'#24312d']]);
+  if(stageIndex===3)fill=linear(xx,yy,xx+T,yy+T,[[0,'#b5b39a'],[.17,'#7a8a79'],[.55,'#495d53'],[.9,'#a1a48e'],[1,'#394a40']]);
+  if(stageIndex===4)fill=linear(xx,yy,xx+T,yy+T,[[0,'#68706a'],[.21,'#4b4940'],[.5,'#2d3e3a'],[.85,'#745b43'],[1,'#273b37']]);
+  rect(xx-.5,yy-.5,T+1,T+1,fill);
+  // Edge trim only where structural face meets open cabin; no visible grid seams.
+  if(!isWall(i-1,j)){rect(xx,yy,12,T,'#24170f');rect(xx+3,yy,4,T,'#b28b58')}
+  if(!isWall(i+1,j)){rect(xx+T-11,yy,11,T,'#21160f');rect(xx+T-7,yy,3,T,'#9c7a4c')}
+  if(!isWall(i,j-1)){rect(xx,yy,T,10,'#2b1a11');line(xx,yy+2,xx+T,yy+2,'#d0ad73',3);line(xx,yy+11,xx+T,yy+11,'#1b140d',3)}
+  if(!isWall(i,j+1)){rect(xx,yy+T-11,T,11,'#21160f');line(xx,yy+T-11,xx+T,yy+T-11,'#c09a64',2);rect(xx,yy+T-3,T,3,'#8f6941')}
+  // forged beam surface distinct from its adjacent structure.
+  if(stageIndex===1||stageIndex===4){
+   for(let q of [13,69])for(let f of [13,41,69])circleBolt(xx+q,yy+f,3.8);
+   line(xx+23,yy+9,xx+23,yy+T-9,'#9b9873',2);line(xx+26,yy+9,xx+26,yy+T-9,'#1c2a27',3);
+   if(rand(i,j,7)>.49){line(xx+31,yy+15,xx+T-17,yy+T-16,'#a4a17b',6);line(xx+31,yy+16,xx+T-17,yy+T-15,'#35463c',2)}
+  }else if(stageIndex===3){
+   rect(xx+11,yy+11,T-22,T-22,'#64776b','#c0bba0');rect(xx+15,yy+15,T-30,T-30,'#8e9882','#3b5549');line(xx+19,yy+T/2,xx+T-19,yy+T/2,'#b4b59b',1.7);
+   for(let q of [15,67])for(let f of [15,67])circleBolt(xx+q,yy+f,3);
+   if(rand(i,j,7)>.58)pathFill([[xx+17,yy+15],[xx+33,yy+15],[xx+24,yy+33],[xx+39,yy+42],[xx+17,yy+57]],'#754c37','#574a37',1)
+  }else if(bound&&j===0){ornament(xx+T*.5,yy+55,.75,'#d1a879');line(xx,yy+20,xx+T,yy+20,'#c2a476',1);line(xx,yy+24,xx+T,yy+24,'#312318',2)}
+  else if(bound&&j===map.length-1){line(xx,yy+21,xx+T,yy+21,'#d5a570',2);line(xx,yy+27,xx+T,yy+27,'#332417',2);ellipse(xx+T*.5,yy+50,4,4,'#d3a871','#3d2815',1)}
+  else if(bound){circleBolt(xx+T*.5,yy+T*.5,6)}
+  else{if(rand(i,j,7)>.45){circ(xx+T*.5,yy+T*.48,17,'#382c20','#af8d62',2);circ(xx+T*.5,yy+T*.48,11,'#30281a','#775538');ornament(xx+T*.5,yy+T*.48+5,.28,'#bc9768')}else{for(let k=0;k<3;k++)line(xx+18,yy+17+k*14,xx+T-18,yy+17+k*14,'#ad8a5a80',2)}}
+  // Pitted copper and flaking paint. Crisp surviving bright edges remain collision geometry.
+  let tarnish=['#18372f','#17342b','#29473d','#344941','#1e342d'][stageIndex];
+  for(let k=0;k<11;k++){let a=xx+8+rand(i,j,k+80)*(T-16),b=yy+8+rand(i,j,k+100)*(T-16);ellipse(a,b,1+rand(i,j,k+120)*5,.6+rand(i,j,k+140)*3,tarnish+(k%4===0?'85':'38'));if(k%5===0)line(a,b,a+2,b+6+rand(i,j,k+5)*9,'#171c16a0',1)}
+  if(rand(i,j,190)>.73){let a=xx+14,b=yy+8;ctx.strokeStyle='#171d17';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a+22,b+17);ctx.lineTo(a+14,b+33);ctx.lineTo(a+32,b+53);ctx.stroke();line(a+14,b+33,a+1,b+47,'#181f18',1)}
+  // corrosion chips
+  for(let k=0;k<5;k++){let a=xx+rand(i,j,k+20)*T,b=yy+rand(i,j,k+30)*T;line(a,b,a+2+rand(i,j,k+40)*9,b+.8,'#c6a57944')}
+ }
+ // Deck labels on physical nameplates.
+ let names=[['WINTER GARDEN','GRAND BALLROOM','DRESSING ROOMS','MUSIC ROOM'],['FURNACE ROOM','BOILER ROOM','HYDRAULICS','AUXILIARY POWER'],['FRONT WALKWAY','OPEN WATER','BROKEN BRIDGE','REAR WALKWAY'],['PROMENADE','CABINS','HOSPITAL','REAR CABINS'],['ENGINE GALLERY','OPEN WATER','TIMED DOOR','STERN']][stageIndex];
+ for(let k=0;k<4;k++){let xx=x+T*(2.7+k*(map[0].length-5)/3),yy=y+39;if(LEVELS[stageIndex].exterior&&(k===1||k===2)){text(names[k],xx,yy,'#c9b991a0',11,'bold','center');continue}ctx.shadowBlur=5;ctx.shadowColor='#0c0805';rndRect(xx-66,yy-17,132,27,5,'#362719','#c6a16c');text(names[k],xx,yy,'#d7c08e',11,'bold','center');ctx.shadowBlur=0}
+ if(!LEVELS[stageIndex].exterior){line(x+6,y+h-14,x+w-5,y+h-14,'#c6a569',2);line(x+6,y+14,x+w-5,y+14,'#c6a569',2)}
+}
+function circleBolt(x,y,r){circ(x,y,r,'#cbb088','#3a291a',1.3);line(x-r*.5,y,x+r*.5,y,'#6a4c2b',2)}
+function drawDoorV2(g){if(g.broken)return;
+ const c=center(g.x,g.y),col=g.k==='H'?'#d1af8e':'#d6a86a',timed=g.k==='P';
+ // mechanical pressure bulkhead, bronze casing and rotating cam
+ rndRect(c.x-37,c.y-39,74,78,6,'#241e15','#d2aa70');rndRect(c.x-32,c.y-35,64,70,3,'#120d09','#5b4328');
+ const side=linear(c.x-37,c.y,c.x-22,c.y,[[0,'#48331c'],[.5,'#b58b54'],[1,'#5d4225']]);rect(c.x-37,c.y-39,13,78,side);rect(c.x+24,c.y-39,13,78,side);
+ for(let n of [-1,1])for(let k of [-1,1])circleBolt(c.x+n*31,c.y+k*31,3);
+ if(g.slide>.04){rect(c.x-23,c.y-35,7,70,'#684829');rect(c.x+16,c.y-35,7,70,'#684829');line(c.x-19,c.y-34,c.x-19,c.y+34,'#bd935b',2);line(c.x+19,c.y-34,c.x+19,c.y+34,'#bd935b',2);
+ }else{let metal=linear(c.x-23,c.y,c.x+23,c.y,[[0,'#473525'],[.22,'#aa8555'],[.6,'#87633d'],[1,'#351f12']]);rect(c.x-22,c.y-34,44,68,metal);for(let i=0;i<3;i++){rect(c.x-21,c.y-30+i*21,42,16,'#7c5c37','#46301c');line(c.x-17,c.y-28+i*21,c.x+17,c.y-28+i*21,'#c5a275',2)}circ(c.x,c.y,13,'#3d2c1b','#b38b51',2);line(c.x-10,c.y,c.x+10,c.y,'#ab8654',3);line(c.x,c.y-10,c.x,c.y+10,'#ab8654',3)}
+ if(timed||g.k==='G'||g.k==='H'){let shutter=(1-(g.slide||0))*35;ctx.save();ctx.beginPath();ctx.rect(c.x-23,c.y-35,46,70);ctx.clip();let metal=linear(c.x-22,c.y,c.x+22,c.y,[[0,'#4f3520'],[.5,'#ce9e5e'],[1,'#513722']]);rect(c.x-22,c.y-35,44,shutter,metal,'#94673c');rect(c.x-22,c.y+35-shutter,44,shutter,metal,'#94673c');line(c.x-19,c.y-35+shutter,c.x+19,c.y-35+shutter,'#f1bd7b',2);ctx.restore();if(timed){flywheel(c.x,c.y-22,.35,ticks*4);text('CAM LOCK',c.x,c.y+31,'#ebc990',9,'bold','center');let prog=started?stageTime%9/9:0;rect(c.x-22,c.y+35,44,4,'#38241a');rect(c.x-22,c.y+35,44*prog,4,g.open?'#c9dabb':'#df9976')}else text(g.k==='G'?'LOCK I':'LOCK II',c.x,c.y+30,'#d4ad74',10,'bold','center')}
+ else{text(g.k==='G'?'LOCK I':'LOCK II',c.x,c.y+30,'#d4ad74',10,'bold','center')}
+ ctx.shadowColor=g.open?'#dfdbac':'#c26942';ctx.shadowBlur=10;circ(c.x,c.y-34,3,g.open?'#dde2a7':'#ce744b');ctx.shadowBlur=0
+}
+function drawPadV2(p){
+ let c=center(p.x,p.y),broken=gates.some(g=>g.k===p.gate&&g.broken),occ=!broken&&drones.some(d=>!d.evacuated&&d.x===p.x&&d.y===p.y);
+ ellipse(c.x,c.y+17,31,13,'#261e14','#c49b60',2);ellipse(c.x,c.y+12,30,12,occ?'#adab75':'#715137','#ddb87e',2);
+ for(let i=0;i<8;i++){let a=i*Math.PI/4;circleBolt(c.x+Math.cos(a)*24,c.y+12+Math.sin(a)*8,2)}
+ let h=occ?5:18;rect(c.x-11,c.y-h+3,22,h+9,'#b08b58','#594129');ellipse(c.x,c.y-h+3,11,5,'#cfb37a','#583b20');ctx.shadowBlur=occ?20:5;ctx.shadowColor='#d6c080';circ(c.x,c.y-h+1,4,occ?'#f0e2b2':'#a78855');ctx.shadowBlur=0;text(broken?'BLOCKED':p.gate==='G'?'I':'II',c.x,c.y+32,broken?'#ad8d68':'#f9dca2',11,'bold','center')
+}
+function personPortrait(p,x,y,scale,alive=true){
+ let data=PEOPLE[p?.name]||PEOPLE.Halia,n=ALL_NAMES.indexOf(p?.name),skin=data.skin,col=data.color,hair=data.hair,accent=data.accent;
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);if(data.child){ctx.scale(.8,.8);ctx.translate(0,3)}
+ pathFill([[-13,19],[-11,7],[-7,1],[7,1],[12,7],[14,19]],linear(-13,4,13,16,[[0,col],[.55,accent+'b0'],[1,col]]),'#282018',1);
+ pathFill([[-13,19],[-9,6],[-4,3],[-1,11],[-1,19]],col);pathFill([[13,19],[9,6],[4,3],[1,11],[1,19]],col);
+ pathFill([[-6,2],[0,11],[6,2],[3,0],[-3,0]],accent,'#514635',.5);line(0,11,0,19,'#2d2b24',.8);
+ ellipse(0,-5,7.3,9,skin,'#563622',.9);ellipse(-7,-5,1.8,3,skin,'#694633',.5);ellipse(7,-5,1.8,3,skin,'#694633',.5);
+ pathFill([[-8,-5],[-8,-12],[-4,-16],[2,-16],[8,-11],[8,-3],[4,-9],[-3,-11]],hair,'#2b1d16',.8);
+ if(n%4===0)ellipse(-5,-7,4.2,8,hair);if(n%4===2){ellipse(-7,-5,2.4,8,hair);ellipse(7,-6,2.6,7,hair)}
+ if(data.hat==='cap'||data.hat==='captain'){pathFill([[-9,-12],[-7,-18],[7,-18],[9,-12]],data.hat==='captain'?'#24394a':'#5b5140','#bd9a65',.8);ellipse(1,-12,10,2.1,'#302b25','#aa9568',.8);if(data.hat==='captain')circ(0,-15,2,'#d7b86f')}
+ if(data.hat==='ribbon'){pathFill([[-8,-13],[-5,-20],[4,-19],[8,-12]],col,'#d1a878',.9);ellipse(0,-12,10,2.5,hair);circ(6,-16,2,accent)}
+ if(data.hat==='band'){line(-7,-12,6,-13,accent,2.3);circ(6,-13,1.3,accent)}
+ if(data.hat==='nurse'){pathFill([[-9,-11],[-7,-18],[-3,-15],[3,-15],[7,-18],[9,-11]],'#ece2c1','#856f54',.7);line(0,-16,0,-12,'#b95445',1.8);line(-2,-14,2,-14,'#b95445',1.8)}
+ circ(-2.6,-5.7,.74,'#2e2925');circ(2.4,-5.5,.74,'#2e2925');line(-.7,-4,-1.3,-1.8,'#a3694d',.6);
+ let wave=p?.status==='carried'||p?.status==='saved',arm=wave?Math.sin(ticks*3.1+n)*3-6:alive?Math.sin(ticks*2+n)*1.5:0;
+ if(n===4||n===14){pathFill([[-4,-1],[-1,-2],[0,-1],[1,-2],[4,-1],[3,1],[0,0],[-3,1]],hair)}
+ else line(-1.6,-.7,1.8,wave?-1.5:-.6,'#834f3e',1);
+ line(7,8,11,-1+arm,skin,3);ellipse(11,-3+arm,2.4,4,skin);for(let z=0;z<3;z++)line(10+z,-5+arm,10+z,-8+arm,skin,.8);
+ circ(-5,12,1.8,accent);ctx.restore()
+}
+
+function bellPoint(p){let c=center(p.x,p.y);return{x:c.x-24,y:c.y-5}}
+function drawExitV2(p){
+ let c=bellPoint(p),lit=p.lives.length>0,receiving=drones.find(d=>d.rescue?.kind==='unload'&&d.x===p.x&&d.y===p.y);
+ let f=receiving?clamp((stageTime-receiving.rescue.start)/receiving.rescue.duration,0,1):0;
+ ctx.save();ctx.translate(c.x,c.y);ctx.shadowColor=lit?'#ffcd79':'#bccd9b';ctx.shadowBlur=lit?33:8;
+ line(0,-69,0,-34,'#b7a074',4);ellipse(0,0,28,35,linear(-28,-20,28,32,[[0,'#e2c18a'],[.28,'#a5814b'],[.68,'#524126'],[1,'#39291b']]),'#dcb980',2.7);ctx.shadowBlur=0;
+ rndRect(-17,-21,34,41,12,'#293527','#e0ba78');for(let n=0;n<12;n++){let a=n*Math.PI/6;circleBolt(Math.cos(a)*25,Math.sin(a)*31,2)}
+ let glow=lit||f>.72;if(lit){ctx.fillStyle=radial(0,-6,57,[[0,'#ffde9a90'],[.45,'#ffd38241'],[1,'#ffd38200']]);ctx.fillRect(-57,-63,114,114)}ctx.save();ctx.beginPath();ctx.roundRect(-14,-18,28,33,8);ctx.clip();ctx.fillStyle=radial(0,-6,26,[[0,glow?'#ffe6ad':'#6f8569'],[1,glow?'#7c542e':'#222e25']]);ctx.fillRect(-15,-19,30,36);
+ if(lit)personPortrait(pods[p.lives.at(-1)],0,-2,.76,false);
+ else if(f>.72)personPortrait(pods[receiving.rescue.pod],0,18-25*(f-.72)/.28,.72);
+ ctx.restore();rndRect(-16,21,32,8,3,'#554329','#b6975c');
+ // airlock shutters visibly open toward incoming capsule
+ let open=Math.sin(f*Math.PI);rect(23,-17,8,34*(1-open),'#886a3e','#d1b07c');line(23,-17,23,17,'#e8c486',1);
+ for(let n=0;n<3;n++)circ(-10+n*10,26,3,p.lives.length>n?'#ffdf95':'#362c1a','#ad8a55');
+ text(launch?'RECEIVED':'BELL',0,47,'#eadaad',10,'bold','center');ctx.restore()
+}
+function dronePoint(d){let c=center(d.px,d.py);let dock=exits.some(p=>p.x===d.x&&p.y===d.y),strain=d.rescue?.kind==='lift'?Math.sin(clamp((stageTime-d.rescue.start)/d.rescue.duration,0,1)*Math.PI)*6:0;return{x:c.x+(dock?29:0),y:c.y+(d.carrying!==null?5:0)+d.sag+strain}}
+
+function droneArt(d,i,{x,y,scale=1,select=true,car=false,glow=false,direction=1,pitch=0}){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale*direction,scale);ctx.rotate(pitch*direction);
+ let beam=radial(30,-3,115,[[0,d.color+'85'],[.4,d.color+'30'],[1,d.color+'00']]);pathFill([[17,-4],[138,-57],[145,40]],beam);ellipse(1,11,31,19,'#09090570');
+ // brass diving automaton, glass cabin and moving screw
+ let metallic=linear(-29,-22,35,26,[[0,'#37261a'],[.18,'#cba779'],[.36,'#e4be85'],[.55,'#927646'],[.76,'#624327'],[1,'#21180d']]);
+ if(i===0){pathFill([[-28,-7],[-13,-28],[12,-24],[35,0],[12,24],[-13,28],[-28,7]],metallic,'#38291c',2.4)}
+ else if(i===1){pathFill([[-35,-7],[-12,-22],[23,-21],[34,-8],[34,8],[23,21],[-12,22],[-35,7]],metallic,'#38291c',2.4)}
+ else{rndRect(-31,-25,59,50,12,metallic,'#38291c');rndRect(-31,-19,8,38,3,'#a77b54','#edc389')}
+ ellipse(0,0,27,22,metallic,'#38291c',2.4);ellipse(-4,-13,20,7,'#e1c79b75');ellipse(4,4,24,21,metallic,'#412e18',1.6);ellipse(11,-1,16,17,'#a48555','#f4cca0',2);
+ ellipse(13,-1,12,13,radial(11,-5,19,[[0,d.color],[.3,d.color+'c0'],[.6,'#5a6852'],[1,'#1a2017']]),'#4c3a21',2);
+ ellipse(9,-7,4.7,3.8,'#ffffe4b7');for(let a=0;a<8;a++){let angle=a*Math.PI/4;circleBolt(11+Math.cos(angle)*15,-1+Math.sin(angle)*16,1.7)}
+ // articulated fins and propeller glow
+ for(let side of [-1,1]){let tilt=Math.sin(ticks*10+i)*3;
+ if(i===0){pathFill([[-13,side*15],[-35,side*(32+tilt)],[0,side*23],[12,side*15]],metallic,'#856542',1.4);line(-19,side*19,-30,side*(29+tilt),'#c4a47b',1.5)}
+ else if(i===1){pathFill([[-24,side*16],[-11,side*(side<0?33+tilt:22)],[25,side*15]],metallic,'#856542',1.4);line(-20,side*17,20,side*15,'#e1ba7e',1.6)}
+ else{rndRect(-24,side<0?-31:18,34,13,3,'#765331','#d1ab79');for(let j of [-20,-7,6])circleBolt(j,side*25,2)}
+ }
+ rndRect(-40,-8,17,16,5,'#765431','#b18b5d');ctx.save();ctx.translate(-41,0);ellipse(0,0,3,16,'#d4c09a66');let prop=Math.sin(ticks*18+i);ellipse(0,0,4,16*prop+17,'#90754985');ctx.restore();ellipse(26,-2,7,8,d.color,'#f8dba4',1.2);ctx.shadowBlur=glow?30:15;ctx.shadowColor=d.color;ellipse(28,-2,4,4,'#fff4d8');ctx.shadowBlur=0;
+ // embossed silhouette marks, recognizable in monochrome and on the chart
+ ctx.save();ctx.translate(-13,0);ctx.lineWidth=2;ctx.strokeStyle=d.color;
+ if(i===0){pathFill([[-6,6],[0,-8],[7,6]],'#213226',d.color,1.8)}else if(i===1){pathFill([[0,-8],[7,0],[0,8],[-7,0]],'#39281a',d.color,1.8)}else{rect(-7,-7,14,14,'#482b21',d.color);rect(-3,-3,6,6,d.color)}
+ ctx.restore();if(car){rndRect(-20,17,27,12,5,'#986d3a','#f7d39b');ellipse(-8,23,7,4,'#ffecb7');line(-22,13,-21,22,'#4d3620',2)}
+ for(let j=0;j<3;j++){let f=(ticks*45+j*15)%45;circ(-45-f,-5-f*.25-Math.sin(j+ticks)*7,1.6+j*.4,'#dddfc060')}
+ ctx.restore();
+ if(select){let A=sel[0]===i,B=sel[1]===i;let r=40*scale;
+  if(A){line(x-r-9,y,x-r+7,y,'#d8f6c1',3);line(x+r-7,y,x+r+9,y,'#d8f6c1',3);pathFill([[x-r-11,y],[x-r-2,y-6],[x-r-2,y+6]],'#d8f6c1','#263326');pathFill([[x+r+11,y],[x+r+2,y-6],[x+r+2,y+6]],'#d8f6c1','#263326')}
+  if(B){line(x,y-r-10,x,y-r+8,'#ffd18d',3);pathFill([[x,y-r-14],[x-6,y-r-5],[x+6,y-r-5]],'#ffd18d','#3b2819')}
+  let label=(A?'↔ ':'')+(B?'↕ ':'')+['△ ','◇ ','▣ '][i]+d.name.toUpperCase(),ty=y-(d.carrying!==null||d.rescue?54:51),bw=label.length*7+12;if(B&&!A&&drones[sel[0]]&&Math.abs(drones[sel[0]].py-d.py)<.6&&Math.abs(drones[sel[0]].px-d.px)<1.5)ty-=23;
+  rndRect(x-bw/2,ty-13,bw,19,3,'#171a13eb',A&&B?'#e7e1b5':A?'#d8f6c1':B?'#ffd18d':'#93784e');text(label,x,ty,A||B?'#fff0c4':'#c3b28e',12,'bold','center');
+ }
+}
+
+function movingCapsule(x,y,scale,alpha=1,p,rot=0,respond=false){
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(scale,scale);ctx.globalAlpha=alpha;
+ ctx.shadowColor='#f6cc85';ctx.shadowBlur=respond?30:12;line(-6,-33,6,-33,'#f3d9a1',3);line(-6,-33,-9,-26,'#ba915b',3);line(6,-33,9,-26,'#ba915b',3);
+ rndRect(-20,-29,40,59,15,linear(-20,-29,20,29,[[0,'#503921'],[.22,'#ecc58a'],[.50,'#ae8248'],[.73,'#816039'],[1,'#3b2619']]),'#f1c98a');ctx.shadowBlur=0;
+ rndRect(-15,-22,30,43,9,'#283d30','#e6c594');ctx.save();ctx.beginPath();ctx.roundRect(-13,-20,26,40,8);ctx.clip();
+ ctx.fillStyle=radial(2,-9,30,[[0,'#d4c695'],[.6,'#7c8868'],[1,'#29392c']]);ctx.fillRect(-13,-20,26,40);personPortrait(p,0,-1,.9);
+ pathFill([[-13,-17],[-7,-21],[5,18],[-1,20]],'#d4f1d61c');line(-10,-16,-7,9,'#e3e3bb70',1.5);ctx.restore();
+ circ(0,-27,3,respond?'#ffffdd':'#e2a35a','#6f4a27');for(let n of [-13,13])circleBolt(n,24,2.4);
+ rect(-13,29,26,5,'#5d4429','#bea16e');ctx.restore()
+}
+function drawPodV2(p,i){
+ if(p.status!=='waiting')return;let c=center(p.x,p.y),b=Math.sin(ticks*1.5+i)*2.5;
+ let near=drones.some(d=>Math.hypot(d.px-p.x,d.py-p.y)<1.9),y=c.y+75+b;
+ ctx.save();
+ // Scope the visual hook point to its legal navigation cell; the capsule physically
+ // hangs below it. The chart and nearby pilots show the actual place to press J.
+ if(near||overview){ctx.save();ctx.setLineDash([3,5]);line(c.x,c.y+11,c.x,y-29,'#f4d28d9c',1.5);ctx.setLineDash([]);ellipse(c.x,c.y,13,9,null,'#efca83ba',1.7);line(c.x-17,c.y,c.x-8,c.y,'#f4d28d',1.3);line(c.x+8,c.y,c.x+17,c.y,'#f4d28d',1.3);ctx.restore()}
+ctx.fillStyle=radial(c.x,y-28,76,[[0,near?'#efc98562':'#ebbd5e25'],[1,'#efc98500']]);ctx.fillRect(c.x-76,y-104,152,152);
+ movingCapsule(c.x,y,.92,1,p,Math.sin(ticks*1.4+i)*.04,near&&Math.sin(ticks*7)>-.5);
+ text(p.name.toUpperCase(),c.x,y+34,'#ffe8b7',12,'bold','center');ctx.restore()
+}
+function cable(x,y,toX,toY,tension=0){
+ ctx.strokeStyle='#25190f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo((x+toX)/2+4*(1-tension),(y+toY)/2,toX,toY);ctx.stroke();ctx.strokeStyle='#f0cca0';ctx.lineWidth=1.6;ctx.stroke();
+ circ(toX,toY,3,'#d0a56e','#3b291a',1)
+}
+function drawRescueRig(d){
+ let c=dronePoint(d),r=d.rescue;if(!r&&d.carrying===null)return;
+ let f=r?clamp((stageTime-r.start)/r.duration,0,1):1,p=pods[r?r.pod:d.carrying],cx=c.x+d.swing*13,cy=c.y+53,rot=d.swing*.23;
+ if(r&&r.kind==='lift'){
+  // capsule hangs at its original station during payout; the hook meets the eye before retrieval.
+  let start=center(p.x,p.y),reach=clamp(f/.32,0,1),hoist=clamp((f-.40)/.47,0,1),e=hoist*hoist*(3-2*hoist);
+  cx=start.x+(c.x-start.x)*e+Math.sin(f*13)*4*e*(1-e);cy=start.y+75+(c.y+53-start.y-75)*e;rot=Math.sin(f*12)*.10*e;
+  let hookY=c.y+20+(cy-24-c.y-20)*reach,hookX=c.x+(cx-c.x)*reach;cable(c.x,c.y+19,hookX,hookY,reach);
+  movingCapsule(cx,cy,.92-.08*e,1,p,rot,true);
+  if(f>.87){circ(c.x,c.y+22,5,'#f7dda2','#654526');text('LATCHED',c.x,c.y+80,'#f8e9b9',10,'bold','center')}
+  else text(f<.32?'LOWERING CABLE':f<.40?'HOOK SET':'LIFTING',c.x,cy+35,'#f8e9b9',10,'bold','center')
+ }else if(r&&r.kind==='unload'){
+  let bell=exits.find(p=>p.x===d.x&&p.y===d.y),b=bellPoint(bell),t=clamp(f/.72,0,1),e=t*t*(3-2*t);
+  cx=c.x+(b.x-c.x)*e;cy=c.y+53+(b.y-c.y-53)*e;
+  if(t<1){cable(c.x,c.y+17,cx,cy-24*.8,1);movingCapsule(cx,cy,.84*(1-.35*e),1,p,-.07*e,true)}
+  else{circ(b.x,b.y+5,16,null,'#ffdea4',1.6);text('AIRLOCK',b.x,b.y+51,'#f8e9b9',10,'bold','center')}
+ }else{cable(c.x-6,c.y+18,cx-3,cy-24,.9);cable(c.x+6,c.y+18,cx+3,cy-24,.9);movingCapsule(cx,cy,.84,1,p,rot);text(p.name.toUpperCase(),cx,cy+35,'#f5ddb1',11,'bold','center')}
+}
+function motionMarks(d){
+ let c=dronePoint(d);if(d.thrust&&stageTime-d.thrust.start<.42){let m=d.thrust,a=1-(stageTime-m.start)/.42,col=m.role===0?'#d8f6c1':'#ffd18d';ctx.save();ctx.globalAlpha=a;for(let i=0;i<4;i++){let x=c.x-m.dx*(32+i*9),y=c.y-m.dy*(29+i*9);line(x-m.dy*7,y-m.dx*7,x+m.dy*7-m.dx*8,y+m.dx*7-m.dy*8,col,2);circ(x,y,2+i*.4,null,col,1)}ctx.restore()}
+ if(d.blocked&&stageTime-d.blocked.start<.72){let m=d.blocked,x=c.x+m.dx*39,y=c.y+m.dy*39;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(m.dy,m.dx));line(0,-16,0,16,'#f08d62',4);line(-7,-12,-7,12,'#f6ce9e',2);ctx.restore();rndRect(c.x-66,c.y+84,132,19,4,'#3d2116','#e7a477');text(m.reason,c.x,c.y+97,'#ffcf9c',11,'bold','center')}
+}
+
+function drawCurrents(){
+ ctx.save();roomMask();
+ for(let y=0;y<map.length;y++)for(let x=0;x<map[0].length;x++)if(map[y][x]==='~'){let xx=OX+x*T,yy=OY+y*T;ctx.fillStyle=linear(xx,yy,xx+T,yy,[[0,'#bfdbb100'],[.5,'#a5bba75b'],[1,'#bfdbb100']]);ctx.fillRect(xx,yy,T,T);for(let j=0;j<7;j++){let n=(ticks*53+j*15)%T;ctx.strokeStyle='#e0dbc36b';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(xx+12+Math.sin(j)*8,yy+n);ctx.quadraticCurveTo(xx+T*.5,yy+n-8,xx+T-13,yy+n+3);ctx.stroke()}if(y===5)text('CURRENT',xx+T/2,yy+15,'#f7d6a7',9,'bold','center')}
+ ctx.restore()
+}
+function drawFracture(){
+ if(!LEVELS[stageIndex].final||!started)return;let xx=OX+fracture.col*T;
+ if(fracture.state==='warn'||fracture.state==='crash'){
+  ctx.save();let pulse=.10+Math.sin(ticks*9)**2*.18;rect(xx,OY+T,T,T*(map.length-2),'rgba(211,80,40,'+pulse+')');ctx.strokeStyle='#f2a35b';ctx.lineWidth=2;ctx.setLineDash([6,8]);line(xx+4,OY+T,xx+4,OY+T*(map.length-1),'#f2a35b',2);line(xx+T-4,OY+T,xx+T-4,OY+T*(map.length-1),'#f2a35b',2);ctx.setLineDash([]);ctx.restore();text('FRACTURE',xx+T*.5,OY+T+14,'#ffd4a2',10,'bold','center')
+  for(let n=0;n<4;n++){let x=xx+15+rand(n,40)*T*.55,y=OY+T*(1.1+n*1.4);line(x,y,x+6,y+9,'#e5be7f',2);line(x+6,y+9,x-3,y+17,'#dc9c6f',2);line(x-3,y+17,x+5,y+28,'#ad633d',2)}
+ }
+ if(fracture.state==='crash'){
+  let f=Math.max(0,1-(fracture.next-stageTime));let y=OY+T*(1.2+f*(map.length-2)),bx=xx+T*.5;
+  ctx.save();ctx.fillStyle=radial(bx,y,104,[[0,'#e9d2ac70'],[.4,'#c8d1b343'],[1,'#c8d1b300']]);ctx.fillRect(bx-104,y-104,208,208);ctx.translate(bx,y);ctx.rotate(Math.sin(f*4)*.55);pathFill([[-34,-16],[38,-14],[31,8],[-29,17]],linear(-34,-16,38,12,[[0,'#d0a272'],[.5,'#825033'],[1,'#332218']]),'#25170e',3);line(-28,-10,28,-9,'#d6af7e',3);for(let i=-1;i<=1;i++)circleBolt(i*20,-1,4);ctx.restore();
+ }
+ for(let p of debris){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.life*3);pathFill([[-8,-5],[2,-9],[9,4],[-3,8]],'#ad7e52','#3b2818',1);ctx.restore()}
+}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function updateCamera(dt){
+ let WW=worldW(),HH=worldH(),whole=overview||mode==='brief'||mode==='menu'||(stageIndex===2&&stageTime<revealUntil)||(launch&&stageTime-launch.at<3.0);
+ let minX=OX-80,maxX=OX+map[0].length*T+80,minY=launch?-70:OY-78,maxY=OY+map.length*T+45;
+ let valid=sel.map(i=>drones[i]).filter(d=>d&&!d.evacuated),pts=valid.map(d=>center(d.px,d.py));
+ let tx=(minX+maxX)/2,ty=(minY+maxY)/2,z=Math.min(W/(maxX-minX+60),H/(maxY-minY+40));
+ if(!whole&&pts.length){let l=Math.min(...pts.map(p=>p.x)),r=Math.max(...pts.map(p=>p.x)),u=Math.min(...pts.map(p=>p.y)),b=Math.max(...pts.map(p=>p.y));
+  // Both independent selections stay in shot; camera pulls closer as they converge.
+  z=Math.min(1.14,W/(r-l+480),H/(b-u+420));z=clamp(z,.40,1.14);tx=(l+r)/2;ty=(u+b)/2;
+  let halfW=W/(2*z),halfH=H/(2*z);
+  tx=clamp(tx,Math.min(minX+halfW,WW/2),Math.max(maxX-halfW,WW/2));
+  ty=clamp(ty,Math.min(minY+halfH,HH/2),Math.max(maxY-halfH,HH/2));
+ }
+ if(!camera.ready){camera={x:tx,y:ty,z,ready:true};return}
+ if(overview){camera={x:tx,y:ty,z,ready:true};return}let t=1-Math.pow(.015,dt),zt=1-Math.pow(.035,dt);camera.x+=(tx-camera.x)*t;camera.y+=(ty-camera.y)*t;camera.z+=(z-camera.z)*zt;
+}
+function updateSurge(dt){
+ if(!LEVELS[stageIndex].exterior)return;
+ if(stageTime>surge.next){if(surge.phase==='calm'){surge.phase='warn';surge.next=stageTime+2.6;notify('CURRENT SURGE IN 2.6s',2.3);tone('groan')}
+ else if(surge.phase==='warn'){surge.phase='surge';surge.next=stageTime+3.1;surge.push=stageTime;shake=5;flare=.21;tone('surge')}
+ else{surge.phase='calm';surge.next=stageTime+8.5;notify('Current calm. Cross now',1.2)}}
+ if(surge.phase==='surge'&&stageTime>=surge.push){surge.push=stageTime+.72;for(let d of drones){if(d.evacuated||d.moored)continue;let k=map[d.y][d.x],dir={'>':[1,0],'<':[-1,0],'^':[0,-1],'v':[0,1]}[k];if(!dir)continue;
+ let x=d.x+dir[0],y=d.y+dir[1],safe=map[y]?.[x]&&map[y][x]!=='#'&&!gates.some(g=>g.x===x&&g.y===y&&!g.open)&&!drones.some(v=>v!==d&&!v.evacuated&&v.x===x&&v.y===y);
+ if(safe&&!d.rescue){let a=center(d.x,d.y),b=center(x,y);waveMarks.push({x:a.x,y:a.y,tx:b.x,ty:b.y,t:0});d.x=x;d.y=y;d.dir=dir[0]||d.dir;d.pitch=dir[1]*.3;setupGate(false);if(escapePhase)refreshMoorings()}
+ else{damage(.9,'CURRENT DAMAGE');shake=5}
+ }}
+ for(let m of waveMarks)m.t+=dt;waveMarks=waveMarks.filter(m=>m.t<.7);
+}
+function fragment(x0,x1,y0,y1,side='whole'){
+ let x=OX+x0*T,y=OY+y0*T,w=(x1-x0+1)*T,h=(y1-y0+1)*T;
+ ctx.save();ctx.shadowBlur=42;ctx.shadowColor='#0009';
+ let skin=linear(x,y,x+w,y+h,[[0,'#c2af83'],[.18,'#8e7750'],[.5,'#4e3723'],[.76,'#977448'],[1,'#392718']]);
+ ctx.beginPath();ctx.roundRect(x-13,y-8,w+26,h+17,28);ctx.fillStyle=skin;ctx.fill();ctx.strokeStyle='#c9a572';ctx.lineWidth=3;ctx.stroke();ctx.shadowBlur=0;
+ if(side==='whole'||side==='left')pathFill([[x-12,y+50],[x-90,y+h*.32],[x-146,y+h*.67],[x-52,y+h-40],[x+19,y+h-6],[x+20,y+35]],linear(x-140,y,x+15,y+h,[[0,'#9b7952'],[.41,'#65452e'],[1,'#291c13']]),'#c6a575',2.4);
+ if(side==='whole'||(side==='right'&&stageIndex!==4))pathFill([[x+w+12,y+45],[x+w+97,y+64],[x+w+139,y+h*.34],[x+w+93,y+h*.78],[x+w+14,y+h-8],[x+w-15,y+25]],linear(x+w,y,x+w+125,y+h,[[0,'#b17f4b'],[1,'#412619']]),'#b78d5a',2.4);
+ // torn structural ends rather than a continuous rectangular board
+ if(side!=='whole'){
+  let end=side==='left'?x+w:x,dir=side==='left'?1:-1;
+  for(let n=0;n<12;n++){let yy=y+23+n*h/12,xx=end+dir*(8+rand(n,x0)*48);pathFill([[end-dir*5,yy-7],[xx,yy+rand(n,8)*15],[end-dir*4,yy+17]],'#8f6641','#c4a16d',1.2)}
+  for(let n=0;n<5;n++){let yy=y+50+n*h/5,ex=end+dir*(28+rand(n,x0+6)*55);line(end,yy,ex,yy+rand(n,6)*30,'#ae8050',5);line(end,yy-2,ex,yy+rand(n,7)*20,'#d0ab72',1.5)}
+ }
+ line(x+6,y+11,x+w-5,y+11,'#ebc98e',2);line(x+6,y+h-15,x+w-5,y+h-15,'#89643a',4);
+ // Weathered upper deck and distinctive liner funnels above actual hull.
+ if(side!=='right'){
+ let count=side==='whole'?3:1;
+ for(let i=0;i<count;i++){let xx=x+w*(.25+i*.25),yy=y-16;pathFill([[xx-34,yy],[xx-29,yy-107],[xx+28,yy-107],[xx+36,yy]],linear(xx-36,yy,xx+36,yy,[[0,'#684329'],[.35,'#c58f5e'],[1,'#593824']]),'#c49a69',2);ellipse(xx,yy-106,30,9,'#171912','#d2aa70',2);rect(xx-32,yy-91,64,15,'#504035');for(let z=0;z<3;z++)line(xx-28,yy-67+z*13,xx+31,yy-67+z*13,'#6f4a32',1.2)}
+ }
+ for(let n=0;n<18;n++){let xx=x+rand(n,x0+7)*w,yy=y+h-7;ellipse(xx,yy,4+rand(n,4)*10,2.1,'#3f2a1b66')}
+ ctx.restore()
+}
+function seaWreck(){
+ let L=LEVELS[stageIndex];if(!L.exterior)return;ctx.save();
+ // A long gap between hull sections is actual water, filled by drifting rust, cables and a huge broken funnel.
+ let bx=center(12,7).x,by=center(12,7).y;ctx.save();if(stageIndex===2)ctx.globalAlpha=0;ctx.translate(bx,by);ctx.rotate(-.43);
+ pathFill([[-180,-34],[-171,-95],[92,-105],[136,-52],[131,30],[-158,53]],linear(-180,-95,135,53,[[0,'#493e2b'],[.4,'#835d3c'],[1,'#231e16']]),'#9f7d51',2);
+ ellipse(128,-20,36,55,'#1b211a','#75583e',5);ellipse(128,-20,22,40,'#080e0b','#a3815444');line(-160,-50,118,-52,'#ba9465',3);for(let n=0;n<6;n++)line(-128+n*42,-68,-125+n*42,36,'#aa8c61',1.5);ctx.restore();
+ for(let n=0;n<8;n++){let x=OX+T*(7.5+rand(n,2)*9),y=OY+T*(1+rand(n,3)*8);ctx.strokeStyle='#775f427c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+Math.sin(n)*70,y+58,x+30,y+94);ctx.stroke();for(let j=0;j<4;j++)ellipse(x+Math.sin(n+j)*17,y+14+j*14,7,3,'#63583e65')}
+ // Barnacle encrusted propeller in the stern, the immense silhouette makes the rescue devices feel tiny.
+ if(stageIndex===4){let c=center(22,7);ctx.save();ctx.globalAlpha=.72;let shaft=center(20,7);pipe(shaft.x+18,shaft.y+30,c.x,c.y,27,'#67755d');ctx.translate(c.x,c.y);ctx.rotate(-.3);let r=142;circ(0,0,r*.18,'#604c31','#9f7850',3);for(let n=0;n<3;n++){ctx.save();ctx.rotate(n*Math.PI*2/3);ctx.beginPath();ctx.moveTo(6,5);ctx.bezierCurveTo(36,-63,120,-91,133,-62);ctx.bezierCurveTo(127,-13,70,25,10,14);ctx.closePath();ctx.fillStyle=linear(0,-50,130,10,[[0,'#b0905e'],[.5,'#76563b'],[1,'#3c3020']]);ctx.fill();ctx.strokeStyle='#af8a57';ctx.lineWidth=2;ctx.stroke();ctx.restore()}circleBolt(0,0,10);ctx.restore()}
+ ctx.restore()
+}
+function shipBack(){
+ let L=LEVELS[stageIndex],last=map[0].length-1,bot=map.length-1;
+ if(!L.exterior)fragment(0,last,0,bot,'whole');
+ else if(stageIndex===2){fragment(0,6,0,bot,'left');fragment(17,last,0,bot,'right');seaWreck()}
+ else{fragment(0,7,0,bot,'left');fragment(16,20,0,bot,'right');seaWreck()}
+}
+function portraitWall(x,y,w,h,title){
+ let top=y-h/2,bot=y+h/2;
+ // gilt frame portrait wall with sweeping Art Nouveau vines and a painted cabochon
+ rndRect(x-w/2,top,w,h,7,'#483426','#c39e66');rndRect(x-w/2+8,top+8,w-16,h-16,6,'#a99673','#75583d');
+ ellipse(x,y-8,w*.29,h*.31,linear(x-w*.26,top,x+w*.25,bot,[[0,'#415748'],[1,'#203c31']]),'#d5bc86',2.1);
+ ellipse(x,y-16,w*.11,h*.16,'#b7a481');ellipse(x-4,y-22,w*.095,h*.085,'#433427');pathFill([[x-w*.25,y+h*.17],[x-w*.13,y+1],[x+w*.12,y],[x+w*.26,y+h*.18]],'#647460');
+ ornament(x,top+14,.95,'#d3b27e');text(title,x,bot-12,'#34271d',10,'bold','center')
+}
+function stairGrand(x,y,w,h){
+ ctx.save();ctx.translate(x,y);
+ // rear sweeping staircase: curved flights and the carved balustrade.
+ for(let n=0;n<11;n++){let t=n/11,xx=t*w*.5,yy=-t*h;let depth=14;pathFill([[xx-7,yy],[xx+w*.25,yy],[xx+w*.25+8,yy+depth],[xx,yy+depth]],linear(xx,yy,xx,yy+depth,[[0,'#e1c18b'],[.3,'#9b7950'],[1,'#503421']]),'#543821');line(xx+w*.25-5,yy,xx+w*.25-5,yy-31,'#af8756',2)}
+ ctx.strokeStyle='#cfaa71';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(w*.25, -31);ctx.bezierCurveTo(w*.3,-h*.35,w*.52,-h*.73,w*.75,-h-31);ctx.stroke();
+ ctx.restore()
+}
+function glassVault(x,y,w,h){
+ // enormous art nouveau glazed arch with sun/moon jewel and metallic tracery.
+ stainedWindow(x,y,w,h);
+ ctx.save();ctx.translate(x,y);let r=w*.42;for(let side of [-1,1]){ctx.beginPath();ctx.moveTo(side*r*.85,h*.37);ctx.bezierCurveTo(side*r*.2,h*.2,side*r*1.14,-h*.25,0,-h*.42);ctx.strokeStyle='#c4ab70';ctx.lineWidth=3;ctx.stroke();for(let i=0;i<5;i++){let yy=-h*.1+i*h*.1;ellipse(side*(w*.12+i*3),yy,7,4,'#ceb47277','#bb9e68',1)}}ellipse(0,-h*.27,r*.33,r*.33,'#f1cb6979','#d7c18c',2);ctx.restore()
+}
+function roomArt(){
+ ctx.save();roomMask();let x=OX+T,y=OY+T,w=T*(map[0].length-2),h=T*(map.length-2);ctx.fillStyle=linear(x,y,x+w,y+h,[[0,'#554532'],[.65,'#302b24'],[1,'#151c14']]);ctx.fillRect(x,y,w,h);
+ const panel=(xc,yc,wc,hc,top,bottom,trim)=>roomPanel(OX+xc*T,OY+yc*T,wc*T,hc*T,top,bottom,trim),C=(x,y)=>center(x,y);
+ if(stageIndex===0){
+ panel(1,1,5,4,'#607e52','#293c30','#b6a36a');panel(7,1,6,4,'#decba0','#795b42','#d4b37b');panel(13,1,3,3,'#b98e72','#63473a','#c3a16d');panel(17,1,3,3,'#756950','#443326','#b39462');
+ panel(1,5,7,4,'#8e473a','#402821','#d3ac74');panel(8,5,4,4,'#c2a472','#544331','#c8ae77');panel(13,4,7,5,'#516b57','#263b2b','#a28b5b');
+ let a=C(3,2);glassVault(a.x,a.y+34,217,247);curtain(a.x,a.y-78,258,198,'#566449');stairGrand(C(1,4).x-25,C(1,4).y+25,295,187);drawBookcase(C(5,3).x,C(5,3).y+31,1.2);wallLamp(C(1,2).x+26,C(1,2).y+15,1.1);ovalPortrait(C(5,2).x,C(5,2).y,.85);
+ let b=C(9,2);arch(b.x,b.y+3,268,268,'#32453a','#a58a56',false);chandelier(b.x-94,b.y-4,1.65);chandelier(b.x+183,b.y-10,1.35);sofa(C(11,4).x,C(11,4).y+15,1.4);portraitWall(C(15,2).x,C(15,2).y,105,143,'ÉTOILE');
+ let c=C(4,8);sofa(C(1,8).x+48,C(1,8).y+20,1.4);ovalPortrait(C(6,6).x,C(6,6).y,1.0);tableLamp(C(5,8).x,C(5,8).y+5,1.2);
+ staircase(C(8,8).x,C(8,8).y+20,306,211);wallLamp(C(11,6).x,C(11,6).y,1.2);
+ for(let [xx,yy] of [[15,5],[18,6]]){let p=C(xx,yy);glassVault(p.x,p.y,128,169);curtain(p.x,p.y-73,155,149,'#476b50')}
+ sofa(C(15,8).x,C(15,8).y+15,1.3);bed(C(19,8).x,C(19,8).y+15,1.15);drawBookcase(C(18,3).x,C(18,3).y+24,.95);
+ }else if(stageIndex===1){
+ panel(1,1,5,8,'#898d7c','#2d3630','#a4a17d');panel(7,1,7,8,'#706c52','#332a20','#ab8b5a');panel(15,1,5,8,'#6c5340','#24291f','#c19869');
+ for(let i=0;i<3;i++){let c=C(2+i*2,4);boiler(c.x,c.y+40,1.65)}
+ for(let i=0;i<2;i++){let c=C(9+i*3,5);boiler(c.x,c.y+44,1.95)}
+ for(let i=0;i<2;i++){let c=C(16+i*3,7);machinery(c.x,c.y+28,171,134);flywheel(c.x,c.y-92,1.83,0)}
+ let c=C(3,8);machinery(c.x,c.y+22,155,92);pipe(OX+T*1.1,OY+T*1.26,OX+T*19.9,OY+T*1.26,28,'#986d46');pipe(OX+T*1.2,OY+T*3.3,OX+T*19.7,OY+T*3.3,17,'#7b816b');pipe(OX+T*12.7,OY+T*1.3,OX+T*12.7,OY+T*8.8,20,'#996136');
+ for(let i=0;i<10;i++)circleBolt(OX+T*(2.1+i*1.7),OY+T*1.26,7);
+ wallLamp(C(8,2).x,C(8,2).y-10,1.1);wallLamp(C(18,2).x,C(18,2).y-12,1.1);
+ }else if(stageIndex===2){
+ panel(1,1,5,9,'#c1aa84','#52624e','#c5a670');panel(18,1,5,9,'#8d704a','#483728','#a38b57');
+ let a=C(3,3);glassVault(a.x,a.y,175,226);curtain(a.x,a.y-100,212,191,'#704438');stairGrand(C(1,7).x,C(1,7).y+22,257,178);sofa(C(4,7).x,C(4,7).y+15,1.35);wallLamp(C(5,5).x,C(5,5).y,1.15);
+ let b=C(20,3);glassVault(b.x,b.y,167,229);curtain(b.x,b.y-100,207,190,'#536544');ovalPortrait(C(22,5).x,C(22,5).y,.9);bed(C(21,8).x,C(21,8).y+20,1.2);boiler(C(19,7).x,C(19,7).y+15,1.25);
+ }else if(stageIndex===3){
+ panel(1,1,6,4,'#9aa794','#4b6854','#c0ab82');panel(1,5,6,5,'#854f44','#3d2c28','#b99866');
+ panel(8,1,6,4,'#c9bb90','#6c7253','#cfb982');panel(8,5,6,5,'#829185','#405a48','#b5b384');
+ panel(15,1,7,4,'#d2ba92','#6f5941','#d2b37b');panel(15,5,7,5,'#657c6e','#2f4939','#9cad8c');
+ for(let [x1,y1] of [[2,3],[5,3],[3,8],[6,8],[9,3],[12,3],[10,8],[13,8],[16,2],[20,3],[17,8],[21,8]]){let c=C(x1,y1);bed(c.x,c.y+24,1.13);wallLamp(c.x+44,c.y-30,.75)}
+ for(let [x1,y1] of [[4,2],[2,5],[9,6],[14,7],[20,5]]){let c=C(x1,y1);drawBookcase(c.x,c.y+31,.9);ovalPortrait(c.x-28,c.y-42,.6)}
+ let hospital=C(12,6);rndRect(hospital.x-37,hospital.y-51,74,79,6,'#d6cab2','#777d63');rect(hospital.x-5,hospital.y-51,10,79,'#a24e41');rect(hospital.x-37,hospital.y-11,74,10,'#a24e41');text('HOSPITAL',hospital.x,hospital.y+40,'#e9d8b7',12,'bold','center');
+ for(let x1 of [1,6,10,17,21]){let c=C(x1,9);tableLamp(c.x,c.y-5,.75)}
+ }else{
+ panel(1,1,7,9,'#7c674b','#251e18','#b28854');panel(17,1,4,9,'#73543a','#31261d','#bf945a');
+ for(let i=0;i<2;i++){let c=C(2+i*3,4);boiler(c.x,c.y+33,1.9)}
+ machinery(C(3,9).x,C(3,9).y+20,175,102);flywheel(C(6,3).x,C(6,3).y,1.8,0);
+ portraitWall(C(18,3).x,C(18,3).y,105,145,'CAPTAIN');stainedWindow(C(19,2).x,C(19,2).y,96,137);machinery(C(18,8).x,C(18,8).y+25,170,114);
+ pipe(OX+T*1.1,OY+T*1.35,OX+T*7.5,OY+T*1.35,23,'#9a6541');pipe(OX+T*17.1,OY+T*1.55,OX+T*20.8,OY+T*8.2,19,'#9a6241');
+ for(let j=0;j<4;j++){let xx=OX+T*(1.5+j*1.3),yy=OY+T*(2.5+j%3);line(xx,yy,xx+T*.8,yy+T*3.1,'#6b472b',14);line(xx,yy-2,xx+T*.8,yy+T*3.1-2,'#ac8151',2)}
+ }
+ // Casting deep shadows beside collision architecture makes navigable chambers unambiguous.
+ ctx.fillStyle=linear(x,y,x,y+h,[[0,'#08181114'],[.55,'#111a1214'],[1,'#08160d62']]);ctx.fillRect(x,y,w,h);
+ for(let yy=1;yy<map.length-1;yy++)for(let xx=1;xx<map[0].length-1;xx++)if(map[yy][xx]==='#'){
+  let a=OX+xx*T,b=OY+yy*T;ctx.fillStyle=linear(a-28,b,a,b,[[0,'#06080500'],[1,'#080a06b2']]);ctx.fillRect(a-28,b,28,T);ctx.fillStyle=linear(a+T,b,a+T+28,b,[[0,'#080a06aa'],[1,'#06080500']]);ctx.fillRect(a+T,b,28,T)
+ }
+ ctx.restore()
+}
+function drawMarineLife(){
+ if(!LEVELS[stageIndex].exterior)return;
+ // Far-sea creatures drift behind the fractured plating. No interaction or new combat.
+ let centerX=OX+T*(stageIndex===2?11.8:12.0),centerY=OY+T*4.8;
+ ctx.save();ctx.translate(centerX+Math.sin(ticks*.12)*145,centerY+Math.sin(ticks*.18)*45);ctx.rotate(Math.sin(ticks*.09)*.15);
+ let size=stageIndex===2?1.4:1.07;ctx.scale(size,size);
+ let f=Math.sin(ticks*.67)*17;
+ let grad=linear(-200,-85,170,70,[[0,'#14291ca0'],[.46,'#294832b5'],[1,'#0e2015a0']]);ctx.beginPath();
+ ctx.moveTo(-188,-6);ctx.bezierCurveTo(-145,-15,-97,-38,-56,-29);ctx.bezierCurveTo(-12,-58,30,-100-f,116,-70-f);ctx.bezierCurveTo(100,-32,58,-16,48,1);ctx.bezierCurveTo(81,19,111,55+f,138,88+f);ctx.bezierCurveTo(56,85+f,14,55,-24,24);ctx.bezierCurveTo(-74,34,-143,11,-188,-6);ctx.closePath();ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle='#46634b50';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.strokeStyle='#344d37a0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-164,-4);ctx.bezierCurveTo(-193,-4,-235,Math.sin(ticks*.67)*20,-286,Math.sin(ticks*.58)*18);ctx.stroke();ellipse(-28,-7,7,3,'#c6cd9765');ctx.restore();
+ // drifting schools of silver minnows — depth cues, not hazards
+ for(let n=0;n<18;n++){let px=centerX+Math.sin(ticks*.16+n*.27)*172+(n%5)*15,py=centerY+Math.sin(n*2.2)*235+Math.sin(ticks*.7+n)*12;ctx.save();ctx.translate(px,py);ctx.rotate(Math.sin(ticks*.25+n)*.24);pathFill([[-8,0],[1,-3],[7,0],[1,3]],'#b2ba8b64');pathFill([[-8,0],[-13,-4],[-13,4]],'#a8bc8d54');ctx.restore()}
+}
+function surgeGroups(){
+ let groups=[],used=new Set();if(stageIndex===2){let a=center(11,4),b=center(12,5);groups.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,len:2*T,angle:Math.PI/2,dir:[0,1],k:'v',breadth:2*T});for(let y of [4,5])for(let x of [11,12])used.add(x+','+y)}
+ for(let y=1;y<map.length-1;y++)for(let x=1;x<map[0].length-1;x++){let k=map[y][x],dir={'>':[1,0],'<':[-1,0],'^':[0,-1],'v':[0,1]}[k];if(!dir||used.has(x+','+y))continue;
+ let horizontal=dir[0]!==0,xx=x,yy=y,n=0;while(map[yy]?.[xx]===k){used.add(xx+','+yy);n++;if(horizontal)xx++;else yy++}
+ let a=center(x,y),b=center(horizontal?x+n-1:x,horizontal?y:y+n-1);
+ groups.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,len:n*T,angle:Math.atan2(dir[1],dir[0]),dir,k})}
+ return groups
+}
+function drawSurges(){
+ if(!LEVELS[stageIndex].exterior)return;
+ let active=surge.phase==='surge',warning=surge.phase==='warn';
+ for(let g of surgeGroups()){
+  ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);let len=g.len,breadth=g.breadth||T,wide=active?breadth*.47:breadth*.30;
+  ctx.beginPath();ctx.rect(-len/2,-breadth*.49,len,breadth*.98);ctx.clip();
+  let ribbon=linear(0,-wide,0,wide,[[0,'#83bcad00'],[.25,active?'#8fdbd47e':warning?'#e7b57738':'#7da99c20'],[.54,active?'#d5f1d997':warning?'#e8c99460':'#86b7aa32'],[.8,active?'#72c6c774':'#7cb3a113'],[1,'#80c6bb00']]);
+  ctx.fillStyle=ribbon;ctx.beginPath();ctx.moveTo(-len*.5,-wide*.1);ctx.bezierCurveTo(-len*.38,-wide*.65,len*.05,-wide*1.0,len*.5,-wide*.26);ctx.lineTo(len*.5,wide*.15);ctx.bezierCurveTo(len*.26,wide*.88,-len*.17,wide*.84,-len*.5,wide*.11);ctx.fill();
+  // Coherent streams curling around the torn mouth, never paint over a safe cell.
+  for(let n=0;n<Math.max(14,len/12);n++){let pos=((ticks*(active?360:warning?150:46)+n*31)%len)-len/2,q=Math.sin(n*2.7),y=q*wide*.82+Math.sin((pos/len)*7+ticks*1.6+n*.2)*4,L=active?58+rand(n,92)*58:warning?33:20;
+   ctx.strokeStyle=active?(n%3===0?'#e6f4debd':'#a2e3d58c'):warning?'#f0ca927c':'#9cc8ad4c';ctx.lineWidth=active?1.8+rand(n,99)*1.4:1.1;
+   ctx.beginPath();ctx.moveTo(pos-L,y);ctx.quadraticCurveTo(pos-L*.43,y+Math.sin(pos*.018+n)*10,pos,y+2);ctx.stroke();
+   if(active&&n%3===0)circ(pos+5,y,1.7+rand(n,12)*3,null,'#d9f6e5bb',1);
+   if(warning&&n%6===0){ctx.save();ctx.translate(pos,y);ctx.rotate(.1*Math.sin(ticks*4+n));pathFill([[-9,-3],[9,-1],[17,4],[-6,5]],'#d0ba83b0','#d3cba37c');ctx.restore()}
+  }
+  for(let n=0;n<Math.max(1,Math.floor(len/160));n++){let x=-len*.32+n*160;pathFill([[x-12,-9],[x+7,0],[x-12,9],[x-4,0]],active?'#e1f3d9b0':warning?'#e4b580a0':'#b8d5b070')}
+  ctx.restore();
+ }
+ if(stageIndex===2){let c=center(9,4),d=center(14,5);if(active||warning){for(let q of [c,d]){ctx.save();ctx.translate(q.x,q.y+15);for(let z=0;z<4;z++){let a=ticks*.6+z*.55;ctx.strokeStyle=active?'#9ed0c052':'#a7cbb02d';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(0,0,40+z*13,23+z*7,Math.sin(ticks*.3)*.17,a,a+Math.PI*.79);ctx.stroke()}ctx.restore()}}for(let p of [c,d]){ctx.save();ctx.strokeStyle='#c9dfac75';ctx.setLineDash([6,7]);ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,p.y+18,57,51,0,0,Math.PI*2);ctx.stroke();ctx.restore();text('SHELTER',p.x,p.y-27,'#cbdcbd',10,'bold','center')}}
+ for(let m of waveMarks){let a=1-m.t/.7;ctx.globalAlpha=a;line(m.x,m.y,m.tx,m.ty,'#e3e1b4',4*a);ellipse(m.tx,m.ty,20+m.t*30,14+m.t*20,null,'#d6e5bb88',2);ctx.globalAlpha=1}
+}
+
+function drawEdgeIndicators(){
+ if(overview||mode!=='play')return;let pts=[];
+ for(let i=0;i<drones.length;i++)if(!drones[i].evacuated){let d=drones[i],c=center(d.px,d.py);pts.push({x:c.x,y:c.y,text:d.name,col:d.color})}
+ for(let p of pods)if(p.status==='waiting'){let c=center(p.x,p.y);pts.push({x:c.x,y:c.y,text:p.name,col:'#f3ca8a'})}
+ if(launch){let c=center(12,1);pts.push({x:c.x,y:c.y,text:'TENDER',col:'#ffdc9b'})}else for(let p of exits){let c=center(p.x,p.y);pts.push({x:c.x,y:c.y,text:'BELL',col:'#d6e7ad'})}
+ let used=[];
+ for(let p of pts){let x=(p.x-camera.x)*camera.z+W/2,y=(p.y-camera.y)*camera.z+H/2;if(x>=15&&x<=W-15&&y>=15&&y<=H-15)continue;
+ let a=Math.atan2(y-H/2,x-W/2),xx=clamp(x,50,W-85),yy=clamp(y,45,H-46);for(let q of used)if(Math.hypot(q.x-xx,q.y-yy)<55)yy=clamp(yy+30,45,H-45);used.push({x:xx,y:yy});ctx.save();ctx.translate(xx,yy);ctx.rotate(a);pathFill([[12,0],[-7,-6],[-4,0],[-7,6]],p.col,'#2b2417',1);ctx.restore();rndRect(xx-35,yy+12,70,17,3,'#160f08da','#a88558');text(p.text.toUpperCase(),xx,yy+24,p.col,10,'bold','center')
+ }
+}
+function drawChart(){
+ if(!overview||mode!=='play')return;
+ rect(20,15,267,32,'#18120cdb','#a9895d');text('MAP / RELEASE TAB TO RETURN',33,35,'#e9d1a3',12,'bold')
+}
+function openingInstrument(){
+ if(stageIndex!==0)return;let a=drones[0],m=drones[1],h=pods[0],title='',left='',right='';
+ if(prelude){
+  title='SAFE ENTRY · HULL TIMER PAUSED';
+  if(!signalSeen&&sel[0]!==sel[1]){left='Watch for B’s flash';right='L: Flash Tern to call A'}
+  else if(sel[0]!==0&&a.x<4){left='Q/E: Select flashing Tern';right='Move Tern up/down next'}
+  else if(a.y!==3&&a.x<4){left='Hold Tern on the entry side';right='I/K: Move Tern level with the arch'}
+  else if(a.x<4){left='D: Move Tern toward the arch';right='Wait and clear the passage'}
+  else if(m.x===5&&m.y===3){left='F: Flash to ask B to clear the way';right=lastSignal[0]?.id===0?'Select the blocking drone; move up':'Wait for A’s flash'}
+  else {left='D: Move Tern through the arch';right='Select Tern when needed'}
+ }else if(h.status==='waiting'){title='HALIA / BALLROOM WINDOW';left='Move left/right to Halia';right='Move up/down to Halia; J to lift'}
+ else if(h.status==='carried'){title='HALIA ABOARD / RETURN TO EITHER BELL';left='Guide Tern to a rescue bell';right='J at the bell to transfer Halia'}
+ else return;
+ rndRect(W/2-300,13,600,57,6,'#151c16ed','#ac9464');text(title,W/2,30,'#f2d6a0',12,'bold','center');line(W/2,35,W/2,64,'#88754b',1);
+ text('↔ '+left,W/2-286,52,'#d8f6c1',11,'bold');text('↕ '+right,W/2+12,52,'#ffd18d',11,'bold')
+}
+// WAVE 5 // Hand-painted underwater decay and physical landmarks.
+// Material layers remain behind the legal cell edges and the rescue controls.
+function drawSeaDebris(i,j){
+ let x=OX+i*T,y=OY+j*T;
+ // Irregular shelves of hard wreckage. Outline topology matches collision; the dark seams
+ // are crevices too narrow for a drone, not open portals.
+ rect(x-.5,y-.5,T+1,T+1,'#102724');
+ for(let n=0;n<3;n++){
+  let a=y+8+n*25+rand(i,j,n)*7,b=a+19+rand(i,j,n+10)*8;
+  let points=[[x-1,a+rand(i,n)*9],[x+24,a-5],[x+52,a+rand(j,n)*9],[x+T+1,a-2],[x+T+1,b-4],[x+43,b+4],[x+16,b-3],[x-1,b+3]];
+  pathFill(points,linear(x,a,x+T,b,[[0,'#354b42'],[.45,'#29413a'],[1,'#142d2a']]),'#4f6455',1);
+  line(x+5,a+7,x+40,a+3,'#9e9672',1.1);if(n%2===0)circleBolt(x+19+(i%3)*16,a+12,2.4)
+ }
+ for(let n=0;n<7;n++){let px=x+rand(i,j,n+30)*T,py=y+rand(i,j,n+50)*T;ellipse(px,py,4+rand(n,i)*7,1+rand(n,j)*3,'#a68a6252')}
+ for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(!isWall(i+dx,j+dy)){
+  let xx=x+(dx===1?T:dx===-1?0:T/2),yy=y+(dy===1?T:dy===-1?0:T/2);ctx.save();ctx.translate(xx,yy);ctx.rotate(Math.atan2(dy,dx));
+  line(-4,-T/2,-4,T/2,'#887d5f',2);for(let n=0;n<3;n++){let q=-T/2+9+n*25;pathFill([[-9,q-7],[4+rand(i,j,n)*9,q+3],[-5,q+14],[-13,q+5]],'#634f36','#b4a07b',1)}ctx.restore()
+ }
+}function tornPromenadeEdges(){
+ // Separated rib cages protrude into the real, non-navigable wreck shelf.
+ // Both legal mouths (rows 3 and 6) are deliberately left clear.
+ for(let side of [-1,1]){
+  let x=OX+(side===1?7:17)*T;
+  for(let j of [1,2,4,5,8,9]){
+   let y=center(1,j).y,reach=38+rand(j,side,41)*78;
+   ctx.save();ctx.translate(x,y);ctx.scale(side,1);
+   const steel=linear(0,-37,reach,36,[[0,'#2d433b'],[.32,'#8e8063'],[.55,'#665843'],[1,'#243b34']]);
+   pathFill([[-15,-30],[20,-35],[reach,-23],[reach*.57,-10],[reach*.82,3],[reach*.28,17],[2,32],[-15,33]],steel,'#b29d77',1.8);
+   pathFill([[6,-13],[reach*.49,-19],[reach*.63,-7],[reach*.36,6],[4,9]],'#122a27','#3f5145',1.3);
+   line(1,-28,reach*.84,-24,'#c2af83',2.2);line(7,25,reach*.34,14,'#897a5e',2.4);
+   circleBolt(11,-23,3);circleBolt(17,21,3);
+   if(j===2||j===5||j===8){
+    ctx.strokeStyle='#18302b';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(-14,-4);ctx.quadraticCurveTo(25,-4,48,14);ctx.quadraticCurveTo(72,35,100,24);ctx.stroke();
+    ctx.strokeStyle='#907e57';ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle='#c2ae7b';ctx.lineWidth=1.6;ctx.stroke();ellipse(100,24,7,7,'#102321','#a29269',1.5);
+    for(let n=0;n<6;n++){let f=(ticks*24+n*14)%70;circ(101+f*.42,24-f*.63+Math.sin(f*.08+n)*8,1.3+rand(n,j)*3,null,'#accac783',.9)}
+   }
+   ctx.restore();
+  }
+  // Silt and cloth at torn corners. Drifts intensify only as real current gathers.
+  let speed=surge.phase==='surge'?90:surge.phase==='warn'?49:17;
+  for(let n=0;n<23;n++){let f=(ticks*speed+n*17)%137,yy=OY+T*(1+rand(n,side,88)*8);if(Math.abs((yy-OY)/T-3.5)<.5||Math.abs((yy-OY)/T-6.5)<.5)continue;
+   let px=x+side*f,py=yy+Math.sin(ticks*.7+n)*11;ctx.save();ctx.translate(px,py);ctx.rotate(side*(.4+Math.sin(ticks*.5+n)*.3));pathFill([[-3,-2],[7,-3],[13,1],[1,4]],'#ab9a7466','#bfb18d55',.7);ctx.restore()
+  }
+ }
+}
+function drawSinkingFunnel(){
+ // Its real snag is the upper wreck shelf: deep water below remains navigable.
+ let c=center(11,1),t=revealed?clamp((stageTime-(revealUntil-5.0))/5,0,1):0;
+ ctx.save();ctx.translate(c.x+45*t,c.y+19*t);ctx.rotate(-.30-.36*t+Math.sin(ticks*.30)*.012);
+ const body=linear(-165,-65,168,62,[[0,'#233431'],[.19,'#465449'],[.38,'#9b7955'],[.56,'#66543e'],[.82,'#304039'],[1,'#172a27']]);
+ pathFill([[-217,-47],[-196,-73],[126,-68],[191,-42],[205,24],[153,56],[-201,56]],body,'#ac9470',2.8);
+ ellipse(-201,3,32,55,'#1b2c28','#9f8f6e',3);ellipse(187,-2,32,51,'#101e1d','#b29b76',4);ellipse(190,-2,23,37,'#080f11','#516354',2);
+ for(let n=0;n<8;n++){let xx=-164+n*41;line(xx,-65,xx+9,48,'#252b25',5);line(xx+3,-65,xx+13,47,'#917d5e',1.8);for(let z=0;z<5;z++)circleBolt(xx+5,-46+z*20,2.4)}
+ for(let n=0;n<90;n++){let xx=-186+rand(n,80)*365,yy=-46+rand(n,81)*91;ellipse(xx,yy,3+rand(n,82)*12,2+rand(n,83)*4,n%3===0?'#344b43aa':'#a47b4b55')}
+ // Ruptured skin and hanging lower bands; behind the jet, not over navigation.
+ pathFill([[45,-68],[68,-54],[52,-35],[88,-52],[104,-38],[125,-65]],'#101e1d','#d5aa74',1.5);
+ line(-120,-69,-94,-90,'#6d6852',6);line(-94,-90,-50,-115,'#676e59',3);
+ for(let n=0;n<14;n++){let f=(ticks*18+n*12)%95;circ(183+Math.sin(n*2)*22,-31-f,2+rand(n,5)*4,null,'#accac79c',1)}
+ ctx.restore()
+}
+function paintWreck(){
+ ctx.save();roomMask();let x=OX+T,y=OY+T,w=T*(map[0].length-2),h=T*(map.length-2);
+ const palette=[['#15382c99','#304f383b','#101f1770'],['#102d2bd0','#43625d42','#131b1c88'],['#102d2c99','#55736655','#101b1d88'],['#283d36aa','#45655b31','#18272590'],['#142f35a0','#354b4950','#0e201e99']][stageIndex];
+ ctx.fillStyle=linear(x,y,x+w*.4,y+h,[[0,palette[0]],[.44,palette[1]],[1,palette[2]]]);ctx.fillRect(x,y,w,h);
+ // Irregular algae and water damage: layered broad washes, smaller pits, downward streaks.
+ for(let n=0;n<160;n++){let a=x+rand(n,stageIndex+160)*w,b=y+rand(n,stageIndex+170)*h,r=15+rand(n,stageIndex+180)*42;let g=radial(a,b,r,[[0,n%4===0?'#725c3160':'#163b2d53'],[1,'#17281f00']]);ctx.fillStyle=g;ctx.fillRect(a-r,b-r,r*2,r*2)}
+ for(let n=0;n<1400;n++){let a=x+rand(n,stageIndex+30)*w,b=y+rand(n,stageIndex+50)*h,rr=.7+rand(n,20)*4.8;ellipse(a,b,rr,rr*.46,n%5===0?'#c3ba8752':n%3===0?'#031d2177':'#4c65455e');if(n%23===0)line(a,b,a+(rand(n,18)-.5)*7,b+14+rand(n,14)*24,'#1c362f6d',1.3)}
+ const C=(x,y)=>center(x,y);
+ if(stageIndex===0){
+  // The cut glass rose and a shattered conservatory light shaft; gilding survives where protected.
+  let a=C(9,2);ctx.save();ctx.translate(a.x,a.y-4);ellipse(0,0,128,112,'#112e2a99','#987c50',3);for(let n=0;n<12;n++){let angle=n*Math.PI/6,px=Math.cos(angle)*73,py=Math.sin(angle)*64;ctx.save();ctx.translate(px,py);ctx.rotate(angle+Math.PI/2);ellipse(0,0,21,36,['#625e3d90','#87734090','#547a6a99','#884e3d80'][n%4],'#b09a66',2);ctx.restore()}ellipse(0,0,33,30,'#9a805359','#b39b62',2);
+  pathFill([[-127,-39],[-64,-59],[-40,-18],[-13,-28],[12,7],[-19,39],[-37,68],[-81,46],[-128,29]],'#102324','#8d9474',2);for(let z=0;z<8;z++)line(-40,-18,-98+rand(z,8)*61,-83+z*13,'#ceb98a88',1.4);ctx.restore();
+  let b=C(3,5);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(-.17);chandelier(0,0,2.18);ctx.restore();
+  let c=C(4,8);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(.12);piano(0,0,1.96);ctx.restore();
+ }else if(stageIndex===1){
+  // The enormous piston and main wheel are not extra collision: the shaded back wall is scenery.
+  let c=C(11,4);ctx.save();ctx.translate(c.x,c.y);rndRect(-104,-155,208,296,22,linear(-110,-130,104,141,[[0,'#1c3937'],[.3,'#506151'],[.58,'#6d6046'],[1,'#1a302f']]),'#ac9a70');for(let n=0;n<20;n++){let xx=-89+(n%2)*178,yy=-125+Math.floor(n/2)*28;circleBolt(xx,yy,4)}ellipse(0,0,97,97,'#102826','#a38d61',5);ellipse(0,0,84,84,null,'#4e6253',3);text('BLACK BESS',0,-119,'#d7cba2',15,'bold','center');text('No. 218 / GLASGOW',0,117,'#b8bd9b',11,'bold','center');ctx.restore();
+  let b=C(3,5);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(-.08);boiler(0,61,2.6);ctx.restore();
+ }else if(stageIndex===2){
+  // Port and aft grand stair fragments end at the actual ripped structural boundary.
+  let a=C(4,4);ctx.save();ctx.translate(a.x,a.y);ctx.rotate(.22);stairGrand(-139,125,280,280);ctx.restore();
+  let b=C(20,5);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(-.17);glassVault(0,0,155,241);ctx.restore();
+  for(let n=0;n<8;n++){let px=C(n%2?18:5,1+n).x,py=C(1,1+n).y;pathFill([[px-35,py-29],[px+40,py-45],[px+22,py+4],[px-24,py+30]],'#172e2b70','#7a8a6e',1.5)}
+ }else if(stageIndex===3){
+  // Hospital screens, faded linen and a real red-cross lamp in the sheltered bay.
+  let c=C(10,5);ctx.save();ctx.translate(c.x,c.y);rndRect(-128,-130,256,249,13,linear(-120,-125,120,125,[[0,'#a8b8a0'],[.45,'#758c79'],[1,'#273b35']]),'#bdc0a3');for(let n=0;n<5;n++)line(-110,-109+n*45,110,-109+n*45,'#293c3768',3);
+  for(let n of [-1,1]){ctx.save();ctx.translate(n*84,22);ctx.rotate(n*.065);bed(0,0,1.4);ctx.restore()}
+  rndRect(-36,-88,72,65,4,'#c7c8a9','#5c5a48');rect(-5,-78,10,46,'#823e36');rect(-23,-60,46,10,'#823e36');text('SICK BAY',0,104,'#d2d3b6',14,'bold','center');ctx.restore()
+  let b=C(20,8);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(-.16);bed(0,18,1.7);ctx.restore();
+ }else{
+  let b=C(18,6);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(-.18);pipe(-100,-84,102,-84,25,'#776d4c');pipe(-100,-84,-100,130,22,'#69775b');pipe(102,-84,102,90,22,'#69775b');ctx.restore();
+  let c=C(19,8);ctx.save();ctx.translate(c.x,c.y);ctx.rotate(-.18);machinery(0,60,205,172);text('SHAFT 3',0,52,'#debf88',16,'bold','center');ctx.restore();
+ }
+ ctx.restore()
+}
+function waterDepth(){
+ // Motion is parallax-like: moving lamp caustics clipped to cabin voids; torn curtains and leaks
+ // stream in the same direction as real external current. Geometry is always in front in the chart.
+ if(overview)return;
+ ctx.save();roomMask();
+ let xs=[3,9,15,19];
+ for(let i=0;i<xs.length;i++){if(xs[i]>=map[0].length-1)continue;let c=center(xs[i],2+(i%2)*2),r=154+Math.sin(ticks*.24+i)*17;
+  let g=linear(c.x-r,c.y-100,c.x+r,c.y+240,[[0,'#b8d4af00'],[.41,'#abd4b522'],[.55,'#abcbb92a'],[1,'#84bbc300']]);
+  pathFill([[c.x-25,c.y-143],[c.x+23,c.y-143],[c.x+r,c.y+210],[c.x+r*.15,c.y+230]],g);
+  for(let n=0;n<7;n++){let f=ticks*.32+n*.8;ctx.strokeStyle='#c2dfb915';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(c.x-94+Math.sin(f)*15,c.y+80+n*14);ctx.bezierCurveTo(c.x-40,c.y+64+n*14+Math.cos(f)*12,c.x+40,c.y+96+n*14,c.x+94+Math.cos(f)*11,c.y+76+n*14);ctx.stroke()}
+  for(let n=0;n<11;n++){let f=(ticks*24+n*14)%147;circ(c.x+Math.sin(f*.06+n)*13,c.y+38-f,1.5+rand(n,i)*2.7,null,'#c7e4c487',1)}
+ }
+ // Cloth trails, lit only when near a drone or warm sickbay.
+ for(let n=0;n<6;n++){let c=center(2+n*3,1+n%4),k=10+Math.sin(ticks*.67+n)*8;ctx.save();ctx.translate(c.x+35,c.y-33);pathFill([[0,0],[6,-2],[k,22],[k+12,55],[k-6,43],[k-12,63],[1,38]],stageIndex===0?'#9c684f48':stageIndex===3?'#bdc9a344':'#819c7840','#b1c4a25a',.6);ctx.restore()}
+ ctx.restore()
+}
+function drawPressureNetwork(){
+ if(!pads.length)return;
+ for(let p of pads){let g=gates.find(g=>g.k===p.gate);if(!g||g.broken)continue;let a=center(p.x,p.y),b=center(g.x,g.y),occ=drones.find(d=>!d.evacuated&&d.x===p.x&&d.y===p.y),offset=(p.x<g.x?-1:1)*27;
+  // A real pipe runs from each anchor to the corresponding lock. No fictitious meters.
+  let points=[[a.x+offset,a.y-8],[a.x+offset,b.y-23],[b.x+offset,b.y-23],[b.x,b.y-23]];
+  ctx.save();ctx.lineJoin='round';for(let [stroke,width] of [['#172c26',10],['#8e8360',6],[occ?'#c9dda1':'#4a5441',2.7]]){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.stroke()}
+  if(occ){let len=Math.abs(a.y-b.y)+Math.abs(a.x-b.x);for(let n=0;n<4;n++){let f=(stageTime*.9+n*.25)%1,xx=a.x+(b.x-a.x)*f,yy=a.y+(b.y-a.y)*f;circ(xx,yy-23,2.1,'#dce6b8')}}
+  ctx.restore();rndRect(a.x-46,a.y+36,92,16,3,'#101c19e5',occ?'#d8dc9c':'#887f5d');text(occ?occ.name.toUpperCase()+' HOLDS':'PLATE '+(p.gate==='G'?'I':'II'),a.x,a.y+48,occ?'#e1e7ba':'#c5c3a0',10,'bold','center');
+ }
+ if(stageIndex===1){let c=center(11,4),g=gates.find(v=>v.k==='P'),spin=started?stageTime*Math.PI*2/9:0;ctx.save();roomMask();
+  ctx.translate(c.x,c.y);ctx.rotate(spin);circ(0,0,80,null,'#9c8658',11);circ(0,0,65,null,'#65583f',3);for(let n=0;n<8;n++){let a=n*Math.PI/4;line(Math.cos(a)*12,Math.sin(a)*12,Math.cos(a)*75,Math.sin(a)*75,'#ad986d',9);line(Math.cos(a)*15,Math.sin(a)*15,Math.cos(a)*68,Math.sin(a)*68,'#d0b77e',1.5)}circ(0,0,16,'#7c7957','#cfb783',3);ctx.restore();
+  let b=center(g.x,g.y);pipe(c.x+86,c.y-36,b.x-36,b.y-36,10,'#736e51');line(c.x+86,c.y-38,b.x-36,b.y-38,g.open?'#cddcaa':'#e0a570',2.2);text(g.open?'DOOR OPEN':'DOOR CLOSED',b.x,b.y+48,g.open?'#d0e7b5':'#e5bf8b',10,'bold','center')
+ }
+}
+function drawStructuralEvent(){
+ let spec=stageIndex===0?{x:6,y:7,old:null}:stageIndex===4?{x:20,y:4,old:5}:null;if(!spec)return;
+ let c=center(spec.x,spec.y),event=wreckEvent;
+ if(event.state==='idle'||event.state==='warn'){
+  ctx.save();ctx.translate(c.x,c.y);let f=event.state==='warn'?1-clamp((event.at-stageTime)/(stageIndex===0?2.4:4),0,1):0;
+  let col=f>.2?'#f0a476':'#a79568';ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-26,-38);ctx.lineTo(-8,-11);ctx.lineTo(-16,3);ctx.lineTo(13,17);ctx.lineTo(4,38);ctx.stroke();line(-6,-11,19,-27,col,2);line(13,17,28,2,col,1.5);
+  if(event.state==='warn'){ctx.shadowBlur=14;ctx.shadowColor='#ec9c68';rect(-39,-38,78,76,'#b5673330',col);ctx.shadowBlur=0;text('FRACTURE '+Math.max(0,event.at-stageTime).toFixed(1),0,-47,'#f8cb98',11,'bold','center');for(let n=0;n<6;n++)circ(-29+rand(n,2)*58,((ticks*130+n*13)%70)-34,1.8,'#ede1b5b5')}
+  ctx.restore()
+ }else{
+  // Actual newly passable hole, not a closed line behind a decal.
+  ctx.save();ctx.translate(c.x,c.y);for(let q of [-1,1]){pathFill([[-40,q*39],[-15,q*39],[-24,q*30],[3,q*36],[16,q*26],[40,q*39]],'#6f6448','#c0a574',1.8)}text('NEW PASSAGE',0,-46,'#d5e5bb',10,'bold','center');ctx.restore();
+  let elapsed=stageTime-event.at;if(event.state==='open'&&elapsed<2.1&&!overview){
+   let f=clamp(elapsed/2.1,0,1),bx=c.x+Math.sin(f*2.7)*36,by=c.y+f*145;
+   ctx.save();ctx.globalAlpha=1-f*.52;ctx.fillStyle=radial(bx,by,72+f*60,[[0,'#bcb89165'],[1,'#bcb89100']]);ctx.fillRect(bx-140,by-140,280,280);
+   ctx.translate(bx,by);ctx.rotate(f*1.5);pathFill([[-34,-39],[30,-34],[35,24],[7,38],[-30,27]],linear(-34,-39,30,38,[[0,'#b69a63'],[.4,'#6b674b'],[1,'#322c22']]),'#c5ac78',3);circ(0,-5,18,'#3b4636','#af9b65',3);ornament(0,-1,.38,'#ad9a69');line(-30,20,28,21,'#9b946d',3);ctx.restore();
+  }
+ }
+ if(spec.old!==null&&event.state==='clear'){let b=center(spec.x,spec.old);rect(b.x-40,b.y-39,80,78,'#f08a4d30','#efba8e');text('CLEAR LOWER ROUTE',b.x,b.y+48,'#ffc794',11,'bold','center')}
+ if(stageIndex===0)for(let p of debris){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.life*2+.4);pathFill([[-8,-5],[2,-10],[13,3],[-3,8]],'#ae986b','#453b2a');ctx.restore()}
+}
+function wreckInstrument(){
+ let title='',sub='',col='#d2e3bf';
+ if(stageIndex===0&&wreckEvent.state==='warn'){title='GARDEN WALL BREAKING';sub='Lower arch opening in '+Math.max(0,wreckEvent.at-stageTime).toFixed(1)+'s';col='#efc196'}
+ if(stageIndex===1||stageIndex===3){let locks=gates.filter(g=>g.k!=='P').map(g=>'LOCK '+(g.k==='G'?'I':'II')+' '+(g.anchors.length?g.anchors.join(' + ').toUpperCase():g.onDoor?'OCCUPIED':'SEALED'));title=locks.join('   /   ');sub=stageIndex===1?'Cross and hold the far plate first':'Hold both locks; switch plates at sickbay'}
+ if(stageIndex===2&&started){title=surge.phase==='surge'?'STRONG CURRENT':surge.phase==='warn'?'CURRENT RISING. TAKE SHELTER':'CURRENT CALM. CROSS NOW';sub=Math.max(0,surge.next-stageTime).toFixed(1)+'s   ·   upper right / lower left / green shelter';col=surge.phase==='warn'?'#ffcd91':surge.phase==='surge'?'#c8ead7':'#d7e5b7'}
+ if(stageIndex===4&&wreckEvent.state!=='idle'&&!launch){title=wreckEvent.state==='warn'?'UPPER ROUTE OPENING':wreckEvent.state==='clear'?'CLEAR THE LOWER ROUTE':'UPPER OPEN / LOWER BLOCKED';sub=wreckEvent.state==='warn'?Math.max(0,wreckEvent.at-stageTime).toFixed(1)+'s until the upper route opens':'Use the upper route';col=wreckEvent.state==='warn'?'#e8b189':'#d8e6bf'}
+ if(title){rndRect(W/2-270,12,540,54,5,'#11201de9',col);text(title,W/2,31,col,13,'bold','center');text(sub,W/2,49,'#c9cbb0',11,'normal','center')}
+ if(stageTime-impact.at<2.1){rndRect(W-216,H-86,196,48,4,'#49281ddd','#eea47c');text(impact.label,W-118,H-67,'#ffc8a3',12,'bold','center');text('-'+impact.loss.toFixed(1)+'% HULL / IMPACT',W-118,H-48,'#e6bf9a',11,'bold','center')}
+}
+function damage(loss,label,flash=true){
+ capacity=Math.max(0,capacity-loss);
+ if(flash){impact={at:stageTime,label,loss};flare=Math.max(flare,.45)}
+}
+function breakDust(x,y,n=40){
+ let c=center(x,y);
+ for(let i=0;i<n;i++)debris.push({x:c.x+(rand(i,20)-.5)*T,y:c.y+(rand(i,21)-.5)*T,vx:(rand(i,23)-.5)*155,vy:16+rand(i,24)*97,life:1.2+rand(i,25)*2});
+}
+function updateWreck(dt){
+ if(stageIndex===0){
+  if(wreckEvent.state==='idle'&&pods[0].status==='saved'){wreckEvent={state:'warn',at:stageTime+2.4};notify('The lower garden wall is cracking',2.3);tone('groan')}
+  else if(wreckEvent.state==='warn'&&stageTime>=wreckEvent.at){map[7][6]='.';worldCacheIndex=-1;wreckEvent={state:'open',at:stageTime};breakDust(6,7);notify('The lower garden route is open',2.4);tone('surge')}
+ }
+ if(stageIndex===4){
+  if(wreckEvent.state==='idle'&&drones.some(d=>d.x>=17&&!d.evacuated)){wreckEvent={state:'warn',at:stageTime+4.0};notify('The upper route will open; the lower will close',3.3);tone('groan')}
+  if(wreckEvent.state==='warn'&&stageTime>=wreckEvent.at){map[4][20]='.';worldCacheIndex=-1;wreckEvent={state:'clear',at:stageTime+1.4};breakDust(20,4,65);notify('Upper route open. Leave the lower route',2.2);tone('surge')}
+  if(wreckEvent.state==='clear'&&stageTime>=wreckEvent.at&&!drones.some(d=>!d.evacuated&&d.x===20&&d.y===5)){map[5][20]='#';worldCacheIndex=-1;wreckEvent={state:'open',at:stageTime};breakDust(20,5);notify('Lower route blocked. Use upper route',2.1)}
+ }
+ // Debris from the ballroom as well as stern; it is a visual receipt of the actual route change.
+ for(let p of debris)if(stageIndex!==4){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=30*dt;p.life-=dt}
+ debris=debris.filter(p=>p.life>0);
+}
+function drawMain(){
+ seaBackdrop();if(!camera.ready)updateCamera(0);
+ if(worldCacheIndex!==stageIndex||!worldCache){worldCache=document.createElement('canvas');worldCache.width=Math.ceil(worldW());worldCache.height=Math.ceil(worldH());let main=ctx;ctx=worldCache.getContext('2d');shipBack();roomArt();paintWreck();drawStructure();ctx=main;worldCacheIndex=stageIndex}
+ ctx.save();ctx.translate(W/2+(Math.random()-.5)*shake,H/2+(Math.random()-.5)*shake);ctx.scale(camera.z,camera.z);ctx.translate(-camera.x,-camera.y);drawMarineLife();ctx.drawImage(worldCache,0,0);if(stageIndex===2){tornPromenadeEdges();drawSinkingFunnel()}
+ ctx.save();roomMask();ctx.fillStyle=linear(OX,OY,OX,OY+map.length*T,[[0,'#375f5240'],[.46,'#24483d16'],[1,'#152e2a56']]);ctx.fillRect(OX,OY,map[0].length*T,map.length*T);
+ if(stageIndex===0){for(let n=0;n<16;n++){let x=OX+T*(1.3+rand(n,160)*18),y=OY+T*(1.2+rand(n,161)*7)+Math.sin(ticks*.7+n)*11;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(ticks*.5+n)*.2+n);pathFill([[-8,-6],[8,-7],[12,7],[-7,9]],'#b8b69532','#b3c2a52c',.8);line(-5,-2,7,-2,'#d6c9a13a');ctx.restore()}}
+ ctx.restore();
+ if(stageIndex===0){ctx.save();roomMask();let a=center(2,2),b=center(5,3),h=center(9,2);
+ // entry cradle: rail and fork assembly behind Tern; green oxide on fittings
+ pathFill([[a.x-31,a.y+28],[a.x-20,a.y+38],[a.x+20,a.y+38],[a.x+31,a.y+28],[a.x+22,a.y+50],[a.x-22,a.y+50]],'#59624b','#c4a26b',2);
+ line(a.x,a.y+50,a.x,a.y+70,'#7f7850',5);line(a.x-26,a.y+69,a.x+26,a.y+69,'#b29a6d',3);
+ for(let q of [-1,1]){line(b.x-35,b.y+q*33,b.x+125,b.y+q*33,'#433622',6);line(b.x-35,b.y+q*33,b.x+125,b.y+q*33,'#b2a06c',2)}
+ // beam from the emergency lantern; underwater paper fragments visibly drift through it
+ let beam=linear(h.x,h.y+35,h.x,h.y+145,[[0,'#f3d9a742'],[1,'#eed59a00']]);if(pods[0].status==='waiting')pathFill([[h.x-4,h.y+33],[h.x+4,h.y+33],[h.x+50,h.y+145],[h.x-50,h.y+145]],beam);
+ ctx.restore()}waterDepth();drawPressureNetwork();drawCurrents();drawSurges();drawStructuralEvent();drawFracture();if(launch){drawLaunchFractures();drawTenderWorld()}
+ if(stageIndex===4){ctx.save();roomMask();let c=center(6,3);flywheel(c.x,c.y,1.8,ticks*1.25);ctx.restore()}
+ // Slow particulate and amber light give spatial depth; only water, not walls, is animated.
+ for(let n=0;n<110;n++){let px=OX+T+rand(n,92)*T*(map[0].length-2),py=OY+T+(rand(n,93)*T*(map.length-2)-ticks*(8+rand(n,94)*11)%(T*(map.length-2))+T*(map.length-2))%(T*(map.length-2));circ(px,py,1+rand(n,95)*2,null,'#d5ddb44d',.8)}
+ for(let n=0;n<8;n++){let px=OX+T*1.5+rand(n,51)*T*(map[0].length-3),py=OY+T*1.5+rand(n,52)*T*(map.length-3),r=65+rand(n,53)*85;ctx.fillStyle=radial(px,py,r,[[0,'rgba(249,202,111,'+(.065+Math.sin(ticks*1.1+n)*.022)+')'],[.48,'#d6a45c0e'],[1,'#d6a45c00']]);ctx.fillRect(px-r,py-r,r*2,r*2)}
+ pads.forEach(drawPadV2);gates.forEach(drawDoorV2);exits.forEach(drawExitV2);pods.forEach(drawPodV2);drones.filter(d=>!d.evacuated).forEach(drawRescueRig);
+ drones.forEach((d,i)=>{if(d.evacuated)return;let c=dronePoint(d);motionMarks(d);droneArt(d,i,{x:c.x,y:c.y+Math.sin(ticks*3+i)*1.6,direction:d.dir,pitch:(d.pitch||0)+d.swing*.06,car:false,glow:d.flash>stageTime})});
+ for(let p of particles){ctx.globalAlpha=Math.max(0,p.life);circ(p.x,p.y,2,'#e3dcb1')}ctx.globalAlpha=1;
+ for(let p of ping){let d=drones[p.id];if(d.evacuated)continue;let c=dronePoint(d),life=stageTime-p.start;if(life<2.6){let col=p.role===0?'#d8f6c1':'#ffd18d';ctx.save();for(let j=0;j<2;j++){let r=42+life*31+j*19;ctx.globalAlpha=Math.max(0,1-life/2.6);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(c.x,c.y,p.role===0?r:r*.66,p.role===0?r*.66:r,0,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1-life/3;ctx.shadowColor=col;ctx.shadowBlur=24;circ(c.x,c.y,13,null,col,3);ctx.shadowBlur=0;ctx.restore();rndRect(c.x-71,c.y-92,142,24,4,'#182019e8',col);text((p.role===0?'↔ A':'↕ B')+' FLASH',c.x,c.y-76,col,12,'bold','center')}}
+
+ let winch=drones[sel[1]],onPod=pods.some(p=>p.x===winch.x&&p.y===winch.y&&p.status==='waiting')&&winch.carrying===null,onExit=exits.some(p=>p.x===winch.x&&p.y===winch.y)&&winch.carrying!==null;
+ if(mode==='play'&&!winch.rescue&&!winch.evacuated&&(onPod||onExit)){let c=dronePoint(winch),label=onPod?'J  LIFT':'J  TRANSFER';rndRect(c.x-64,c.y-83,128,20,3,'#352215','#e6b778');text(label,c.x,c.y-69,'#ffe2ac',12,'bold','center')}
+ ctx.restore();
+ let vg=radial(W/2,H/2,760,[[0,'#00000000'],[.59,'#00000000'],[1,'#080600a0']]);ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ if(capacity<35){ctx.shadowBlur=25;ctx.shadowColor='#ff6b4d';ctx.strokeStyle='rgba(238,100,65,.4)';ctx.lineWidth=4;ctx.strokeRect(4,4,W-8,H-8);ctx.shadowBlur=0}
+ if(flare>0){ctx.fillStyle='rgba(244,178,98,'+flare*.12+')';ctx.fillRect(0,0,W,H)}
+ drawEdgeIndicators();drawChart();if(mode==='play'&&!overview){openingInstrument();wreckInstrument();rescueSight();if(launch)launchInstrument()}
+}
+
+// The optical sight is a magnified *live* view of the same rig and survivor state,
+ // not a cutscene. It never interrupts control or appears when the roles diverge.
+ function rescueSight(){
+  if(sel[0]!==sel[1])return;
+  let d=drones[sel[1]],r=d.rescue,bell=exits.find(p=>p.x===d.x&&p.y===d.y);
+  let justBoarded=bell&&stageTime-bell.lit<3;
+  if(!r&&!justBoarded)return;
+  let p=r?pods[r.pod]:pods[bell.lives.at(-1)],c=dronePoint(d),screenX=(c.x-camera.x)*camera.z+W/2,
+  x=screenX<W/2?W-302:20,y=103,w=282,h=304;
+  ctx.save();ctx.shadowColor='#080a08';ctx.shadowBlur=25;rndRect(x,y,w,h,10,'#171911','#c9ab72');ctx.shadowBlur=0;
+  rndRect(x+6,y+6,w-12,h-12,7,'#222b20','#715d3a');for(let q of [[9,9],[w-9,9],[9,h-9],[w-9,h-9]])circleBolt(x+q[0],y+q[1],3);
+  text('RESCUE CAMERA / '+(r?.kind==='lift'?'WINCH':'RECEIVING BELL'),x+w/2,y+22,'#d7c098',10,'bold','center');
+  ctx.save();ctx.beginPath();ctx.roundRect(x+13,y+31,w-26,h-75,23);ctx.clip();
+  ctx.fillStyle=radial(x+w/2,y+130,172,[[0,justBoarded?'#7b6642':'#5b7560'],[.6,'#25392e'],[1,'#111d18']]);ctx.fillRect(x+13,y+31,w-26,h-75);
+  for(let n=0;n<27;n++){let px=x+13+rand(n,76)*(w-26),py=y+31+((rand(n,77)*(h-75)+ticks*(5+n%4))%(h-75));circ(px,py,.8+rand(n,78)*1.5,'#d4dfbc35')}
+  let docking=!!bell&&(r?.kind==='unload'||justBoarded);ctx.translate(x+w/2,y+145);ctx.scale(docking?1.86:1.60,docking?1.86:1.60);ctx.translate(-c.x+(docking?24:0),-c.y-(docking?4:32));
+  if(bell&&(r?.kind==='unload'||justBoarded))drawExitV2(bell);
+  if(r)drawRescueRig(d);
+  droneArt(d,sel[1],{x:c.x,y:c.y,direction:d.dir,pitch:d.pitch||0,select:false,glow:true});ctx.restore();
+  text(p.name.toUpperCase(),x+w/2,y+h-28,'#ffebc5',17,'bold','center');if(justBoarded)text(PEOPLE[p.name].keepsake.toUpperCase(),x+w/2,y+h-43,'#e2cb94',10,'bold','center');
+  let label=justBoarded?'SURVIVOR SAFE':r.kind==='lift'?'LIFTING / KEEP STILL':'TRANSFERRING TO THE BELL';
+  text(label,x+w/2,y+h-13,'#b7d0ac',10,'bold','center');ctx.restore()
+ }
+ function titleShip(){
+ ctx.save();ctx.translate(W*.72,H*.55);ctx.rotate(-.16+Math.sin(ticks*.19)*.006);ctx.scale(1.05,1.05);
+ const hull=linear(-420,-115,440,140,[[0,'#6b5230'],[.22,'#b5a78a'],[.42,'#e5d0a8'],[.61,'#8f7655'],[1,'#522e20']]);
+ pathFill([[-500,2],[-430,-80],[-360,-112],[338,-115],[462,-55],[515,5],[421,104],[-365,134],[-460,80]],hull,'#c2a17b',2);
+ pathFill([[-478,48],[-371,113],[418,96],[510,6],[407,39],[-404,80]],linear(-400,20,400,110,[[0,'#743b26'],[.5,'#ac6542'],[1,'#3f271e']]),'#7e4c31',3);
+ for(let i=0;i<30;i++){let xx=-342+i*24;ellipse(xx,-72,7,12,'#332a1c','#cdb080',2);ellipse(xx,-73,3.7,8,i%4===0?'#f6d69d':'#7d8c64')}
+ line(-405,-93,420,-93,'#c4ac83',3);line(-362,110,414,87,'#d09f6c',2);line(-448,68,484,22,'#ae7a4d',1);
+ // upper promenade and upper deck cabin silhouettes.
+ pathFill([[-305,-115],[-276,-173],[270,-173],[309,-116]],'#b2a27d','#d5ba8b',2);
+ for(let i=0;i<14;i++){let xx=-260+i*39;arch(xx,-145,27,37,'#3f3d2a','#9d835d',true)}
+ line(-280,-174,275,-174,'#d3b88d',3);line(-260,-185,258,-185,'#a58a61',1.6);for(let i=0;i<26;i++)line(-255+i*20,-173,-255+i*20,-185,'#b49a70',1.5);
+ for(let i=0;i<3;i++){let xx=-170+i*150;pathFill([[xx-26,-173],[xx-18,-250],[xx+21,-250],[xx+26,-173]],linear(xx-26,-250,xx+26,-173,[[0,'#8e5138'],[.55,'#ba8250'],[1,'#553624']]),'#826341',2);ellipse(xx+1,-249,20,6,'#231b12','#be9965',2);rect(xx-20,-235,42,9,'#33271a')}
+ // cutaway opening, detailed lifelike slices of lit rooms
+ ctx.save();ctx.beginPath();ctx.rect(-287,-43,525,107);ctx.clip();ctx.fillStyle=linear(-270,-40,250,65,[[0,'#39291b'],[.33,'#725237'],[.65,'#a98a54'],[1,'#342719']]);ctx.fillRect(-287,-43,525,107);
+ chandelier(-220,-10,.7);chandelier(-40,-10,.8);sofa(-142,52,.78);piano(35,52,.9);boiler(182,61,.64);
+ for(let i=0;i<3;i++){let xx=-255+i*175;arch(xx,-11,43,64,'#3c4b35','#b49b6a',true);wallLamp(xx+37,3,.75)}
+ for(let i=0;i<4;i++){let xx=-287+i*175;rect(xx,-43,10,107,'#2d2117','#d0a97b')}
+ rect(-290,55,544,9,'#4c3321','#c4a172');ctx.restore();
+ // Broken ribs and dangling spar
+ for(let i=0;i<10;i++){let xx=255+i*9;line(xx,-44+Math.sin(i)*10,xx-17,56+rand(i,2)*30,'#ad8255',4)}
+ pathFill([[238,-44],[270,-62],[282,-35],[263,69],[241,65]],'#563620','#7d5837',1.5);
+ // fine plating scars and barnacles
+ for(let i=0;i<200;i++){let xx=-390+rand(i,71)*795,yy=-87+rand(i,72)*176;if(xx>-280&&xx<238&&yy>-45&&yy<65)continue;ellipse(xx,yy,2+rand(i,73)*12,1+rand(i,74)*2,i%5===0?'#d7c49b40':'#35261a38')}
+ for(let i=0;i<6;i++)line(-370+i*124,90,-345+i*124,125,'#583b24',2);
+ ctx.restore()
+}
+function drawTitle(){
+ seaBackdrop();ctx.save();ctx.fillStyle=radial(W*.77,H*.42,560,[[0,'#ddc98a42'],[.55,'#b48e3d12'],[1,'#0000']]);ctx.fillRect(0,0,W,H);
+ // distant dark silhouettes and suspended lifeboat
+ ctx.save();ctx.translate(W*.92,H*.72);ctx.rotate(.20);ellipse(0,0,250,56,'#080d08b0');pathFill([[-250,-2],[230,-16],[180,48],[-175,48]],'#0c130d');ctx.restore();
+ titleShip();for(let j=0;j<3;j++){let d=VESSEL[j],x=W*(.54+j*.16)+Math.sin(ticks*.41+j*1.6)*12,y=H*(.76+(j%2)*.08)+Math.sin(ticks*.5+j)*9;droneArt(d,j,{x,y,scale:.82,direction:j===2?-1:1,select:false})}
+ // The same empty 15-port tender awaits the first service.
+ let bx=W*.855+Math.sin(ticks*.4)*4,by=H*.20+Math.sin(ticks*.6)*4;line(bx,0,bx,by-74,'#b4996a',2.2);tenderBell(bx,by,.53,[],false);
+ ctx.restore();
+ let v=linear(0,0,W,0,[[0,'#080704e0'],[.32,'#0a0906b0'],[.57,'#0a090600'],[1,'#09070400']]);ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+}
+// A single bell design exists in the launch chamber, all five ascent receipts, and the surface.
+// Fifteen actual porthole occupants are drawn from the manifest, not from chapter index.
+function tenderBell(x,y,scale,entries,named=true){
+ let safe=new Map(entries.map(e=>[e.name,e]));ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ ctx.shadowColor='#efc77d';ctx.shadowBlur=22;
+ let brass=linear(-142,-104,142,110,[[0,'#f1d59d'],[.13,'#bda071'],[.31,'#82704c'],[.46,'#d7b77d'],[.65,'#645335'],[.83,'#a3814f'],[1,'#32291e']]);
+ pathFill([[-145,-36],[-122,-82],[-83,-104],[82,-104],[122,-82],[145,-36],[145,73],[119,101],[-119,101],[-145,73]],brass,'#e8c793',3);
+ ctx.shadowBlur=0;pathFill([[-79,-105],[-60,-130],[60,-130],[79,-105]],'#987b4d','#efe0b3',2);rndRect(-22,-139,44,13,4,'#a18a62','#e6ce94');circ(0,-139,5,'#4b4128','#d9bf85');
+ rndRect(-129,-88,258,160,20,linear(-120,-82,120,72,[[0,'#3c4e3b'],[.52,'#233c31'],[1,'#1c2721']]),'#d5ba80');
+ // Glass galleries, warm occupied windows and individual pins.
+ for(let i=0;i<5;i++){for(let j=0;j<3;j++){
+  let name=LEVELS[i].names[j],e=safe.get(name),px=-96+i*48,py=-57+j*48;
+  ctx.save();ctx.shadowColor='#ffce79';ctx.shadowBlur=e?15:0;ellipse(px,py,18,19,e?'#caa46b':'#414b37','#dbbb7c',2.4);ctx.shadowBlur=0;
+  ctx.beginPath();ctx.ellipse(px,py,14.5,15,0,0,Math.PI*2);ctx.clip();ctx.fillStyle=radial(px-5,py-6,21,[[0,e?'#fff0c4':'#647967'],[.65,e?'#c29b5d':'#354c41'],[1,e?'#735333':'#1a2c28']]);ctx.fillRect(px-19,py-21,38,43);
+  if(e)personPortrait({name,status:'saved'},px,py-1,.69,false);line(px-9,py-12,px-7,py+6,'#f9e9bd50',1.7);ctx.restore();
+  if(named)text(name.toUpperCase(),px,py+25,e?'#ffe9b9':'#89927a',8.5,'bold','center')
+ }}
+ // Ornate copper guards and winch clamps.
+ for(let q of [-1,1]){for(let n=0;n<6;n++)circleBolt(q*135,-63+n*28,3);pipe(q*143,-57,q*144,62,7,'#77633d');rndRect(q*113-11,75,22,18,4,'#59472c','#bd9c66')}
+ rndRect(-78,77,156,15,4,'#382f20','#d6b77d');text('ÉTOILE · RESCUE',0,88,'#f4dbab',10,'bold','center');
+ for(let n=0;n<3;n++){let px=-82+n*82;rect(px-8,100,16,11,'#6b5733','#d8b576');circ(px,111,3,'#c7af78','#3c3323')}
+ ctx.restore()
+}
+function launchCenter(){let c=center(12,1);return{x:c.x,y:c.y-139}}
+function drawTenderWorld(){
+ let c=launchCenter(),entries=manifest();c.y-=132*(1-clamp((stageTime-launch.at)/2.1,0,1));
+ // A real line to the surface runs through the central seam.
+ line(c.x,0,c.x,c.y-145,'#6b6045',7);line(c.x-2,0,c.x-2,c.y-145,'#d7bb7f',1.6);
+ tenderBell(c.x,c.y,.90,entries,true);
+ for(let [i,b] of launch.berths.entries()){let p=center(b.x,b.y),d=drones.find(v=>v.x===b.x&&v.y===b.y&&v.moored);
+  ctx.save();ctx.shadowColor=d?'#f7d788':'#a0c9b9';ctx.shadowBlur=d?17:4;ellipse(p.x,p.y+5,35,26,null,d?'#f5d894':'#9bc7ad',2.7);ctx.shadowBlur=0;
+  line(c.x+(i-1)*73,c.y+100,p.x,p.y-17,d?'#f7daa1':'#a2a380',d?2.2:1.1);circ(p.x,p.y-18,4,d?'#f8e6ae':'#706c48','#d9bf89');
+  if(!d)text('TETHER '+(i+1),p.x,p.y+40,'#d3d9b2',11,'bold','center');ctx.restore()
+ }
+ // Old receiving bells are explicitly not extraction targets; they remain true life-transfer hatches.
+}
+function drawLaunchFractures(){
+ for(let [k,x,oldY,ph,at] of [['PORT',7,4,launch.port,launch.portAt],['CAM',16,5,launch.cam,launch.camAt]]){
+  if(ph==='waiting')continue;
+  let c=center(x,2),old=center(x,oldY);
+  if(ph==='warn'){let pulse=.18+.16*Math.sin(ticks*8)**2;rect(c.x-40,c.y-39,80,78,'rgba(233,143,72,'+pulse+')','#f0b37c');line(c.x-22,c.y-34,c.x+9,c.y-12,'#ebc195',3);line(c.x+9,c.y-12,c.x-6,c.y+12,'#edc79d',3);line(c.x-6,c.y+12,c.x+27,c.y+37,'#eec39b',3);text(k+' TEARING '+Math.max(0,at-stageTime).toFixed(1),c.x,c.y-48,'#ffce98',11,'bold','center')}
+  else{for(let q of [-1,1])pathFill([[c.x-41,c.y+q*40],[c.x-19,c.y+q*28],[c.x+4,c.y+q*40],[c.x+27,c.y+q*26],[c.x+41,c.y+q*40]],'#a08151','#d1b684',1.5);text(k+' / NEW ESCAPE',c.x,c.y-48,'#cfe6bc',11,'bold','center')}
+  if(ph==='clearing'){rect(old.x-39,old.y-38,78,76,'#e58d5230','#eeb77e');text('CLEAR THE OLD LOCK',old.x,old.y+47,'#ffd3a0',10,'bold','center')}
+  if(ph==='open'){line(old.x-29,old.y-29,old.x+29,old.y+29,'#9b7955',5);line(old.x+29,old.y-29,old.x-29,old.y+29,'#9b7955',5);text('BLOCKED',old.x,old.y+43,'#e9b285',10,'bold','center')}
+ }
+}
+function launchInstrument(){
+ let n=drones.filter(d=>d.moored).length,port=launch.port,cam=launch.cam;
+ let sub=launch.latchAt?'All three drones attached. Rising soon':port==='warn'?'Left route opens in '+Math.max(0,launch.portAt-stageTime).toFixed(1)+'s':cam==='warn'?'Right route opens in '+Math.max(0,launch.camAt-stageTime).toFixed(1)+'s':cam==='open'?'Upper routes open. Move to the three tethers':'Move all three drones to the bell';
+ rndRect(18,12,478,64,5,'#13241fe9','#e4bf79');text('ESCAPE BELL / '+n+' OF 3 DRONES ATTACHED',257,31,'#f5dea2',13,'bold','center');text(sub,257,49,'#d0dbc2',10,'normal','center');
+ for(let j=0;j<3;j++){let d=drones[j];circ(209+j*48,65,4,d.moored?'#fbe3a0':'#526250',d.color,1.5)}
+}
+function drawRescueLedger(x,y,entries,scale=1){
+ const by=new Map(entries.map(e=>[e.name,e]));ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);let w=440,h=462;
+ ctx.shadowColor='#090b08';ctx.shadowBlur=18;rndRect(0,0,w,h,7,'#32291c','#dac08b');ctx.shadowBlur=0;rndRect(10,10,w-20,h-20,4,'#e1cf9f','#8e7650');
+ let paper=linear(0,0,w,h,[[0,'#dacc9e'],[.49,'#eee0b7'],[1,'#b7a074']]);rndRect(16,16,w-32,h-32,3,paper,'#b89760');
+ text('ÉTOILE / RESCUE RECORD',w/2,38,'#4b422c',13,'bold','center');ctx.font='24px Georgia';ctx.textAlign='center';ctx.fillStyle='#59482d';ctx.fillText(entries.length+' rescued lives',w/2,64);line(27,76,w-27,76,'#a38c59',1.4);
+ for(let i=0;i<5;i++){let yy=86+i*71;let zone=LEVELS[i];text(ROMAN[i]+' / '+zone.title.toUpperCase(),31,yy+9,'#806d47',9.4,'bold');
+  for(let j=0;j<3;j++){let n=zone.names[j],e=by.get(n),px=31+j*131,py=yy+18;ctx.save();ctx.globalAlpha=e?1:.40;
+   ellipse(px+14,py+16,14,16,e?'#877e54':'#b9ad84','#a08752',1.5);if(e){ctx.save();ctx.beginPath();ctx.ellipse(px+14,py+16,12,13,0,0,Math.PI*2);ctx.clip();personPortrait({name:n,status:'saved'},px+14,py+15,.58,false);ctx.restore()}
+   text(n.toUpperCase(),px+34,py+12,'#4f432e',10,'bold');text(e?PEOPLE[n].keepsake:'Awaiting',px+34,py+24,'#7d6846',8.8,'normal');ctx.restore()
+  }
+  line(28,yy+63,w-28,yy+63,'#b4a075',.8)
+ }
+ text(entries.length===15?'ALL 15 RESCUED':'RESCUE RECORD',w/2,h-15,'#655738',10,'bold','center');ctx.restore()
+}
+function drawUnderseaAscent(final=false){
+ let entries=ascentSaved.length?ascentSaved:manifest(),limit=final?14.0:5.0;
+ let prog=clamp(cut/limit,0,1),p=final?clamp(cut/11,0,1):prog,deep=1-p;
+ let skyTop=final?'rgb('+Math.round(13+p*64)+','+Math.round(39+p*101)+','+Math.round(42+p*105)+')':'#1c4845',skyMid=final?'rgb('+Math.round(12+p*15)+','+Math.round(43+p*59)+','+Math.round(46+p*61)+')':'#1b3d3b';let g=linear(0,0,0,H,[[0,skyTop],[.22,skyMid],[.7,'#102d2e'],[1,'#071a1c']]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // Exact cutaway from the completed chamber recedes beneath the launching tender's route.
+ if(worldCache){ctx.save();let c=final?launchCenter():center(exits[0].x,exits[0].y),z=final?.73*(1-.38*p):.46;
+  ctx.translate(W*.38,H*.54+H*(final?1.1*p:.35*p));ctx.scale(z,z);ctx.translate(-c.x,-c.y);ctx.globalAlpha=Math.max(0,1-p*.88);ctx.drawImage(worldCache,0,0);ctx.restore()}
+ for(let n=0;n<9;n++){let xx=W*(.06+n*.13)+Math.sin(n+p*3)*25;let ray=linear(xx,0,xx+200,H,[[0,'rgba(231,231,173,'+(.07+p*.20)+')'],[1,'#a6d7cd00']]);pathFill([[xx-22,0],[xx+24,0],[xx+230,H],[xx+125,H]],ray)}
+ // Ruptured ribs and suspended hull fragments, move downward relative to the camera.
+ if(final){for(let z=0;z<13;z++){let xx=rand(z,82)*W,yy=H*(.42+rand(z,83)*.57)+p*H*.7,rr=28+rand(z,84)*82;ctx.save();ctx.translate(xx,yy);ctx.rotate(-.5+z*.31+p*.27);pathFill([[-rr,-rr*.32],[-rr*.28,-rr*.48],[rr,rr*.1],[rr*.5,rr*.4],[-rr*.35,rr*.18]],'#344a3c85','#87906a75',2);for(let q=0;q<3;q++)line(-rr*.8+q*rr*.48,-rr*.18,rr*.15+q*rr*.22,rr*.17,'#91856580',2);ctx.restore()}}
+ for(let n=0;n<100;n++){let xx=rand(n,60)*W,yy=(rand(n,61)*H+cut*(52+rand(n,62)*66))%H;circ(xx,yy,1+rand(n,63)*3.1,null,'#d0e7ca78',.9)}
+ let x=final?W*.46:W*(stageIndex%2===0?.32:.68),y=final?H*(.55-.13*p):H*(.57-.14*p),scale=final?1.35+.24*p:1.15+.12*p;
+ // Actual manifest tender is the same brass body visible during play. Fleet positions are known berths.
+ line(x,0,x,y-scale*135,'#a5a37b',4);line(x-1,0,x-1,y-scale*135,'#e8d2a0',1.2);
+ tenderBell(x,y,scale,entries,true);
+ if(final){for(let d of drones){let i=launch.berths.findIndex(b=>b.x===d.x&&b.y===d.y),slot=i<0?drones.indexOf(d):i,dx=(slot-1)*156,yy=y+scale*121+Math.abs(slot-1)*20;line(x+(slot-1)*scale*82,y+scale*111,x+dx,yy-27,'#f3d9a1',2.4);droneArt(d,drones.indexOf(d),{x:x+dx,y:yy,scale:1.05,direction:slot===0?1:-1,select:false,glow:true});text(d.name.toUpperCase(),x+dx,yy+46,'#f0dfb1',12,'bold','center')}}
+ else{
+  // One receipt per descent, individually framed with the actual latest people and belongings.
+  let group=entries.filter(e=>e.zone===stageIndex),tx=W*(stageIndex%2===0?.66:.18),yy=H*.37;ctx.fillStyle='#f1d9a7';ctx.font='30px Georgia';ctx.textAlign='center';ctx.fillText(['Winter Garden cleared','Boiler Room cleared','Promenade cleared','Sleeping Quarters cleared'][stageIndex],tx+98,yy-64);
+  for(let [i,e] of group.entries()){let px=tx+i*96;ctx.shadowColor='#f0c77d';ctx.shadowBlur=15;ellipse(px,yy+10,31,34,'#9d8856','#e1bf85',2.3);ctx.shadowBlur=0;ctx.save();ctx.beginPath();ctx.ellipse(px,yy+10,26,28,0,0,Math.PI*2);ctx.clip();personPortrait({name:e.name,status:'saved'},px,yy+8,1.26,false);ctx.restore();text(e.name.toUpperCase(),px,yy+59,'#f6dfb1',11,'bold','center');text(PEOPLE[e.name].keepsake,px,yy+74,'#d1c5a1',10,'normal','center')}
+  text(entries.length+' OF '+(serviceReplay?3:15)+' PEOPLE RESCUED',tx+98,yy+115,'#d9e3be',13,'bold','center');
+ }
+ rect(0,0,W,35,'#0c201fdd');text((final?'ASCENT / ':'ASCENT '+ROMAN[stageIndex]+' / ')+entries.length+' PEOPLE RESCUED',30,23,'#f1d5a5',12,'bold');
+ if(final){ctx.font='33px Georgia';ctx.textAlign='center';ctx.fillStyle='#f2d6a5';ctx.fillText(cut<4?'Leaving the wreck':'Rising to the surface',W*.46,H-79);text('ALL THREE DRONES / '+entries.length+' PEOPLE RESCUED',W*.46,H-51,'#e4dfb9',12,'bold','center')}
+}
+function drawSurface(){
+ let entries=ascentSaved.length?ascentSaved:manifest(),complete=mode==='complete',f=complete?1:clamp((cut-8.3)/4.2,0,1),horizon=H*(.38+.10*(1-f));
+ // A real visual reveal from submerged blue to sunlit ocean. No generic victory sheet.
+ let sky=linear(0,0,0,horizon+65,[[0,'#719ca8'],[.47,'#bdd0bd'],[.83,'#f3d5a4'],[1,'#e3b47f']]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ let sx=W*.25,sy=horizon*.72;ctx.fillStyle=radial(sx,sy,220,[[0,'#fff5cd'],[.30,'#ffe9ad90'],[1,'#f9d8a200']]);ctx.fillRect(sx-220,sy-220,440,440);circ(sx,sy,29,'#fff1c3');
+ for(let n=0;n<5;n++){let xx=rand(n,14)*W,yy=35+rand(n,15)*horizon*.54;ellipse(xx,yy,75+rand(n,16)*65,10+rand(n,17)*10,'#f1dfbc58')}
+ // Rescue station tender waits just astern, all waterline and mast fittings drawn at scene scale.
+ let tx=W*.18,ty=horizon+3;ctx.save();ctx.translate(tx,ty);ctx.rotate(.014*Math.sin(ticks*.6));pathFill([[-210,0],[-175,-22],[158,-22],[218,-1],[174,34],[-172,33]],linear(0,-20,0,34,[[0,'#324642'],[.46,'#26322c'],[1,'#1d2928']]),'#d3bb80',2);
+ rect(-142,-55,160,37,'#b2a581','#4d4d39');rect(-98,-91,92,42,'#e2d2a4','#483e2c');for(let j=0;j<3;j++)rect(-87+j*28,-82,18,17,'#4b625b','#a18e62');
+ rect(44,-89,28,68,'#b28c53','#615139');ellipse(58,-90,15,4,'#302e24','#947d52');for(let n=0;n<5;n++){let q=n*21;ellipse(70+q,-100-q*.38,14+q*.17,6+q*.11,'#6f756455')}
+ line(-55,-90,-55,-187,'#5c5640',3);line(-55,-177,70,-159,'#6e684f',1.5);line(70,-159,115,-18,'#706c51',1.5);pathFill([[-54,-174],[-13,-168],[-54,-158]],'#c5b07a','#807853');text('TENDER / 1912',-62,15,'#dfcf9e',11,'bold','center');ctx.restore();
+ let water=linear(0,horizon,0,H,[[0,'#649d9c'],[.32,'#39757a'],[.75,'#214f57'],[1,'#163438']]);ctx.fillStyle=water;ctx.fillRect(0,horizon+24,W,H-horizon-24);
+ for(let j=0;j<20;j++){let yy=horizon+18+j*22,am=(j+5)*.8;ctx.strokeStyle=j%3===0?'#ead6a871':'#a3cbbe55';ctx.lineWidth=1.2+j*.065;ctx.beginPath();for(let x=0;x<=W;x+=14){let y=yy+Math.sin(x*.024+j*1.4+ticks*.7)*am;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}
+ // Actual tender and all three drone craft from the mooring positions emerge into morning.
+ let x=W*.37,y=horizon+208-f*250,scale=1.48;
+ ctx.save();line(x,0,x,y-scale*139,'#b39d6d',4);tenderBell(x,y,scale,entries,true);
+ if(stageIndex===4){for(let d of drones){let i=launch?.berths.findIndex(b=>b.x===d.x&&b.y===d.y)??drones.indexOf(d);if(i<0)i=drones.indexOf(d);let dx=(i-1)*164,yy=y+143+Math.abs(i-1)*19;line(x+(i-1)*scale*82,y+scale*104,x+dx,yy-26,'#d1be8f',2.2);droneArt(d,drones.indexOf(d),{x:x+dx,y:yy,scale:1.03,direction:i===0?1:-1,select:false});text(d.name.toUpperCase(),x+dx,yy+43,'#f5e4bd',12,'bold','center')}}
+ ctx.restore();
+ for(let n=0;n<26;n++){let xx=x-190+rand(n,77)*380,yy=horizon+75+Math.sin(n*2+ticks*1.0)*12;ellipse(xx,yy,8+rand(n,78)*16,1.7,'#f1e4c7a6')}
+ if(f<1){ctx.fillStyle='rgba(15,57,65,'+((1-f)*.52)+')';ctx.fillRect(0,0,W,H)}drawRescueLedger(W-467,67,entries,.98);
+ let title=serviceReplay?'Replay complete':radioRestored?'Rescue complete':'Reaching the surface';
+ ctx.font='44px Georgia';ctx.textAlign='center';ctx.fillStyle='#f6e5bb';ctx.shadowColor='#203c39';ctx.shadowBlur=9;ctx.fillText(title,W*.36,H-157);ctx.shadowBlur=0;
+ text(serviceReplay?'REPLAY / '+entries.length+' LIVES SAFE':'RESCUE / '+entries.length+' PEOPLE AND THREE DRONES SAFE',W*.36,H-128,'#f9e5bc',12,'bold','center');
+ text(serviceReplay?'CAMPAIGN SAVE UNCHANGED':radioRestored?'RADIO RESTORED':'STAY ATTACHED',W*.36,H-104,'#dfecd1',12,'bold','center');
+}
+function drawCut(){
+ if(stageIndex===4){if(cut<8.3&&mode!=='complete')drawUnderseaAscent(true);else drawSurface();return}
+ drawUnderseaAscent(false);
+ if(mode==='complete'){rect(W*.21,H-123,W*.58,48,'#172a24c9','#ccb37d');text('REPLAY / '+ascentSaved.length+' LIVES SAFE',W/2,H-96,'#f6dfb2',15,'bold','center')}
+}
+function update(dt){
+ ticks+=dt;
+ if(mode==='play'){stageTime+=dt;updateWreck(dt);if(started){setupGate(false);updateSurge(dt);updateLaunch(dt)}if(started&&LEVELS[stageIndex].final){
+ if(stageTime>fracture.next){
+  if(fracture.state==='quiet'){fracture.state='warn';fracture.col=[5,10,12,15,19,23][Math.floor(stageTime/8)%6];fracture.next=stageTime+2.2;tone('gate');notify('Beam falling soon. Leave the red column',1.8)}
+  else if(fracture.state==='warn'){fracture.state='crash';fracture.next=stageTime+1;shake=18;tone('fail');let hit=drones.filter(d=>!d.evacuated&&!d.moored&&d.x===fracture.col);if(hit.length)damage(hit.length*11,'FALLING BEAM');for(let n=0;n<34;n++)debris.push({x:OX+fracture.col*T+rand(n,stageTime)*T,y:OY+T*1.5+rand(n,stageTime+1)*T*3,vx:(Math.random()-.5)*140,vy:40+Math.random()*180,life:1.3+Math.random()})}
+  else{fracture.state='quiet';fracture.next=stageTime+8}
+ }
+ for(let p of debris){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=80*dt;p.life-=dt}debris=debris.filter(p=>p.life>0);
+ }if(started){time=Math.max(0,time-dt);if(time===0)capacity=Math.max(0,capacity-dt*20);else capacity=Math.max(0,Math.min(capacity,100*time/(LEVELS[stageIndex].seconds*(style==='solo'?1.5:1))));}
+ for(let info of held.values())if(stageTime>=info.next){act(...info.a);info.next=stageTime+.16}
+ for(let g of gates)g.slide+=(Number(g.open)-(g.slide||0))*Math.min(1,dt*11);for(let d of drones){if(d.evacuated)continue;d.pitch=(d.pitch||0)*Math.pow(.08,dt);d.swingV+=(-d.swing*24-d.swingV*4)*dt;d.swing=clamp(d.swing+d.swingV*dt,-1.7,1.7);d.sag*=Math.pow(.05,dt);let ease=1-Math.pow(.00005,dt);d.px+=(d.x-d.px)*ease;d.py+=(d.y-d.py)*ease;if(started&&map[d.y][d.x]==='~')damage(dt*.9,'PIPE DAMAGE',false)}
+ for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);ping=ping.filter(p=>stageTime-p.start<2.6);
+ updateRescues();flare=Math.max(0,flare-dt*.24);shake=Math.max(0,shake-dt*18);$('timer').textContent=Math.ceil(capacity)+'%';$('timer').parentElement.parentElement.classList.toggle('warning',capacity<30);$('needle').style.transform='rotate('+(-120+capacity*2.4)+'deg)';
+ for(let r=0;r<2;r++){let cooldown=Math.max(0,5-(stageTime-blink[r])),other=lastSignal[1-r];$('signal'+(r===0?'A':'B')).textContent=(other&&stageTime-other.time<5?'PARTNER FLASH: '+drones[other.id].name.toUpperCase()+' · ':'')+(cooldown>0?'FLASH READY IN '+cooldown.toFixed(1)+'s':'SIGNAL READY')}
+ if(stageTime>toastUntil)$('toast').style.opacity=0;updateCamera(dt);
+ if(capacity<=0&&mode==='play')fail();
+ }else if(mode==='cut'){cut+=dt;if(stageIndex===4&&cut>12.2&&!radioRestored){radioRestored=true;tone('radio')}if(cut>(stageIndex===4?14.2:serviceReplay?3.2:5.0))ending()}else if(mode==='brief'||mode==='pause'){updateCamera(dt)}
+}
+function frame(ts){let dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;update(dt);if(mode==='menu')drawTitle();else if(mode==='cut'||mode==='complete')drawCut();else drawMain();requestAnimationFrame(frame)}
+showMenu();requestAnimationFrame(frame);
+window.__drownline={get state(){return{mode,style,stageIndex,serviceReplay,variant,manifest:manifest().map(e=>({...e})),chapterFlashes,records:records.map(e=>({...e})),radioRestored,launch:launch?JSON.parse(JSON.stringify(launch)):null,sel:[...sel],drones:drones.map(d=>({name:d.name,x:d.x,y:d.y,carrying:d.carrying,evacuated:d.evacuated,moored:d.moored})),pods:pods.map(p=>({...p})),gates:gates.map(g=>({...g})),capacity,time,stageTime,cut,prelude,signalSeen,wreckEvent:{...wreckEvent},revealUntil,impact:{...impact},map:map.map(row=>row.join('')),pads:pads.map(e=>({...e})),exits:exits.map(e=>({...e})),escapePhase,surge:{...surge},camera:{...camera},fracture:{...fracture}}},level:()=>LEVELS[stageIndex]};
+</script></body></html>

@@ -1,5 +1,11 @@
 [
   {
+    "name": "Tabletop-inspired games",
+    "id": "tabletop-inspired-games",
+    "label": "TABLETOP-INSPIRED PROTOTYPES",
+    "note": "Twelve original videogames built around ideas from tabletop games."
+  },
+  {
     "name": "Holiday prototypes",
     "id": "holiday-prototypes",
     "label": "DECEMBER 2026 BATCH",
