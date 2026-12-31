@@ -1,5 +1,53 @@
 [
   {
+    "slug": "last-gate",
+    "title": "The Last Gate",
+    "genre": "Siege defence",
+    "pitch": "Buy troops, defend the walls and repair breached gates.",
+    "group": "Siege defence",
+    "date": "2026-12-31"
+  },
+  {
+    "slug": "war-deck",
+    "title": "War Deck",
+    "genre": "Deckbuilding defence",
+    "pitch": "Build a deck of regiments and fortifications, then deploy your cards as troops.",
+    "group": "Siege defence",
+    "date": "2026-12-31"
+  },
+  {
+    "slug": "muster",
+    "title": "Muster",
+    "genre": "Army-building defence",
+    "pitch": "Assemble an army within a points budget and choose its formations.",
+    "group": "Siege defence",
+    "date": "2026-12-31"
+  },
+  {
+    "slug": "holdfast",
+    "title": "Holdfast",
+    "genre": "Castle-building defence",
+    "pitch": "Build walls, gates and firing platforms, then defend them.",
+    "group": "Siege defence",
+    "date": "2026-12-31"
+  },
+  {
+    "slug": "overrun",
+    "title": "Overrun",
+    "genre": "Roguelike defence",
+    "pitch": "Choose upgrades between sieges and combine their effects.",
+    "group": "Siege defence",
+    "date": "2026-12-31"
+  },
+  {
+    "slug": "old-guard",
+    "title": "The Old Guard",
+    "genre": "Veteran survival defence",
+    "pitch": "Keep your veterans alive across sieges and recruit replacements.",
+    "group": "Siege defence",
+    "date": "2026-12-31"
+  },
+  {
     "slug": "city-that-turns",
     "title": "The City That Turns",
     "genre": "Puzzle heist",

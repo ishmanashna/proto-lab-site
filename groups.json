@@ -1,5 +1,11 @@
 [
   {
+    "name": "Siege defence",
+    "id": "siege-defence",
+    "label": "SIEGE DEFENCE PROTOTYPES",
+    "note": "Six ways to build an army and hold off massive enemy hordes. Each has a campaign and a large-battle mode."
+  },
+  {
     "name": "Tabletop-inspired games",
     "id": "tabletop-inspired-games",
     "label": "TABLETOP-INSPIRED PROTOTYPES",
